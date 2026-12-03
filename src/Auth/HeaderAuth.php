@@ -10,6 +10,7 @@ use InvalidArgumentException;
 
 final readonly class HeaderAuth implements AuthenticatorInterface
 {
+    /** @throws InvalidArgumentException */
     public function __construct(
         private string $header,
         #[\SensitiveParameter]
@@ -26,6 +27,7 @@ final readonly class HeaderAuth implements AuthenticatorInterface
         }
     }
 
+    /** @throws InvalidArgumentException */
     #[\Override]
     public function apply(HttpRequest $request): HttpRequest
     {

@@ -58,6 +58,7 @@ final readonly class Pop3Config
         return in_array(strtolower(trim($this->host, '[]')), ['localhost', '127.0.0.1', '::1'], true);
     }
 
+    /** @throws InvalidArgumentException */
     private function validate(): void
     {
         foreach ($this->validators() as $validator) {

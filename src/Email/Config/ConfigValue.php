@@ -10,6 +10,8 @@ final class ConfigValue
 {
     /**
      * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
      */
     public static function bool(array $config, string $key, bool $default): bool
     {
@@ -42,6 +44,8 @@ final class ConfigValue
 
     /**
      * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
      */
     public static function int(array $config, string $key, int $default): int
     {
@@ -63,6 +67,8 @@ final class ConfigValue
 
     /**
      * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
      */
     public static function nullableInt(array $config, string $key): ?int
     {

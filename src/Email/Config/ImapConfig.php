@@ -9,6 +9,7 @@ use InvalidArgumentException;
 
 final readonly class ImapConfig
 {
+    /** @throws InvalidArgumentException */
     public function __construct(
         public string $host,
         #[\SensitiveParameter]

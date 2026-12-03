@@ -8,6 +8,7 @@ use InvalidArgumentException;
 
 final readonly class SmtpCredentials
 {
+    /** @throws InvalidArgumentException */
     public function __construct(
         #[\SensitiveParameter]
         public string $username,

@@ -11,6 +11,7 @@ use InvalidArgumentException;
 
 final readonly class SmtpConfig
 {
+    /** @throws InvalidArgumentException */
     public function __construct(
         public string $host,
         public int $port = 587,

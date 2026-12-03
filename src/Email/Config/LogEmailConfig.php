@@ -8,6 +8,7 @@ use InvalidArgumentException;
 
 final readonly class LogEmailConfig
 {
+    /** @throws InvalidArgumentException */
     public function __construct(
         public string $directory,
         public bool $dailyFiles = true,

@@ -14,6 +14,8 @@ final readonly class DkimConfig
      * @param list<string> $headersToSign
      *
      * @throws InvalidArgumentException
+     *
+     * @throws RuntimeException
      */
     public function __construct(
         public string $domain,
@@ -135,6 +137,8 @@ final readonly class DkimConfig
 
     /**
      * @param list<string> $headersToSign
+     *
+     * @throws InvalidArgumentException
      */
     public static function fromPrivateKeyString(
         string $domain,

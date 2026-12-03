@@ -129,3 +129,6 @@ Targeted 58 paired and redundant nullsafe diagnostics across 31 expression sites
 
 ### B06D
 Targeted 54 diagnostics from run 47130894509: 38 InvalidOperand, 8 DuplicateArrayKey, 8 remaining source RiskyTruthyFalsyComparison. Make float arithmetic explicit in clocks, deadlines, timings, rate limiting and performance fixtures without changing integer units or rounding; mutate local cookie attribute copies directly rather than spreading and overwriting keys. Strict parse-result handling preserves IMAP, DKIM and spool fallbacks; same-origin comparison rejects malformed port parsing and does not equate an explicit zero port with a default port. No suppressions. Hosted verification pending, including existing cookie, redirect, timing, rate limit and performance regressions.
+
+### B05O
+Targeted 50 precise exception diagnostics from run 47132219782 across 25 methods in HTTP authenticators and email configuration; no runtime changes, suppressions or broad Throwable annotations. At 6d07abe, PHPStan zero, Psalm 904, six QA lanes and three benchmark lanes green. B06D hosted verification pending.

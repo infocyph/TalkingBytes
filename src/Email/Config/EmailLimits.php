@@ -48,6 +48,7 @@ final readonly class EmailLimits
         );
     }
 
+    /** @throws InvalidArgumentException */
     private function assertPositive(string $name, int $value): void
     {
         if ($value > 0) {

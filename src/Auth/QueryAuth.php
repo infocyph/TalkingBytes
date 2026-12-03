@@ -9,6 +9,7 @@ use InvalidArgumentException;
 
 final readonly class QueryAuth implements AuthenticatorInterface
 {
+    /** @throws InvalidArgumentException */
     public function __construct(
         private string $key,
         #[\SensitiveParameter]
@@ -23,6 +24,7 @@ final readonly class QueryAuth implements AuthenticatorInterface
         }
     }
 
+    /** @throws InvalidArgumentException */
     #[\Override]
     public function apply(HttpRequest $request): HttpRequest
     {

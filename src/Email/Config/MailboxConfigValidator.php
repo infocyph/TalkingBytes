@@ -8,6 +8,7 @@ use InvalidArgumentException;
 
 final class MailboxConfigValidator
 {
+    /** @throws InvalidArgumentException */
     public static function assertHost(string $protocol, string $host): void
     {
         self::assertRequired(sprintf('%s host', $protocol), $host);
@@ -46,6 +47,7 @@ final class MailboxConfigValidator
         }
     }
 
+    /** @throws InvalidArgumentException */
     public static function assertUsername(string $protocol, string $username): void
     {
         self::assertRequired(sprintf('%s username', $protocol), $username);
