@@ -59,7 +59,9 @@ final readonly class ImapResponseParser
 
             if (($line[0] === ' ' || $line[0] === "\t") && $currentName !== null) {
                 $lastIndex = array_key_last($headers[$currentName]);
-                $headers[$currentName][$lastIndex] .= ' ' . trim($line);
+                if ($lastIndex !== null) {
+                    $headers[$currentName][$lastIndex] .= ' ' . trim($line);
+                }
 
                 continue;
             }
@@ -68,13 +70,13 @@ final readonly class ImapResponseParser
                 continue;
             }
 
-            [$name, $value] = explode(':', $line, 2);
+            [$name, $value] = array_pad(explode(':', $line, 2), 2, '');
             $currentName = strtolower(trim($name));
             $headers[$currentName] ??= [];
             $headers[$currentName][] = trim($value);
         }
 
-        return $headers;
+        return array_map(array_values(...), $headers);
     }
 
     public function fetchRawMessage(ImapResponse $response): string

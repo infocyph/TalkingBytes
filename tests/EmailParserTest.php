@@ -160,7 +160,7 @@ it('assigns stable MIME part numbers for nested multipart structures', function 
 });
 
 it('supports spool receiver peek and receiveMany with parser-backed output', function (): void {
-    $directory = getcwd().'/tests/.tmp-spool-parse-'.bin2hex(random_bytes(4));
+    $directory = __DIR__.'/.tmp-spool-parse-'.bin2hex(random_bytes(4));
     mkdir($directory, 0775, true);
 
     file_put_contents($directory.'/20260101_000001_a.eml', "From: sender@example.com\r\nTo: a@example.com\r\nSubject: A\r\n\r\nBody A");
@@ -181,7 +181,7 @@ it('supports spool receiver peek and receiveMany with parser-backed output', fun
 });
 
 it('moves unreadable spool files to failed directory', function (): void {
-    $directory = getcwd().'/tests/.tmp-spool-failed-'.bin2hex(random_bytes(4));
+    $directory = __DIR__.'/.tmp-spool-failed-'.bin2hex(random_bytes(4));
     $failed = $directory.'/failed';
     mkdir($directory, 0775, true);
 
@@ -192,7 +192,7 @@ it('moves unreadable spool files to failed directory', function (): void {
         parser: new class implements EmailParser
         {
             #[\Override]
-            public function parse(string $rawEmail, array $metadata = []): ParsedEmail
+            public function parse(string $rawEmail, array $metadata = []): never
             {
                 unset($rawEmail, $metadata);
 
@@ -427,7 +427,7 @@ it('sanitizes unsafe attachment filenames with control and traversal characters'
 });
 
 it('supports processing directory flow and metadata on spool receive', function (): void {
-    $baseDirectory = getcwd().'/tests/.tmp-spool-processing-'.bin2hex(random_bytes(4));
+    $baseDirectory = __DIR__.'/.tmp-spool-processing-'.bin2hex(random_bytes(4));
     $processingDirectory = $baseDirectory.'/processing';
     $processedDirectory = $baseDirectory.'/processed';
     mkdir($baseDirectory, 0775, true);
@@ -602,7 +602,7 @@ it('keeps attachment parts out of selected text and html body content', function
 
 
 it('prevents overlapping spool consumers from returning the same message', function (): void {
-    $directory = getcwd().'/tests/.tmp-spool-claim-'.bin2hex(random_bytes(4));
+    $directory = __DIR__.'/.tmp-spool-claim-'.bin2hex(random_bytes(4));
     mkdir($directory, 0775, true);
     file_put_contents(
         $directory.'/20260101_000001_a.eml',
@@ -673,9 +673,7 @@ it('keeps a claimed spool message exclusive across independent processes', funct
 
     foreach ([$firstPipes, $secondPipes] as $pipes) {
         foreach ($pipes as $pipe) {
-            if (is_resource($pipe)) {
-                fclose($pipe);
-            }
+            fclose($pipe);
         }
     }
 
@@ -715,9 +713,7 @@ it('leaves a crash-time spool claim recoverable without duplicating consumption'
     );
     Assert::assertIsResource($process);
     foreach ($pipes as $pipe) {
-        if (is_resource($pipe)) {
-            fclose($pipe);
-        }
+        fclose($pipe);
     }
     expect(proc_close($process))->toBe(0);
 
@@ -864,7 +860,7 @@ it('keeps spool peek non-destructive across oversized unreadable and parser fail
         $rejectingParser = new class implements EmailParser
         {
             #[\Override]
-            public function parse(string $rawEmail, array $metadata = []): ParsedEmail
+            public function parse(string $rawEmail, array $metadata = []): never
             {
                 unset($rawEmail, $metadata);
 

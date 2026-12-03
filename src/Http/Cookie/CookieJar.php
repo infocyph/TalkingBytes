@@ -169,7 +169,7 @@ final class CookieJar
             return $attributes;
         }
 
-        [$attributeName, $attributeValue] = explode('=', $segment, 2);
+        [$attributeName, $attributeValue] = array_pad(explode('=', $segment, 2), 2, '');
         $attributeName = strtolower(trim($attributeName));
         $attributeValue = trim($attributeValue, " \t\n\r\0\x0B\"");
 
@@ -377,7 +377,7 @@ final class CookieJar
                     continue;
                 }
 
-                [$name, $value] = explode('=', $segment, 2);
+                [$name, $value] = array_pad(explode('=', $segment, 2), 2, '');
                 $name = trim($name);
                 if ($name === '') {
                     continue;
@@ -422,7 +422,7 @@ final class CookieJar
             return null;
         }
 
-        [$name, $value] = explode('=', $nameValue, 2);
+        [$name, $value] = array_pad(explode('=', $nameValue, 2), 2, '');
         $name = trim($name);
         if ($name === '') {
             return null;
@@ -492,12 +492,12 @@ final class CookieJar
             return null;
         }
 
-        $host = strtolower((string) ($parts['host'] ?? ''));
+        $host = strtolower($parts['host'] ?? '');
         if ($host === '') {
             return null;
         }
 
-        $path = (string) ($parts['path'] ?? '/');
+        $path = ($parts['path'] ?? '/');
         if ($path === '') {
             $path = '/';
         }
@@ -505,7 +505,7 @@ final class CookieJar
         return [
             'host' => $host,
             'path' => $path,
-            'secure' => strtolower((string) ($parts['scheme'] ?? 'http')) === 'https',
+            'secure' => strtolower($parts['scheme'] ?? 'http') === 'https',
         ];
     }
 

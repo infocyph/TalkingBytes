@@ -64,7 +64,6 @@ final readonly class GrpcMetadata
             ));
         }
 
-        /** @var list<string> $values */
         $values = $this->headers[$normalizedName] ?? [];
 
         return $values;
@@ -107,7 +106,6 @@ final readonly class GrpcMetadata
             ));
         }
 
-        /** @var list<string> $values */
         $values = $this->headers[$normalizedName] ?? [];
 
         return $values;
@@ -266,7 +264,6 @@ final readonly class GrpcMetadata
     private function appendValue(string $normalizedName, string $value): self
     {
         $headers = $this->headers;
-        /** @var list<string> $values */
         $values = $headers[$normalizedName] ?? [];
         $values[] = $value;
         $headers[$normalizedName] = $values;

@@ -13,7 +13,9 @@ final class ImapModifiedUtf7
         }
 
         if (function_exists('mb_convert_encoding')) {
-            return mb_convert_encoding($value, 'UTF-8', 'UTF7-IMAP');
+            $decoded = mb_convert_encoding($value, 'UTF-8', 'UTF7-IMAP');
+
+            return $decoded === false ? $value : $decoded;
         }
 
         if (function_exists('imap_utf7_decode')) {
@@ -32,7 +34,9 @@ final class ImapModifiedUtf7
         }
 
         if (function_exists('mb_convert_encoding')) {
-            return mb_convert_encoding($value, 'UTF7-IMAP', 'UTF-8');
+            $encoded = mb_convert_encoding($value, 'UTF7-IMAP', 'UTF-8');
+
+            return $encoded === false ? $value : $encoded;
         }
 
         if (function_exists('imap_utf7_encode')) {

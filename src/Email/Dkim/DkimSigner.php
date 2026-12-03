@@ -91,7 +91,7 @@ final readonly class DkimSigner
                 continue;
             }
 
-            [$name, $value] = explode(':', $line, 2);
+            [$name, $value] = array_pad(explode(':', $line, 2), 2, '');
             $normalizedName = strtolower(trim($name));
 
             if (!array_key_exists($normalizedName, $parsed)) {
@@ -120,7 +120,7 @@ final readonly class DkimSigner
             $fields[] = $line;
         }
 
-        return $fields;
+        return array_values($fields);
     }
 
     /** @throws DkimException */
@@ -141,10 +141,6 @@ final readonly class DkimSigner
 
         if (!$result) {
             throw new DkimException('Failed to generate DKIM signature.');
-        }
-
-        if (!is_string($signature)) {
-            throw new DkimException('DKIM signer produced a non-string signature.');
         }
 
         return base64_encode($signature);

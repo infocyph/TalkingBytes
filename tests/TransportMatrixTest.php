@@ -40,7 +40,7 @@ it('returns success metadata for null email transport', function (): void {
 });
 
 it('writes log email payload to configured directory', function (): void {
-    $directory = getcwd().'/tests/.tmp-log-'.bin2hex(random_bytes(4));
+    $directory = __DIR__.'/.tmp-log-'.bin2hex(random_bytes(4));
     $transport = new LogEmailTransport(new LogEmailConfig($directory, filenamePrefix: 'mail', dailyFiles: false));
 
     $result = $transport->send(baselineEmail());
@@ -57,7 +57,7 @@ it('writes log email payload to configured directory', function (): void {
 });
 
 it('fails log transport when configured max message size is exceeded', function (): void {
-    $directory = getcwd().'/tests/.tmp-log-limit-'.bin2hex(random_bytes(4));
+    $directory = __DIR__.'/.tmp-log-limit-'.bin2hex(random_bytes(4));
     $transport = new LogEmailTransport(new LogEmailConfig($directory, dailyFiles: false, maxMessageBytes: 32));
 
     $result = $transport->send(baselineEmail()->text(str_repeat('x', 256)));
@@ -74,7 +74,7 @@ it('fails log transport when configured max message size is exceeded', function 
 });
 
 it('writes spool eml and metadata sidecar when enabled', function (): void {
-    $directory = getcwd().'/tests/.tmp-spool-'.bin2hex(random_bytes(4));
+    $directory = __DIR__.'/.tmp-spool-'.bin2hex(random_bytes(4));
     $transport = new SpoolEmailTransport(new SpoolConfig($directory, writeMetadata: true));
 
     $result = $transport->send(baselineEmail()->tag('batch', 'alpha'));
@@ -92,7 +92,7 @@ it('writes spool eml and metadata sidecar when enabled', function (): void {
 });
 
 it('fails spool transport when configured max message size is exceeded', function (): void {
-    $directory = getcwd().'/tests/.tmp-spool-limit-'.bin2hex(random_bytes(4));
+    $directory = __DIR__.'/.tmp-spool-limit-'.bin2hex(random_bytes(4));
     $transport = new SpoolEmailTransport(new SpoolConfig($directory, writeMetadata: false, maxMessageBytes: 32));
 
     $result = $transport->send(baselineEmail()->text(str_repeat('x', 256)));
@@ -120,7 +120,7 @@ it('builds sendmail command with envelope sender argument', function (): void {
 });
 
 it('fails clearly when sendmail binary is not executable', function (): void {
-    $transport = new SendmailTransport(new SendmailConfig(getcwd().'/tests/not-a-binary', ['-t'], 1));
+    $transport = new SendmailTransport(new SendmailConfig(__DIR__.'/not-a-binary', ['-t'], 1));
     $result = $transport->send(baselineEmail());
 
     expect($result->successful)->toBeFalse();

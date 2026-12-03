@@ -13,15 +13,12 @@ final readonly class DkimVerifier
 {
     private DkimCanonicalizer $canonicalizer;
 
-    private Clock $clock;
-
     private DkimSignatureValidator $signatureValidator;
 
     public function __construct(private DkimPublicKeyResolver $resolver, ?Clock $clock = null)
     {
-        $this->clock = $clock ?? Clock::system();
         $this->canonicalizer = new DkimCanonicalizer();
-        $this->signatureValidator = new DkimSignatureValidator($this->clock);
+        $this->signatureValidator = new DkimSignatureValidator($clock ?? Clock::system());
     }
 
     public function verify(ParsedEmail $email): DkimVerificationResult
@@ -100,7 +97,7 @@ final readonly class DkimVerifier
         int $dkimIndex,
     ): ?string {
         $wantedHeaders = array_values(array_filter(array_map(
-            static fn(string $name): string => strtolower(trim($name)),
+            trim(...),
             explode(':', strtolower($hValue)),
         ), static fn(string $value): bool => $value !== ''));
 
@@ -150,7 +147,7 @@ final readonly class DkimVerifier
                 continue;
             }
 
-            if (strtolower((string) $headers[$index]['name']) !== $name) {
+            if (strtolower($headers[$index]['name']) !== $name) {
                 continue;
             }
 
@@ -177,7 +174,7 @@ final readonly class DkimVerifier
     private function lastHeader(array $headers, string $name): ?array
     {
         for ($index = count($headers) - 1; $index >= 0; $index--) {
-            if (strtolower((string) $headers[$index]['name']) !== strtolower($name)) {
+            if (strtolower($headers[$index]['name']) !== strtolower($name)) {
                 continue;
             }
 
@@ -210,7 +207,7 @@ final readonly class DkimVerifier
                 continue;
             }
 
-            [$name, $value] = explode(':', $line, 2);
+            [$name, $value] = array_pad(explode(':', $line, 2), 2, '');
             $parsed[] = ['name' => trim($name), 'value' => $value];
         }
 
@@ -262,7 +259,7 @@ final readonly class DkimVerifier
             $groups[] = $line;
         }
 
-        return $groups;
+        return array_values($groups);
     }
 
     /**
@@ -304,7 +301,7 @@ final readonly class DkimVerifier
             return new DkimVerificationResult(false, $domain, $selector, 'Unsupported DKIM algorithm.');
         }
 
-        $canon = strtolower((string) ($tags['c'] ?? 'simple/simple'));
+        $canon = strtolower($tags['c'] ?? 'simple/simple');
         [$headerCanon, $bodyCanon] = array_pad(explode('/', $canon, 2), 2, 'simple');
         if (!in_array($headerCanon, ['simple', 'relaxed'], true)
             || !in_array($bodyCanon, ['simple', 'relaxed'], true)

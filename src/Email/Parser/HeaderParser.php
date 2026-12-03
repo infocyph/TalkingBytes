@@ -44,7 +44,7 @@ final readonly class HeaderParser
                 continue;
             }
 
-            [$name, $value] = explode(':', $line, 2);
+            [$name, $value] = array_pad(explode(':', $line, 2), 2, '');
             $normalizedName = strtolower(trim($name));
 
             if (!array_key_exists($normalizedName, $headers)) {
@@ -180,6 +180,6 @@ final readonly class HeaderParser
             $unfolded[] = $line;
         }
 
-        return $unfolded;
+        return array_values($unfolded);
     }
 }

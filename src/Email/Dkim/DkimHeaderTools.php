@@ -27,6 +27,6 @@ final class DkimHeaderTools
             $unfolded[] = $line;
         }
 
-        return $unfolded;
+        return array_values($unfolded);
     }
 }

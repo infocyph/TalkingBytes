@@ -32,7 +32,7 @@ final readonly class StreamWaiter
     {
         $this->assertStream($stream);
 
-        return (bool) ($this->readable)($stream, $deadline);
+        return ($this->readable)($stream, $deadline);
     }
 
     /**
@@ -42,7 +42,7 @@ final readonly class StreamWaiter
     {
         $this->assertStream($stream);
 
-        return (bool) ($this->writable)($stream, $deadline);
+        return ($this->writable)($stream, $deadline);
     }
 
     private function assertStream(mixed $stream): void

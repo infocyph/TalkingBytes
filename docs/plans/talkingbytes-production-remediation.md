@@ -138,3 +138,6 @@ Targeted 51 exact exception diagnostics from run 47132927562 across 35 methods i
 
 ### B06E
 Targeted 51 current non-throws diagnostics from run 47133406711: replace dynamically bound Mailpit state with typed per-test local fixtures and retain readiness/cleanup hooks; detach process pipe ownership before closing, normalize pipe arrays, narrow readiness/error pipes and OpenSSL signing key. Preserve all protocol assertions and existing skip policy; check upload ownership with an actual stream operation. No production changes. Hosted verification pending.
+
+### B06F
+Targeted 62 non-throws diagnostics from run 47134549764: explicit delimiter split shape, list normalization, DKIM validation and test narrowing, IMAP encoding fallback, cookie parsing, typed callback return and fixture directory/pipe ownership. Keep public DKIM helper and strict header/signature validation; no exclusions. Hosted verification pending.
