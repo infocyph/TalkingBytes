@@ -19,7 +19,11 @@ final readonly class Webhook
         return new FakeWebhookSender();
     }
 
-    /** @param string|list<string> $secret */
+    /**
+     * @param string|list<string> $secret
+     *
+     * @throws InvalidArgumentException
+     */
     public static function receiver(#[\SensitiveParameter] string|array $secret, int $maxAgeSeconds = 300, ?EventDispatcher $events = null): WebhookReceiver
     {
         return new WebhookReceiver(new WebhookVerifier($secret, $maxAgeSeconds, events: $events), events: $events);
@@ -61,6 +65,7 @@ final readonly class Webhook
         );
     }
 
+    /** @throws InvalidArgumentException */
     public static function sender(HttpClient $httpClient, ?EventDispatcher $events = null): WebhookSender
     {
         return new WebhookSender($httpClient, events: $events);
@@ -115,6 +120,8 @@ final readonly class Webhook
     /**
      * @param string|list<string> $secret
      * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
      */
     public static function verifierFromResolvedConfig(
         #[\SensitiveParameter]

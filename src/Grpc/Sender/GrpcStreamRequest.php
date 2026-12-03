@@ -16,6 +16,8 @@ final readonly class GrpcStreamRequest
     /**
      * @param array<string, mixed> $metadata
      * @param iterable<mixed> $messages
+     *
+     * @throws InvalidArgumentException
      */
     public function __construct(
         string $method,

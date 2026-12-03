@@ -10,6 +10,7 @@ use InvalidArgumentException;
 
 final readonly class WebhookSignature
 {
+    /** @throws InvalidArgumentException */
     public function __construct(#[\SensitiveParameter] private string $secret)
     {
         if ($this->secret === '') {

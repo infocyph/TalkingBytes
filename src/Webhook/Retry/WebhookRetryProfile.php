@@ -11,6 +11,8 @@ final readonly class WebhookRetryProfile
 {
     /**
      * @param list<int> $retryStatuses
+     *
+     * @throws InvalidArgumentException
      */
     public function __construct(
         public int $attempts = 3,

@@ -21,6 +21,11 @@ final class FakeWebhookSender
         return new AssertableWebhookSender($this);
     }
 
+    /**
+     * @throws \LogicException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function send(WebhookMessage $message): WebhookDelivery
     {
         $message->payloadForDelivery();

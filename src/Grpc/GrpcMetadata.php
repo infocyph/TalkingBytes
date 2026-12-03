@@ -70,6 +70,7 @@ final readonly class GrpcMetadata
         return $values;
     }
 
+    /** @throws InvalidArgumentException */
     public function first(string $name): ?string
     {
         $values = $this->values($name);
@@ -77,6 +78,7 @@ final readonly class GrpcMetadata
         return $values[0] ?? null;
     }
 
+    /** @throws InvalidArgumentException */
     public function firstBinary(string $name): ?string
     {
         $values = $this->binaryValues($name);
@@ -84,6 +86,7 @@ final readonly class GrpcMetadata
         return $values[0] ?? null;
     }
 
+    /** @throws InvalidArgumentException */
     public function has(string $name): bool
     {
         return isset($this->headers[self::normalizeHeaderName($name)]);
@@ -259,6 +262,7 @@ final readonly class GrpcMetadata
         return $values;
     }
 
+    /** @throws InvalidArgumentException */
     private function appendValue(string $normalizedName, string $value): self
     {
         $headers = $this->headers;

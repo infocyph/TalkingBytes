@@ -13,6 +13,7 @@ final class GrpcMethodGuard
         self::normalize($method);
     }
 
+    /** @throws InvalidArgumentException */
     public static function normalize(string $method): string
     {
         $trimmed = trim($method);

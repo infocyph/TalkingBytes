@@ -8,6 +8,7 @@ use InvalidArgumentException;
 
 final class GrpcDeadline
 {
+    /** @throws InvalidArgumentException */
     public static function secondsToMicros(float $seconds): int
     {
         if (!is_finite($seconds) || $seconds <= 0.0 || $seconds > PHP_INT_MAX / 1_000_000) {

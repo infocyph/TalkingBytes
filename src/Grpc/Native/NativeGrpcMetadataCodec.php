@@ -9,6 +9,7 @@ use Infocyph\TalkingBytes\Grpc\GrpcMetadata;
 /** Normalizes generated gRPC extension metadata at the native transport boundary. */
 final class NativeGrpcMetadataCodec
 {
+    /** @throws \InvalidArgumentException */
     public static function fromNative(mixed $metadata): GrpcMetadata
     {
         if ($metadata instanceof GrpcMetadata) {

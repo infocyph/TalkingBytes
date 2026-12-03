@@ -11,6 +11,7 @@ final readonly class AssertableGrpcCaller
 {
     public function __construct(private FakeGrpcCaller $fake) {}
 
+    /** @throws LogicException */
     public function assertCallCount(int $expected): void
     {
         $actual = count($this->fake->requests());
@@ -19,6 +20,7 @@ final readonly class AssertableGrpcCaller
         }
     }
 
+    /** @throws LogicException */
     public function assertCalledMethod(string $method): void
     {
         foreach ($this->fake->requests() as $request) {
@@ -32,6 +34,8 @@ final readonly class AssertableGrpcCaller
 
     /**
      * @param callable(GrpcRequest):bool $assertion
+     *
+     * @throws LogicException
      */
     public function assertCalledWhere(callable $assertion): void
     {
@@ -61,6 +65,7 @@ final readonly class AssertableGrpcCaller
         });
     }
 
+    /** @throws LogicException */
     public function assertNothingCalled(): void
     {
         if ($this->fake->requests() !== []) {

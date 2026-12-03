@@ -63,6 +63,10 @@ final readonly class GrpcClient
 
     /**
      * @param array<string, string> $methodMap
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \ReflectionException
      */
     public static function usingGeneratedStub(
         object $stubClient,

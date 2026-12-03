@@ -15,6 +15,8 @@ final readonly class GrpcInboundRequest
 
     /**
      * @param array<string, mixed> $metadata
+     *
+     * @throws InvalidArgumentException
      */
     public function __construct(
         string $method,

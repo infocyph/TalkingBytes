@@ -27,6 +27,7 @@ final readonly class AssertableWebhookSender
         );
     }
 
+    /** @throws RuntimeException */
     public function assertNothingSent(): void
     {
         if ($this->fakeSender->sentMessages() !== []) {
@@ -53,6 +54,7 @@ final readonly class AssertableWebhookSender
         );
     }
 
+    /** @throws RuntimeException */
     public function assertSent(?callable $predicate = null, string $message = 'Expected webhook message to be sent.'): void
     {
         foreach ($this->fakeSender->sentMessages() as $sent) {
@@ -64,6 +66,7 @@ final readonly class AssertableWebhookSender
         throw new RuntimeException($message);
     }
 
+    /** @throws RuntimeException */
     public function assertSentCount(int $count): void
     {
         $actual = count($this->fakeSender->sentMessages());

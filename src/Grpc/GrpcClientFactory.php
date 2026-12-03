@@ -34,6 +34,8 @@ final readonly class GrpcClientFactory
     /**
      * @param callable(GrpcRequest):GrpcResponse $caller
      * @param array<string, mixed> $config
+     *
+     * @throws \InvalidArgumentException
      */
     public function using(callable $caller, array $config = []): GrpcClient
     {
@@ -46,6 +48,8 @@ final readonly class GrpcClientFactory
     /**
      * @param array<string, string> $methodMap
      * @param array<string, mixed> $config
+     *
+     * @throws \InvalidArgumentException
      */
     public function usingGeneratedStub(
         object $stubClient,
@@ -66,6 +70,8 @@ final readonly class GrpcClientFactory
 
     /**
      * @param array<string, mixed> $config
+     *
+     * @throws \InvalidArgumentException
      */
     public function usingNative(
         NativeGrpcInvoker $invoker,

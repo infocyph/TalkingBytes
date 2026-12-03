@@ -24,6 +24,7 @@ final class InMemoryWebhookReplayStore implements WebhookReplayStore
      */
     private array $entries = [];
 
+    /** @throws InvalidArgumentException */
     public function __construct(private readonly int $maxEntries = 10000, ?Clock $clock = null)
     {
         if ($this->maxEntries < 1) {
@@ -32,6 +33,11 @@ final class InMemoryWebhookReplayStore implements WebhookReplayStore
         $this->clock = $clock ?? Clock::system();
     }
 
+    /**
+     * @throws InvalidArgumentException
+     *
+     * @throws RuntimeException
+     */
     #[\Override]
     public function claim(string $namespace, string $deliveryId, int $ttlSeconds): bool
     {

@@ -28,6 +28,7 @@ final class WebhookNameGuard
         self::assertName($namespace, 'Webhook replay namespace');
     }
 
+    /** @throws InvalidArgumentException */
     private static function assertName(string $value, string $label): void
     {
         $trimmed = trim($value);

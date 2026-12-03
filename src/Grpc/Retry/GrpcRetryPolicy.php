@@ -18,6 +18,8 @@ final readonly class GrpcRetryPolicy implements RetryPolicy
 {
     /**
      * @param list<GrpcStatus> $retryStatuses
+     *
+     * @throws InvalidArgumentException
      */
     public function __construct(
         private int $maxAttempts = 3,

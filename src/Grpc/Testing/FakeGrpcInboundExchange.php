@@ -17,6 +17,7 @@ final class FakeGrpcInboundExchange implements GrpcInboundExchange
 
     public function __construct(private readonly GrpcInboundRequest $inboundRequest) {}
 
+    /** @throws LogicException */
     #[\Override]
     public function complete(GrpcInboundResponse $response): void
     {

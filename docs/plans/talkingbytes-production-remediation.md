@@ -132,3 +132,6 @@ Targeted 54 diagnostics from run 47130894509: 38 InvalidOperand, 8 DuplicateArra
 
 ### B05O
 Targeted 50 precise exception diagnostics from run 47132219782 across 25 methods in HTTP authenticators and email configuration; no runtime changes, suppressions or broad Throwable annotations. At 6d07abe, PHPStan zero, Psalm 904, six QA lanes and three benchmark lanes green. B06D hosted verification pending.
+
+### B05P
+Targeted 51 exact exception diagnostics from run 47132927562 across 35 methods in gRPC and webhook validation, signing, replay and test contracts. Default empty metadata instantiation diagnostics excluded from this batch pending accurate contract review. No generic Throwable annotations or runtime changes. At 296b032 PHPStan zero, Psalm 844, six QA and three benchmark lanes green. Hosted verification pending.

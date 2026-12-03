@@ -27,7 +27,11 @@ final readonly class WebhookVerifier
 
     private HmacWebhookSigner $signer;
 
-    /** @param string|list<string> $secret */
+    /**
+     * @param string|list<string> $secret
+     *
+     * @throws InvalidArgumentException
+     */
     public function __construct(
         #[\SensitiveParameter]
         string|array $secret,

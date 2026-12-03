@@ -76,6 +76,7 @@ final readonly class GrpcRequest
         );
     }
 
+    /** @throws InvalidArgumentException */
     private static function assertDeadline(?float $deadlineSeconds): void
     {
         if ($deadlineSeconds !== null && (!is_finite($deadlineSeconds) || $deadlineSeconds <= 0.0)) {

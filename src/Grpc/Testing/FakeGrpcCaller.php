@@ -17,6 +17,7 @@ final class FakeGrpcCaller
     /** @var list<GrpcRequest> */
     private array $requests = [];
 
+    /** @throws LogicException */
     public function __invoke(GrpcRequest $request): GrpcResponse
     {
         $this->requests[] = $request;
