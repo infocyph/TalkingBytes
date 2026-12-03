@@ -44,6 +44,11 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
             $this->moveAfterRead,
             $this->failedDirectory,
         ], is_string(...));
+        foreach ($directories as $directory) {
+            if ($directory !== '') {
+                SpoolConfig::assertLocalPath($directory);
+            }
+        }
         $normalized = array_map(
             static fn(string $path): string => rtrim(str_replace('\\', '/', $path), '/'),
             $directories,

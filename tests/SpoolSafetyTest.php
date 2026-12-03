@@ -7,6 +7,7 @@ use Infocyph\TalkingBytes\Email\Config\SpoolConfig;
 use Infocyph\TalkingBytes\Email\Parser\EmailParser;
 use Infocyph\TalkingBytes\Email\Parser\RawEmailParser;
 use Infocyph\TalkingBytes\Email\Receiver\SpoolEmailReceiver;
+use Infocyph\TalkingBytes\Email\Receiver\SpoolFilePublisher;
 use Infocyph\TalkingBytes\Email\ValueObject\ParsedEmail;
 use PHPUnit\Framework\Assert;
 
@@ -199,6 +200,34 @@ it('claims a spool file for only one process and preserves a crashed worker clai
                 unlink($path);
             }
         }
+    } finally {
+        spoolSafetyRemove($root);
+    }
+});
+
+it('rejects nonlocal spool paths and escaping publication names before touching files', function (): void {
+    foreach (['php://memory', 'https://example.test/spool', "invalid\0path"] as $path) {
+        expect(fn() => new SpoolConfig($path))->toThrow(InvalidArgumentException::class)
+            ->and(fn() => new SpoolConfig(sys_get_temp_dir(), processingDirectory: $path))->toThrow(InvalidArgumentException::class)
+            ->and(fn() => new SpoolEmailReceiver(new SpoolConfig(sys_get_temp_dir()), moveAfterRead: $path))->toThrow(InvalidArgumentException::class)
+            ->and(fn() => new SpoolEmailReceiver(new SpoolConfig(sys_get_temp_dir()), failedDirectory: $path))->toThrow(InvalidArgumentException::class);
+    }
+
+    $root = sys_get_temp_dir().'/tb-spool-path-'.bin2hex(random_bytes(6));
+    mkdir($root, 0700);
+    $source = $root.'/queued.eml';
+    $message = spoolSafetyMessage('preserved');
+    file_put_contents($source, $message);
+
+    try {
+        foreach (['../escape.eml', 'nested/file.eml', 'nested\\file.eml', '.', '..', ''] as $name) {
+            expect(fn() => SpoolFilePublisher::move($source, $root.'/target', targetBasename: $name))->toThrow(InvalidArgumentException::class);
+        }
+        expect(file_get_contents($source))->toBe($message)
+            ->and(is_dir($root.'/target'))->toBeFalse();
+        symlink($source, $root.'/link.eml');
+        expect(fn() => SpoolFilePublisher::move($root.'/link.eml', $root.'/target'))->toThrow(RuntimeException::class, 'regular file');
+        expect(file_get_contents($source))->toBe($message);
     } finally {
         spoolSafetyRemove($root);
     }

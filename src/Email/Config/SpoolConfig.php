@@ -32,6 +32,11 @@ final readonly class SpoolConfig
         }
 
         $directories = array_filter([$this->directory, $this->processingDirectory], is_string(...));
+        foreach ($directories as $directory) {
+            if ($directory !== '') {
+                self::assertLocalPath($directory);
+            }
+        }
         $normalizedDirectories = array_map(self::normalizeDirectoryPath(...), $directories);
         if (count($normalizedDirectories) !== count(array_unique($normalizedDirectories))) {
             throw new InvalidArgumentException('Spool source and processing directories must not overlap.');
@@ -51,6 +56,14 @@ final readonly class SpoolConfig
 
         if ($this->maxMessageBytes !== null && $this->maxMessageBytes < 1) {
             throw new InvalidArgumentException('Spool max message bytes must be greater than zero when provided.');
+        }
+    }
+
+    /** @throws InvalidArgumentException */
+    public static function assertLocalPath(string $path): void
+    {
+        if (trim($path) === '' || str_contains($path, "\0") || str_contains($path, '://')) {
+            throw new InvalidArgumentException('Spool paths must be non-empty local filesystem paths.');
         }
     }
 

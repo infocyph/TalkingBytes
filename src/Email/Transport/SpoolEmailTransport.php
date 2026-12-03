@@ -176,7 +176,7 @@ final class SpoolEmailTransport extends AbstractRawEmailTransport implements Ema
      */
     private function writeTempFile(string $tempPath, EmailMessage $message): int
     {
-        $stream = fopen($tempPath, 'w+b');
+        $stream = fopen($tempPath, 'x+b');
         if (!is_resource($stream)) {
             throw new RuntimeException(sprintf('Unable to open spool temp file for writing: %s', $tempPath));
         }

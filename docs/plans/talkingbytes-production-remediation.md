@@ -19,7 +19,7 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 | B06 | Psalm types and control flow | Active; latest measured Psalm 164 on PHP 8.5 at fa55294 |
 | B07 | Psalm taint and security boundaries | Pending |
 | B08 | MSG-TB-002 mailbox and SMTP wire tests | Pending |
-| B09 | MIME, DKIM, spool | Pending |
+| B09 | MIME, DKIM, spool | Active: local spool admission and exclusive staging |
 | B10 | MSG-TB-003 HTTP peer binding and redirects | Active: single DNS snapshot for strict pinning; connected-peer qualification pending |
 | B11 | Retry, resilience, deadlines, cancellation | Pending |
 | B12 | Runwire 4 integration present/absent | Pending |
@@ -225,3 +225,6 @@ Run 47152803822 at fa55294: PHPStan zero; Psalm 164 (53 throws, 60 taint, 51 oth
 
 ### B16A
 PERF/OPS: confirmed immutable 2.3.1 release tag exists. Compare candidate against last release 2.3.1 rather than 2.2 and remove hardcoded candidate version labels. Preserve 2% throughput limit, independent reversed-order confirmation, worker shape, trial count and measurements. Fresh hosted benchmark evidence required; no threshold changes.
+
+### B09A / B07A
+SEC/DATA/MEM: validate configured and direct publication paths before any filesystem operation, reject stream wrappers and NUL, reject destination names with separators or dot traversal, require a regular source before opening and compare pre-open/opened/current inode/device. Use exclusive creation for outbound staging to prevent truncating a preexisting path. Added negative regressions for wrappers, NUL, traversal, symlink source and unchanged payload. No taint escapes added: filesystem directory authorization and race limitations still require qualification. Hosted verification pending.
