@@ -10,7 +10,9 @@ use Infocyph\TalkingBytes\Email\Parser\RawEmailParser;
 use Infocyph\TalkingBytes\Email\Receiver\SpoolEmailReceiver;
 use Infocyph\TalkingBytes\Email\ValueObject\InMemoryAttachmentContentResolver;
 use Infocyph\TalkingBytes\Email\ValueObject\ParsedEmail;
+use Infocyph\TalkingBytes\Email\ValueObject\ParsedEmailPart;
 use Infocyph\TalkingBytes\Email\ValueObject\ReceivedAttachment;
+use PHPUnit\Framework\Assert;
 
 it('parses folded and duplicate headers', function (): void {
     $raw = implode("\r\n", [
@@ -140,6 +142,7 @@ it('assigns stable MIME part numbers for nested multipart structures', function 
     $partNumbers = [];
     $collect = function (array $parts) use (&$collect, &$partNumbers): void {
         foreach ($parts as $part) {
+            Assert::assertInstanceOf(ParsedEmailPart::class, $part);
             if ($part->filename !== null) {
                 $partNumbers[] = $part->partNumber;
             }
@@ -544,11 +547,12 @@ it('assigns imap-compatible part numbers for mixed-related-alternative nesting',
         }
 
         foreach ($parts as $part) {
+            Assert::assertInstanceOf(ParsedEmailPart::class, $part);
             if ($part->partNumber !== null) {
                 $partNumbers[] = $part->partNumber;
             }
 
-            if (is_array($part->children) && $part->children !== []) {
+            if ($part->children !== []) {
                 $collect($part->children);
             }
         }
@@ -648,7 +652,7 @@ it('keeps a claimed spool message exclusive across independent processes', funct
         [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
         $firstPipes,
     );
-    expect($first)->toBeResource();
+    Assert::assertIsResource($first);
 
     $deadline = microtime(true) + 2.0;
     while (!is_file($marker) && microtime(true) < $deadline) {
@@ -661,7 +665,7 @@ it('keeps a claimed spool message exclusive across independent processes', funct
         [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
         $secondPipes,
     );
-    expect($second)->toBeResource();
+    Assert::assertIsResource($second);
 
     foreach ([$firstPipes, $secondPipes] as $pipes) {
         foreach ($pipes as $pipe) {
@@ -677,6 +681,8 @@ it('keeps a claimed spool message exclusive across independent processes', funct
     $firstResult = json_decode((string) file_get_contents($firstOutput), true);
     $secondResult = json_decode((string) file_get_contents($secondOutput), true);
 
+    Assert::assertIsArray($firstResult);
+    Assert::assertIsArray($secondResult);
     expect($firstResult['subject'] ?? null)->toBe('A');
     expect($secondResult['subject'] ?? null)->toBeNull();
     expect(glob($directory.'/*.eml') ?: [])->toBe([]);
@@ -703,7 +709,7 @@ it('leaves a crash-time spool claim recoverable without duplicating consumption'
         [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
         $pipes,
     );
-    expect($process)->toBeResource();
+    Assert::assertIsResource($process);
     foreach ($pipes as $pipe) {
         if (is_resource($pipe)) {
             fclose($pipe);
@@ -785,8 +791,8 @@ it('avoids success target collisions and preserves sources when cross-device cla
     $sharedMemory = '/dev/shm';
     $sourceStat = stat($directory);
     $targetStat = stat($sharedMemory);
-    $sourceDevice = is_array($sourceStat) ? ($sourceStat['dev'] ?? null) : null;
-    $targetDevice = is_array($targetStat) ? ($targetStat['dev'] ?? null) : null;
+    $sourceDevice = is_array($sourceStat) ? $sourceStat['dev'] : null;
+    $targetDevice = is_array($targetStat) ? $targetStat['dev'] : null;
     if (is_dir($sharedMemory) && is_writable($sharedMemory)
         && is_int($sourceDevice) && is_int($targetDevice) && $sourceDevice !== $targetDevice
     ) {

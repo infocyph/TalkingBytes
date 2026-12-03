@@ -14,7 +14,9 @@ use Infocyph\TalkingBytes\Email\Enum\DkimAlgorithm;
 use Infocyph\TalkingBytes\Email\System\RawEmailBuilder;
 use Infocyph\TalkingBytes\Email\Testing\FakeEmailTransport;
 use Infocyph\TalkingBytes\Email\Transport\DkimSigningTransport;
+use PHPUnit\Framework\Assert;
 
+/** @return array{string, string} */
 function dkimBuildKeyPair(): array
 {
     $configPath = sys_get_temp_dir().'/tb-openssl-'.bin2hex(random_bytes(6)).'.cnf';
@@ -50,6 +52,8 @@ function dkimBuildKeyPair(): array
     }
 
     unlink($configPath);
+
+    Assert::assertIsString($privateKey);
 
     return [$privateKey, $details['key']];
 }
@@ -160,7 +164,7 @@ it('generates a verifiable DKIM signature and matching body hash', function (): 
 
     $verificationPayload = implode("\r\n", $canonicalized);
     $signatureBinary = base64_decode($tags['b'], true);
-    expect($signatureBinary)->not->toBeFalse();
+    Assert::assertIsString($signatureBinary);
 
     $verified = openssl_verify($verificationPayload, $signatureBinary, $publicKey, OPENSSL_ALGO_SHA256);
     expect($verified)->toBe(1);
@@ -296,6 +300,7 @@ function dkimBuildIndependentRsaSignature(
     $input = implode("\r\n", $canonicalized);
     $signature = '';
     expect(openssl_sign($input, $signature, $privateKey, OPENSSL_ALGO_SHA256))->toBeTrue();
+    Assert::assertIsString($signature);
 
     return 'DKIM-Signature: ' . $value . base64_encode($signature);
 }
@@ -335,7 +340,7 @@ it('signs ed25519 dkim over the sha256 digest and verifies independently', funct
     $canonicalized[] = $canonicalizer->canonicalizeHeader('dkim-signature', (string) $withoutSignature);
     $input = implode("\r\n", $canonicalized);
     $signature = base64_decode($tags['b'], true);
-    if (!is_string($signature)) {
+    if (!is_string($signature) || $signature === '') {
         throw new RuntimeException('Generated Ed25519 DKIM signature was not valid base64.');
     }
 

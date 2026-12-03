@@ -11,6 +11,7 @@ use Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException;
 use Infocyph\TalkingBytes\Email\System\EmailHeaderBuilder;
 use Infocyph\TalkingBytes\Email\System\MimeMessageBuilder;
 use Infocyph\TalkingBytes\Email\System\RawEmailBuilder;
+use PHPUnit\Framework\Assert;
 
 it('builds headers without exposing bcc and generates message id when missing', function (): void {
     $message = EmailMessage::new()
@@ -213,6 +214,7 @@ it('validates attachment data limits and identifiers', function (): void {
 
 it('enforces stream attachment max size when content is read', function (): void {
     $stream = fopen('php://temp', 'rb+');
+    Assert::assertIsResource($stream);
     fwrite($stream, str_repeat('x', 8));
     rewind($stream);
 
@@ -252,7 +254,7 @@ it('provides embed helper that returns cid and inline attachment', function (): 
 
     [$message, $cid] = EmailMessage::new()->embed($path);
 
-    expect($cid)->toBeString();
+    expect($cid)->not->toBeEmpty();
     expect($message->attachments())->toHaveCount(1);
     expect($message->attachments()[0]->isInline())->toBeTrue();
     expect($message->attachments()[0]->contentId)->toBe($cid);

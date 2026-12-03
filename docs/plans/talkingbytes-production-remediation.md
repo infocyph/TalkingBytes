@@ -69,3 +69,6 @@ Targeted 69 direct gRPC metadata/invocation, configuration, upload/curl and send
 
 ### B04B
 Targeted 73 PHPStan findings in cookie, signed-upload and streaming tests using runtime-checked string headers and PHPUnit resource assertions (PHPForge includes phpstan-phpunit). 25 fixture assertion/cast sites changed. Existing behavioral assertions retained; fail explicitly for invalid resource or cookie shape. Hosted verification pending.
+
+### B04C
+Targeted 55 PHPStan diagnostics in DKIM, MIME parser, spool, message and SMTP fixtures: typed key-pair contract, real resource/array/object assertions, explicit OpenSSL output checks, ready-port validation and lower-complexity SMTP fixture readiness. No new skips or weakened protocol assertions; existing unavailable-socket skip retained. Hosted verification pending.
