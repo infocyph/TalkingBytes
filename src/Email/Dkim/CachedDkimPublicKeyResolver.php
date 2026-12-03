@@ -36,7 +36,7 @@ final class CachedDkimPublicKeyResolver implements DkimPublicKeyResolver
     {
         $key = strtolower(sprintf('%s._domainkey.%s', trim($selector), trim($domain)));
 
-        $now = $this->clock->timestamp();
+        $now = $this->clock->monotonic();
         $cached = $this->cache[$key] ?? null;
         if ($cached !== null && $cached['expiresAt'] > $now) {
             return $cached['value'];

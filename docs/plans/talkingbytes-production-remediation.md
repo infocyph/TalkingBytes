@@ -255,3 +255,6 @@ Run 47157099280 at ff8c005: all six QA, three benchmarks, Runwire present/absent
 
 ### B06I / B09C / B10B
 Isolate CURLOPT_RESOLVE in a constant-option helper rather than feeding DNS pin data through the generic option dispatcher; keep failure handling and validated pin unchanged. Propagate spool publication path admission exceptions accurately and retain best-effort recovery. Ensure Sendmail always force-terminates a still-running child when injected sleep fails, always closes owned process, and never propagates a destructor exception. Remove redundant string casts on documented string lists, explicitly consume the no-op gRPC callback parameter, validate JSON encoding output and remove redundant fake transport annotation. Hosted verification pending; no analyzer escapes or changes to public signatures.
+
+### B09D / B11A / B15A
+Cover previously unexercised public API paths without deleting supported APIs: positive/negative DKIM cache expiry and capacity, folded headers, attachment re-read limits, spy transport identity, signature tampering, transfer stats and explicit no-retry policy. Use monotonic time for DKIM TTLs so wall-clock jumps cannot evict or prolong cached entries. Add explicit close/destructor regression for Sendmail cleanup after a failing injected wait. Hosted verification pending.

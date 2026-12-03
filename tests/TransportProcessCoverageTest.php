@@ -11,11 +11,13 @@ use Infocyph\Runwire\RuntimeCapabilities;
 use Infocyph\Runwire\RuntimeContext;
 use Infocyph\TalkingBytes\Core\Result\CommunicationResult;
 use Infocyph\TalkingBytes\Core\Support\CancellationSignal;
+use Infocyph\TalkingBytes\Core\Support\Sleeper;
 use Infocyph\TalkingBytes\Email\Config\SendmailConfig;
 use Infocyph\TalkingBytes\Email\Config\SpoolConfig;
 use Infocyph\TalkingBytes\Email\EmailMessage;
 use Infocyph\TalkingBytes\Email\EmailSenderFactory;
 use Infocyph\TalkingBytes\Email\Result\EmailSendResult;
+use Infocyph\TalkingBytes\Email\System\SendmailProcess;
 use Infocyph\TalkingBytes\Email\Transport\MailFunctionTransport;
 use Infocyph\TalkingBytes\Email\Transport\SendmailTransport;
 use Infocyph\TalkingBytes\Email\Transport\SpoolEmailTransport;
@@ -321,4 +323,22 @@ it('passes all envelope recipients to sendmail without exposing bcc headers', fu
     $rawBuilder = new \Infocyph\TalkingBytes\Email\System\RawEmailBuilder();
     $raw = $rawBuilder->build($message->prepare());
     expect($raw->headers)->not->toContain('Bcc:');
+});
+
+it('reaps sendmail even when the injected termination wait throws', function (): void {
+    $waits = 0;
+    $sleeper = new Sleeper(static function (int $microseconds) use (&$waits): void {
+        unset($microseconds);
+        $waits++;
+
+        throw new InvalidArgumentException('Injected termination wait failure.');
+    });
+    $process = SendmailProcess::start([PHP_BINARY, '-r', 'usleep(5000000);'], 10, sleeper: $sleeper);
+    expect(fn() => $process->close())->toThrow(InvalidArgumentException::class, 'Injected termination wait failure.');
+    $process->close();
+    unset($process);
+
+    $abandoned = SendmailProcess::start([PHP_BINARY, '-r', 'usleep(5000000);'], 10, sleeper: $sleeper);
+    unset($abandoned);
+    expect($waits)->toBe(2);
 });
