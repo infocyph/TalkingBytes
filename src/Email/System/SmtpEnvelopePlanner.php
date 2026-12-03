@@ -16,6 +16,7 @@ final readonly class SmtpEnvelopePlanner
         private SmtpConfig $config,
     ) {}
 
+    /** @throws RuntimeException */
     public function assertSmtpUtf8Policy(EmailMessage $message, SmtpCapabilities $capabilities): bool
     {
         $requiresSmtpUtf8 = $this->messageRequiresSmtpUtf8($message);

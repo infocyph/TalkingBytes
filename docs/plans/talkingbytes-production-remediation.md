@@ -162,3 +162,6 @@ Run 47139858072 at c07f893: PHPStan 4, Psalm 595; all benchmarks passed; Pint re
 
 ### B05T
 Targeted 50 concrete exception diagnostics across 20 HTTP files from run 47139858072, including body and cookie validation, request pools, redirect handling, download setup, retry and timeout middleware, header validation and configuration. No runtime changes. Hosted verification pending.
+
+### B05U
+Run 47140937949 at 31c4ec1: PHPStan zero, Psalm 539, six QA lanes green. Targeted 50 precise exception diagnostics across 35 mailbox, MIME parser, header validation, spool, Sendmail and SMTP envelope methods. Default EmailLimits construction excluded pending separate review. No runtime changes. Hosted verification pending.

@@ -253,6 +253,7 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
         return $source['dev'] === $target['dev'];
     }
 
+    /** @throws RuntimeException */
     private function markFailed(string $file, string $reason, string $sourceFile): void
     {
         if ($this->failedDirectory !== null && $this->failedDirectory !== '') {
@@ -356,6 +357,7 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
         return is_string($contents) && strlen($contents) <= $maxBytes ? $contents : false;
     }
 
+    /** @throws RuntimeException */
     private function readNext(bool $consume): ?ParsedEmail
     {
         $this->assertExecutionAllowed();

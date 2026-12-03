@@ -193,6 +193,7 @@ final readonly class MailboxFolder
         return $raw;
     }
 
+    /** @throws MailboxProtocolException */
     public function fetchSummary(int $uid): MailboxMessageRef
     {
         MailboxUidGuard::assertValid($uid);

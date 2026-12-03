@@ -37,6 +37,8 @@ final readonly class MimePartParser
     /**
      * @param list<string> $parts
      * @param list<string> $buffer
+     *
+     * @throws EmailParseException
      */
     private function appendMultipartPart(array &$parts, array &$buffer, int $maxParts): void
     {
@@ -61,6 +63,7 @@ final readonly class MimePartParser
         return $contentId === null ? null : trim($contentId, '<>');
     }
 
+    /** @throws EmailParseException */
     private function countPart(int $depth, int &$partCount): void
     {
         $partCount++;
@@ -124,7 +127,11 @@ final readonly class MimePartParser
         return $token !== '' ? $token : 'text/plain';
     }
 
-    /** @return array{0:string,1:list<ParsedEmailPart>} */
+    /**
+     * @return array{0:string,1:list<ParsedEmailPart>}
+     *
+     * @throws EmailParseException
+     */
     private function parseBody(
         string $body,
         string $contentType,

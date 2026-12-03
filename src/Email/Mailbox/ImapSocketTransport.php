@@ -64,6 +64,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws \InvalidArgumentException
      *
      * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
      */
     #[\Override]
     public function addFlag(string $folder, int $uid, string $flag): void
@@ -72,7 +74,11 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         $this->runUidFetch($folder, $uid, sprintf('UID STORE %%d +FLAGS (%s)', $normalizedFlag), 'UID STORE +FLAGS');
     }
 
-    /** @throws MailboxProtocolException */
+    /**
+     * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
+     */
     #[\Override]
     public function bodyStructure(string $folder, int $uid): string
     {
@@ -129,7 +135,11 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         }
     }
 
-    /** @throws MailboxProtocolException */
+    /**
+     * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
+     */
     #[\Override]
     public function copy(string $folder, int $uid, string $targetFolder): void
     {
@@ -137,28 +147,44 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         $this->runUidFetch($folder, $uid, sprintf('UID COPY %%d %s', ImapStringEscaper::quote($targetFolder)), 'UID COPY');
     }
 
-    /** @throws MailboxProtocolException */
+    /**
+     * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
+     */
     #[\Override]
     public function createFolder(string $folder): void
     {
         $this->runUnselectedFolderCommand($folder, 'CREATE', 'CREATE');
     }
 
-    /** @throws MailboxProtocolException */
+    /**
+     * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
+     */
     #[\Override]
     public function delete(string $folder, int $uid): void
     {
         $this->runUidFetch($folder, $uid, 'UID STORE %d +FLAGS (\\Deleted)', 'UID STORE +FLAGS \\Deleted');
     }
 
-    /** @throws MailboxProtocolException */
+    /**
+     * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
+     */
     #[\Override]
     public function deleteFolder(string $folder): void
     {
         $this->runUnselectedFolderCommand($folder, 'DELETE', 'DELETE');
     }
 
-    /** @throws MailboxProtocolException */
+    /**
+     * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
+     */
     #[\Override]
     public function envelopeSummary(string $folder, int $uid): MailboxMessageRef
     {
@@ -230,14 +256,22 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         $this->closeConnection();
     }
 
-    /** @throws MailboxProtocolException */
+    /**
+     * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
+     */
     #[\Override]
     public function markSeen(string $folder, int $uid): void
     {
         $this->runUidFetch($folder, $uid, 'UID STORE %d +FLAGS (\\Seen)', 'UID STORE +FLAGS \\Seen');
     }
 
-    /** @throws MailboxProtocolException */
+    /**
+     * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
+     */
     #[\Override]
     public function markUnread(string $folder, int $uid): void
     {
@@ -294,6 +328,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @return array<string, list<string>>
      *
      * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
      */
     #[\Override]
     public function rawHeaders(string $folder, int $uid): array
@@ -303,7 +339,11 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         return $this->responseParser->fetchHeaderMap($response);
     }
 
-    /** @throws MailboxProtocolException */
+    /**
+     * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
+     */
     #[\Override]
     public function rawMessage(string $folder, int $uid): string
     {
@@ -317,7 +357,11 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         return $raw;
     }
 
-    /** @throws MailboxProtocolException */
+    /**
+     * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
+     */
     #[\Override]
     public function rawPart(string $folder, int $uid, string $partNumber): string
     {
@@ -349,6 +393,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws \InvalidArgumentException
      *
      * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
      */
     #[\Override]
     public function removeFlag(string $folder, int $uid, string $flag): void
@@ -430,14 +476,22 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         return $this->responseParser->status($response);
     }
 
-    /** @throws MailboxProtocolException */
+    /**
+     * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
+     */
     #[\Override]
     public function subscribeFolder(string $folder): void
     {
         $this->runUnselectedFolderCommand($folder, 'SUBSCRIBE', 'SUBSCRIBE');
     }
 
-    /** @throws MailboxProtocolException */
+    /**
+     * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
+     */
     #[\Override]
     public function unsubscribeFolder(string $folder): void
     {

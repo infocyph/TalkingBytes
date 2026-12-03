@@ -8,6 +8,7 @@ use Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException;
 
 final class HeaderValueGuard
 {
+    /** @throws InvalidHeaderValueException */
     public static function assertHeaderName(string $name): void
     {
         if ($name === '' || preg_match('/^[!#$%&\'\*+\-.\^_`|~0-9A-Za-z]+$/', $name) !== 1) {
@@ -15,6 +16,7 @@ final class HeaderValueGuard
         }
     }
 
+    /** @throws InvalidHeaderValueException */
     public static function assertNoCrlf(string $value, string $headerName = 'header'): void
     {
         if (str_contains($value, "\r") || str_contains($value, "\n")) {

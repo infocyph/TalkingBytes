@@ -9,6 +9,7 @@ use Infocyph\TalkingBytes\Email\Exception\EmailParseException;
 
 final class HeaderLimitValidator
 {
+    /** @throws EmailParseException */
     public static function assertWithin(string $headerBlock, EmailLimits $limits): void
     {
         if (strlen($headerBlock) > $limits->maxHeaderBytes) {

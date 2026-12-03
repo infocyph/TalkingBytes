@@ -54,6 +54,7 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         $this->flags[$folder][$uid] = $current;
     }
 
+    /** @throws MailboxProtocolException */
     #[\Override]
     public function bodyStructure(string $folder, int $uid): string
     {
@@ -201,6 +202,7 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         $this->seen[$folder][$uid] = false;
     }
 
+    /** @throws MailboxProtocolException */
     #[\Override]
     public function move(string $folder, int $uid, string $targetFolder): void
     {

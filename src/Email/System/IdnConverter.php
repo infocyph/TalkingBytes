@@ -8,6 +8,7 @@ use InvalidArgumentException;
 
 final class IdnConverter
 {
+    /** @throws InvalidArgumentException */
     public function toAsciiDomain(string $domain): string
     {
         $trimmed = trim($domain);

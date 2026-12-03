@@ -14,6 +14,7 @@ final readonly class HeaderParser
 
     public const string MODE_TOLERANT = 'tolerant';
 
+    /** @throws EmailParseException */
     public function __construct(private string $mode = self::MODE_TOLERANT)
     {
         if (!in_array($this->mode, [self::MODE_STRICT, self::MODE_TOLERANT], true)) {
@@ -21,6 +22,7 @@ final readonly class HeaderParser
         }
     }
 
+    /** @throws EmailParseException */
     public function parse(string $headerBlock, ?string $mode = null): HeaderBag
     {
         $mode ??= $this->mode;
@@ -158,6 +160,8 @@ final readonly class HeaderParser
     /**
      * @param list<string> $lines
      * @return list<string>
+     *
+     * @throws EmailParseException
      */
     private function unfold(array $lines, string $mode): array
     {

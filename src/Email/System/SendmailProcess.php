@@ -126,6 +126,7 @@ final class SendmailProcess
         $this->process = null;
     }
 
+    /** @throws RuntimeException */
     public function finish(): SendmailProcessResult
     {
         $this->closeStdin();
