@@ -32,6 +32,8 @@ final readonly class AttachmentEncoder
 
     /**
      * @param callable(string):void $write
+     *
+     * @throws AttachmentException
      */
     public function encodeToStream(EmailAttachment $attachment, callable $write, bool $includeHeaders = true): void
     {
@@ -95,6 +97,8 @@ final readonly class AttachmentEncoder
 
     /**
      * @return array{stream:resource,owned:bool}
+     *
+     * @throws RuntimeException
      */
     private function openContentBackedStream(string $content): array
     {
@@ -116,6 +120,8 @@ final readonly class AttachmentEncoder
 
     /**
      * @return array{stream:resource,owned:bool}
+     *
+     * @throws AttachmentException
      */
     private function openReadableStream(EmailAttachment $attachment): array
     {

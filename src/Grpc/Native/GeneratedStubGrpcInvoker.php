@@ -27,6 +27,8 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
      * @param array<string, string> $methodMap Maps gRPC method path to stub method name.
      *
      * @throws InvalidArgumentException
+     *
+     * @throws \ReflectionException
      */
     public function __construct(
         private object $stubClient,
@@ -334,7 +336,11 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         return $metadata;
     }
 
-    /** @throws RuntimeException */
+    /**
+     * @throws RuntimeException
+     *
+     * @throws InvalidArgumentException
+     */
     private function finalizeCall(mixed $call): NativeGrpcResult
     {
         if (!is_object($call) || !method_exists($call, 'wait')) {
@@ -366,7 +372,11 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         );
     }
 
-    /** @throws RuntimeException */
+    /**
+     * @throws RuntimeException
+     *
+     * @throws InvalidArgumentException
+     */
     private function finalizeStreamingCall(mixed $call): NativeGrpcResult
     {
         if (!is_object($call) || !method_exists($call, 'getStatus')) {

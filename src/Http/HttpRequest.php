@@ -30,6 +30,8 @@ final readonly class HttpRequest
     /**
      * @param list<AuthenticatorInterface> $authenticators
      * @param array<string, mixed> $metadata
+     *
+     * @throws InvalidArgumentException
      */
     public function __construct(
         public HttpMethod $method,
@@ -111,6 +113,7 @@ final readonly class HttpRequest
         ]);
     }
 
+    /** @throws InvalidArgumentException */
     public function appendQuery(string $key, mixed $value): self
     {
         return new self(
@@ -125,6 +128,7 @@ final readonly class HttpRequest
         );
     }
 
+    /** @throws InvalidArgumentException */
     public function applyAuthenticators(): self
     {
         if ($this->authenticators === []) {
@@ -274,6 +278,8 @@ final readonly class HttpRequest
 
     /**
      * @param string|list<string> $value
+     *
+     * @throws InvalidArgumentException
      */
     public function header(string $name, string|array $value): self
     {
@@ -407,6 +413,7 @@ final readonly class HttpRequest
         return $deadline instanceof OperationDeadline ? $deadline : null;
     }
 
+    /** @throws InvalidArgumentException */
     public function prepareForTransport(): self
     {
         if (($this->metadata['_transport_prepared'] ?? false) === true) {
@@ -469,6 +476,7 @@ final readonly class HttpRequest
         );
     }
 
+    /** @throws InvalidArgumentException */
     public function query(string $key, mixed $value): self
     {
         return new self(

@@ -24,6 +24,7 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
 
     private EventDispatcher $events;
 
+    /** @throws \InvalidArgumentException */
     public function __construct(
         private SpoolConfig $config,
         private EmailParser $parser = new RawEmailParser(),
@@ -92,6 +93,7 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
         return $this->readNext(consume: true);
     }
 
+    /** @throws RuntimeException */
     private function assertExecutionAllowed(): void
     {
         if ($this->cancellation?->isRequested() === true) {
@@ -145,6 +147,7 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
         ];
     }
 
+    /** @throws RuntimeException */
     private function deleteFile(string $file, bool $strict): void
     {
         if (!file_exists($file)) {
@@ -179,6 +182,7 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
         return $file;
     }
 
+    /** @throws RuntimeException */
     private function ensureDirectory(string $directory): void
     {
         if (!is_dir($directory) && !mkdir($directory, 0700, true) && !is_dir($directory)) {
@@ -186,6 +190,7 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
         }
     }
 
+    /** @throws RuntimeException */
     private function finalizeRead(string $file, string $sourceFile): void
     {
         if ($this->moveAfterRead !== null && $this->moveAfterRead !== '') {
@@ -281,6 +286,7 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
         }
     }
 
+    /** @throws RuntimeException */
     private function moveFileToDirectory(
         string $file,
         string $directory,
@@ -298,6 +304,7 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
         return $this->parser->parse($raw, $metadata);
     }
 
+    /** @throws RuntimeException */
     private function readFile(string $file, bool $exclusiveLock): string|false
     {
         $maxBytes = $this->config->maxMessageBytes ?? 10_485_760;

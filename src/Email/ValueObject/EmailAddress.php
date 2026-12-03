@@ -44,6 +44,7 @@ final readonly class EmailAddress
         return new self(trim($mailbox));
     }
 
+    /** @throws InvalidArgumentException */
     private function assertValidLocalPart(string $localPart, string $originalEmail): void
     {
         if (str_starts_with($localPart, '.') || str_ends_with($localPart, '.') || str_contains($localPart, '..')) {
@@ -64,6 +65,7 @@ final readonly class EmailAddress
         }
     }
 
+    /** @throws InvalidArgumentException */
     private function normalizeAndValidateEmail(string $email): string
     {
         $parts = explode('@', $email);

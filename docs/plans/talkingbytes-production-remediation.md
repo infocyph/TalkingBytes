@@ -87,3 +87,6 @@ Targeted 58 current PHPStan gRPC fixture diagnostics across generated stub, nati
 
 ### B05I
 Run 47123114513: PHPStan 179 (-50), Psalm 1201 (-94) since prior measurement; all six QA lanes green. Targeted 68 precise direct and propagated exception diagnostics across mailbox transport, folder, header and SMTP contracts with 59 method annotations. Hosted verification pending. No generic Throwable declarations.
+
+### B05J
+Targeted 54 direct and propagated exception findings with 34 precise method contracts across gRPC factory/invoker, HTTP request, spool, raw email, logging, attachment and address boundaries. No runtime changes or broad Throwable declarations. Hosted verification pending.
