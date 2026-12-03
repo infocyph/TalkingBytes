@@ -1,7 +1,7 @@
 Runwire runtime integration
 ===========================
 
-TalkingBytes can optionally borrow a Runwire 3.0 runtime context without
+TalkingBytes can optionally borrow a Runwire 4 runtime context without
 making Runwire a production requirement for unbound applications.
 
 Binding model
@@ -113,8 +113,8 @@ still blocking; it must not be described as cooperative or fully asynchronous.
 Ownership and cleanup
 ---------------------
 
-An already-closed coroutine scope cannot currently be detected during binding
-through Runwire 3.0's public API. A cooperative wait or sleep on such a
+An already-closed coroutine scope may not be detected by this adapter during
+binding. A cooperative wait or sleep on such a
 scope raises a ``LogicException`` instead of silently falling back to blocking
 I/O. The host must keep the scope open for the entire bound operation and
 must not reuse a graph after closing its scope. An operation that is still

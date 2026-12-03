@@ -27,7 +27,7 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 | B14 | Webhook signing and replay | Pending |
 | B15 | Structural simplification and complexity | Pending |
 | B16 | Hot-path and sustained performance | Baseline corrected to 2.3.1; hosted qualification pending |
-| B17 | Docs and migration | Pending |
+| B17 | Docs and migration | Active: Runwire 4 and spool trust-boundary documentation |
 | B18 | All hosted CI, consumer qualification, release | Pending |
 
 ## Engineering evidence (EXEC-01/02/03)
@@ -246,3 +246,6 @@ Run 47155541655 at 47f28fc: Psalm 133, PHPStan 3 (addressed in B04N), six QA fai
 
 ### B07D / B02V
 Eliminate unrestricted Mailpit host/API environment values and native Python executable values from hosted integration fixtures; accept explicit local Mailpit endpoints and python/python3 only, fail on unexpected settings, preserve configured SMTP port and all integration assertions. Remove unused parent fixture path variables after B07C and correct reflection closure return type. Hosted verification pending.
+
+### B17A
+Update stale Runwire 3.0 references to Runwire 4, document the adapter's conservative scope-lifetime behavior and the local trusted-directory requirement, source identity checks, staging ownership and crash-recovery limitations of spool operations. No new compatibility or verification claims. Documentation build pending.
