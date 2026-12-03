@@ -16,6 +16,8 @@ final class SocketMailboxRuntime
 {
     /**
      * @return resource
+     *
+     * @throws MailboxConnectionException
      */
     public static function connect(
         string $host,
@@ -135,6 +137,8 @@ final class SocketMailboxRuntime
 
     /**
      * @param resource $connection
+     *
+     * @throws MailboxConnectionException
      */
     public static function enableTls(
         mixed $connection,
@@ -220,6 +224,7 @@ final class SocketMailboxRuntime
         );
     }
 
+    /** @throws MailboxConnectionException */
     public static function shouldStartTls(bool $required, bool $supported, string $protocol): bool
     {
         if ($supported) {
@@ -238,6 +243,8 @@ final class SocketMailboxRuntime
 
     /**
      * @param resource $connection
+     *
+     * @throws MailboxConnectionException
      */
     public static function write(
         mixed $connection,
@@ -280,6 +287,8 @@ final class SocketMailboxRuntime
 
     /**
      * @param resource $connection
+     *
+     * @throws MailboxConnectionException
      */
     private static function applyBlockingTimeout(
         mixed $connection,
@@ -303,6 +312,7 @@ final class SocketMailboxRuntime
         }
     }
 
+    /** @throws MailboxConnectionException */
     private static function assertWriteAllowed(
         string $protocol,
         ?CancellationSignal $cancellation,
@@ -340,6 +350,8 @@ final class SocketMailboxRuntime
 
     /**
      * @param resource $connection
+     *
+     * @throws MailboxConnectionException
      */
     private static function prepareWrite(
         mixed $connection,
@@ -365,6 +377,8 @@ final class SocketMailboxRuntime
 
     /**
      * @param resource $connection
+     *
+     * @throws MailboxConnectionException
      */
     private static function readBlockingLine(mixed $connection, string $protocol, int $maxLength): string
     {
@@ -392,6 +406,8 @@ final class SocketMailboxRuntime
 
     /**
      * @param resource $connection
+     *
+     * @throws MailboxConnectionException
      */
     private static function readCooperativeLine(
         mixed $connection,

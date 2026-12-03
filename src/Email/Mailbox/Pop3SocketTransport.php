@@ -177,6 +177,8 @@ final class Pop3SocketTransport implements Pop3Transport
 
     /**
      * @return list<int>
+     *
+     * @throws MailboxProtocolException
      */
     #[\Override]
     public function search(MailboxSearch $search): array
@@ -201,6 +203,7 @@ final class Pop3SocketTransport implements Pop3Transport
         return $uids;
     }
 
+    /** @throws MailboxProtocolException */
     #[\Override]
     public function status(): MailboxStatus
     {
@@ -264,6 +267,8 @@ final class Pop3SocketTransport implements Pop3Transport
 
     /**
      * @param resource $connection
+     *
+     * @throws MailboxConnectionException
      */
     private function applyReadDeadline(mixed $connection, OperationDeadline $deadline): void
     {
@@ -279,6 +284,7 @@ final class Pop3SocketTransport implements Pop3Transport
         );
     }
 
+    /** @throws MailboxConnectionException */
     private function assertExecutionAllowed(): void
     {
         if ($this->cancellation?->isRequested() === true) {
@@ -382,6 +388,7 @@ final class Pop3SocketTransport implements Pop3Transport
         return $this->readLineUntil($this->commandDeadline());
     }
 
+    /** @throws MailboxConnectionException */
     private function readLineUntil(OperationDeadline $deadline): string
     {
         $this->assertExecutionAllowed();
@@ -404,6 +411,8 @@ final class Pop3SocketTransport implements Pop3Transport
 
     /**
      * @return list<string>
+     *
+     * @throws MailboxProtocolException
      */
     private function readMultilineResponse(?OperationDeadline $deadline = null): array
     {
@@ -469,6 +478,8 @@ final class Pop3SocketTransport implements Pop3Transport
 
     /**
      * @return resource
+     *
+     * @throws MailboxConnectionException
      */
     private function requireConnection()
     {
@@ -529,6 +540,7 @@ final class Pop3SocketTransport implements Pop3Transport
         return $response;
     }
 
+    /** @throws MailboxConnectionException */
     private function write(string $value): void
     {
         $this->assertExecutionAllowed();

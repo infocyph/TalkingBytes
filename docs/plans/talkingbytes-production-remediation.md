@@ -51,3 +51,6 @@ Added 76 iterable parameter/return annotations in generated/native gRPC fixtures
 
 ### B13A
 Run 47118390032 job 144295667840: GCC 15 rejects direct bmi2intrin.h inclusion while building ext-grpc 1.86.0; setup-php falls back to 1.85.4, then native tests pass assertions but exit 139. Try Clang for extension build; require actual ext-grpc >=1.86.0 rather than silently accepting fallback. No vendor changes, skipped checks or ignored exit codes. Verify on hosted runner; crash cause remains open until confirmed.
+
+### B05B
+Mapped 52 direct mailbox exception findings to 34 method-level throws annotations in IMAP, POP3 and socket runtime. Existing signatures and behavior preserved. Generic Throwable rethrow diagnostics remain pending precise trace; hosted verification pending.
