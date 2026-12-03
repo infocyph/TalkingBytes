@@ -345,6 +345,9 @@ jobs:
 
       - name: Setup PHP with native gRPC extension
         uses: shivammathur/setup-php@v2
+        env:
+          CC: clang
+          CXX: clang++
         with:
           php-version: "8.5"
           extensions: "curl, fileinfo, filter, openssl, grpc-1.86.0"
@@ -373,8 +376,8 @@ jobs:
         run: |
           php -r '
           require "vendor/autoload.php";
-          if (!extension_loaded("grpc")) {
-              fwrite(STDERR, "ext-grpc is not loaded\n");
+          if (!extension_loaded("grpc") || version_compare((string) phpversion("grpc"), "1.86.0", "<")) {
+              fwrite(STDERR, "Expected ext-grpc >= 1.86.0; got " . (phpversion("grpc") ?: "not loaded") . "\n");
               exit(1);
           }
           fwrite(STDOUT, "ext-grpc " . phpversion("grpc") . "\n");

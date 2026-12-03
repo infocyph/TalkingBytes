@@ -23,7 +23,7 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 | B10 | MSG-TB-003 HTTP peer binding and redirects | Pending |
 | B11 | Retry, resilience, deadlines, cancellation | Pending |
 | B12 | Runwire 4 integration present/absent | Pending |
-| B13 | MSG-TB-004 native gRPC and inbound dispatch | Pending |
+| B13 | MSG-TB-004 native gRPC and inbound dispatch | Active: native extension build and shutdown |
 | B14 | Webhook signing and replay | Pending |
 | B15 | Structural simplification and complexity | Pending |
 | B16 | Hot-path and sustained performance | Pending |
@@ -48,3 +48,6 @@ Hosted run 47118390032: 437 PHPStan, 1467 Psalm; 510 tests / 2612 assertions in 
 
 ### B04A
 Added 76 iterable parameter/return annotations in generated/native gRPC fixtures and benchmark, refined captured metadata shapes. Preserve all assertions and native signatures. Hosted verification pending; annotation count is not confirmed finding reduction.
+
+### B13A
+Run 47118390032 job 144295667840: GCC 15 rejects direct bmi2intrin.h inclusion while building ext-grpc 1.86.0; setup-php falls back to 1.85.4, then native tests pass assertions but exit 139. Try Clang for extension build; require actual ext-grpc >=1.86.0 rather than silently accepting fallback. No vendor changes, skipped checks or ignored exit codes. Verify on hosted runner; crash cause remains open until confirmed.
