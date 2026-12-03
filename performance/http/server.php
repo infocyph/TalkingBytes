@@ -75,9 +75,9 @@ function writeWithoutWarnings(mixed $stream, string $data): int|false
 
 $expectedRequests = (int) ($argv[1] ?? 0);
 $delayMicroseconds = (int) ($argv[2] ?? 0);
-$readyPath = $argv[3] ?? '';
+$readyPath = 'ready.json';
 
-if ($expectedRequests < 0 || $delayMicroseconds < 0 || $readyPath === '') {
+if ($expectedRequests < 0 || $delayMicroseconds < 0) {
     throw new InvalidArgumentException('Invalid sustained HTTP server arguments.');
 }
 

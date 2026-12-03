@@ -12,21 +12,21 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 | Batch | Scope | Status |
 | --- | --- | --- |
 | B01 | Latest dependencies, runtime/tool versions, secure gRPC | Implemented; hosted verification pending |
-| B02 | Rector and QA | Six QA lanes green at fa55294 |
+| B02 | Rector and QA | Six QA lanes green at ff8c005 |
 | B03 | MSG-001 IMAP authenticated capabilities, safe MOVE | Source fix and scripted regression implemented; hosted and independent Dovecot verification pending |
-| B04 | PHPStan | Zero across PHP 8.4–8.6 at 8695837; final qualification pending |
+| B04 | PHPStan | Zero at ff8c005; final qualification pending |
 | B05 | Psalm throws and overrides | Override queue previously zero; exception contracts active |
-| B06 | Psalm types and control flow | Active; latest measured Psalm 164 on PHP 8.5 at fa55294 |
+| B06 | Psalm types and control flow | Active; latest measured Psalm 120 on PHP 8.5 at ff8c005 |
 | B07 | Psalm taint and security boundaries | Active: fixture path authorization and spool admission |
 | B08 | MSG-TB-002 mailbox and SMTP wire tests | Pending |
 | B09 | MIME, DKIM, spool | Active: local spool admission and exclusive staging |
 | B10 | MSG-TB-003 HTTP peer binding and redirects | Active: single DNS snapshot for strict pinning; connected-peer qualification pending |
 | B11 | Retry, resilience, deadlines, cancellation | Pending |
-| B12 | Runwire 4 integration present/absent | Pending |
+| B12 | Runwire 4 integration present/absent | Both hosted lanes passed at ff8c005 |
 | B13 | MSG-TB-004 native gRPC and inbound dispatch | Active: native extension build and shutdown |
 | B14 | Webhook signing and replay | Pending |
 | B15 | Structural simplification and complexity | Pending |
-| B16 | Hot-path and sustained performance | Baseline corrected to 2.3.1; hosted qualification pending |
+| B16 | Hot-path and sustained performance | 2.3.1 sustained gate passed at ff8c005; final-head verification pending |
 | B17 | Docs and migration | Active: Runwire 4 and spool trust-boundary documentation |
 | B18 | All hosted CI, consumer qualification, release | Pending |
 
@@ -249,3 +249,6 @@ Eliminate unrestricted Mailpit host/API environment values and native Python exe
 
 ### B17A
 Update stale Runwire 3.0 references to Runwire 4, document the adapter's conservative scope-lifetime behavior and the local trusted-directory requirement, source identity checks, staging ownership and crash-recovery limitations of spool operations. No new compatibility or verification claims. Documentation build pending.
+
+### B07E / B16B
+Run 47157099280 at ff8c005: all six QA, three benchmarks, Runwire present/absent, Mailpit, documentation, optional coldness and corrected 2.3.1 sustained gate passed; PHPStan zero, Psalm 120. Replace arbitrary benchmark include/server/report arguments with explicit runner-selected PHP auto_prepend_file, fixed server entrypoint, finite report tokens, private per-trial readiness directory, fixed readiness filename and shell-owned summary output. Preserve workload, concurrency, trial duration, measured timing, report contents and reversed-order confirmation; explicit bash pipefail preserves failure propagation through tee. No escapes or exclusions. Hosted verification pending.

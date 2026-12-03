@@ -78,7 +78,7 @@ final readonly class SustainedHttpPerformance
 
     private const float WARMUP_SECONDS = 1.0;
 
-    public function __construct(private string $serverScript, private string $mode, private string $revision) {}
+    public function __construct(private string $mode, private string $revision) {}
 
     /** @return PerformanceReport */
     public function run(): array
@@ -332,7 +332,7 @@ final readonly class SustainedHttpPerformance
         $batchLatencies = [];
 
         for ($trial = 0; $trial < self::TRIALS; $trial++) {
-            $result = $this->runTrial($trial, $concurrency);
+            $result = $this->runTrial($concurrency);
             $trials[] = $result;
             array_push($batchLatencies, ...$result['batch_latency_ms']);
         }
@@ -380,9 +380,9 @@ final readonly class SustainedHttpPerformance
      *
      * @throws \Infocyph\Runwire\Coroutine\Exception\CoroutineDeadlockException
      */
-    private function runTrial(int $trial, int $concurrency): array
+    private function runTrial(int $concurrency): array
     {
-        [$process, $pipes, $port, $readyPath] = $this->startServer($trial, $concurrency);
+        [$process, $pipes, $port, $readyPath] = $this->startServer();
 
         try {
             return $this->executeTrial($port, $concurrency);
@@ -396,26 +396,20 @@ final readonly class SustainedHttpPerformance
      *
      * @throws \RuntimeException
      */
-    private function startServer(int $trial, int $concurrency): array
+    private function startServer(): array
     {
-        $readyPath = sprintf(
-            '%s/tb-throughput-%d-%d-%d.json',
-            sys_get_temp_dir(),
-            getmypid(),
-            $concurrency,
-            $trial,
-        );
-        if (is_file($readyPath)) {
-            unlink($readyPath);
+        $directory = sys_get_temp_dir() . '/tb-throughput-' . bin2hex(random_bytes(12));
+        if (!mkdir($directory, 0700)) {
+            throw new RuntimeException('Unable to create sustained HTTP server directory.');
         }
+        $readyPath = $directory . '/ready.json';
 
         $process = proc_open(
             [
                 PHP_BINARY,
-                $this->serverScript,
+                __DIR__ . '/server.php',
                 '0',
                 (string) self::DELAY_MICROSECONDS,
-                $readyPath,
             ],
             [
                 0 => ['pipe', 'r'],
@@ -423,8 +417,11 @@ final readonly class SustainedHttpPerformance
                 2 => ['pipe', 'w'],
             ],
             $pipes,
+            $directory,
         );
         if (!is_resource($process)) {
+            rmdir($directory);
+
             throw new RuntimeException('Unable to start sustained HTTP performance server.');
         }
 
@@ -472,6 +469,7 @@ final readonly class SustainedHttpPerformance
                 unlink($path);
             }
         }
+        rmdir(dirname($readyPath));
     }
 
     /** @param resource $process */
@@ -495,21 +493,26 @@ final readonly class SustainedHttpPerformance
     }
 }
 
-$autoloadPath = $argv[1] ?? '';
-$serverScript = $argv[2] ?? '';
-$outputPath = $argv[3] ?? '';
-$mode = $argv[4] ?? '';
-$revision = $argv[5] ?? '';
-
-if ($autoloadPath === '' || $serverScript === '' || $outputPath === '' || $revision === '') {
-    throw new InvalidArgumentException(
-        'Usage: php http-sustained-performance.php <autoload> <server> <output> <mode> <revision>',
-    );
+$outputPath = match ($argv[1] ?? '') {
+    'baseline' => __DIR__ . '/../../build/sustained-performance/baseline.json',
+    'candidate-unbound' => __DIR__ . '/../../build/sustained-performance/candidate-unbound.json',
+    'candidate-runwire' => __DIR__ . '/../../build/sustained-performance/candidate-runwire.json',
+    'baseline-confirm' => __DIR__ . '/../../build/sustained-performance/baseline-confirm.json',
+    'candidate-unbound-confirm' => __DIR__ . '/../../build/sustained-performance/candidate-unbound-confirm.json',
+    'candidate-runwire-confirm' => __DIR__ . '/../../build/sustained-performance/candidate-runwire-confirm.json',
+    default => throw new InvalidArgumentException('Unknown sustained HTTP report.'),
+};
+$mode = match ($argv[2] ?? '') {
+    'unbound' => 'unbound',
+    'runwire' => 'runwire',
+    default => throw new InvalidArgumentException('Unknown sustained HTTP mode.'),
+};
+$revision = $argv[3] ?? '';
+if (preg_match('/^[0-9a-f]{40}$/D', $revision) !== 1) {
+    throw new InvalidArgumentException('Expected a full compared Git revision.');
 }
 
-require $autoloadPath;
-
-$report = new SustainedHttpPerformance($serverScript, $mode, $revision)->run();
+$report = new SustainedHttpPerformance($mode, $revision)->run();
 file_put_contents(
     $outputPath,
     json_encode($report, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . PHP_EOL,
@@ -518,7 +521,7 @@ file_put_contents(
 foreach ($report['levels'] as $level) {
     printf(
         "%s %s c=%d: %.2f RPM, p95 %.2f ms, errors %d, timeouts %d\n",
-        $revision,
+        htmlspecialchars($revision, ENT_QUOTES, 'UTF-8'),
         $mode,
         $level['concurrency'],
         $level['median_rpm'],

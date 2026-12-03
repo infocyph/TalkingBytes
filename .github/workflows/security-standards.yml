@@ -73,72 +73,54 @@ jobs:
       - name: Run 2.3.1 sustained baseline
         run: |
           mkdir -p build/sustained-performance
-          php performance/http/sustained-performance.php \
-            baseline/vendor/autoload.php \
-            performance/http/server.php \
-            build/sustained-performance/baseline.json \
+          php -d auto_prepend_file=baseline/vendor/autoload.php performance/http/sustained-performance.php \
+            baseline \
             unbound \
             "${{ steps.revisions.outputs.baseline }}"
 
       - name: Run candidate sustained unbound
         run: |
-          php performance/http/sustained-performance.php \
-            vendor/autoload.php \
-            performance/http/server.php \
-            build/sustained-performance/candidate-unbound.json \
+          php -d auto_prepend_file=vendor/autoload.php performance/http/sustained-performance.php \
+            candidate-unbound \
             unbound \
             "${{ steps.revisions.outputs.candidate }}"
 
       - name: Run candidate sustained Runwire
         run: |
-          php performance/http/sustained-performance.php \
-            vendor/autoload.php \
-            performance/http/server.php \
-            build/sustained-performance/candidate-runwire.json \
+          php -d auto_prepend_file=vendor/autoload.php performance/http/sustained-performance.php \
+            candidate-runwire \
             runwire \
             "${{ steps.revisions.outputs.candidate }}"
 
       - name: Enforce sustained throughput acceptance
         id: sustained-initial
         continue-on-error: true
+        shell: bash
         run: |
-          php performance/http/compare.php \
-            build/sustained-performance/baseline.json \
-            build/sustained-performance/candidate-unbound.json \
-            build/sustained-performance/candidate-runwire.json \
-            2
+          php performance/http/compare.php initial | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Confirm suspected sustained regression
         if: steps.sustained-initial.outcome == 'failure'
+        shell: bash
         run: |
           echo "Initial sustained comparison failed; running an independent confirmation with candidate/baseline order reversed."
 
-          php performance/http/sustained-performance.php \
-            vendor/autoload.php \
-            performance/http/server.php \
-            build/sustained-performance/candidate-unbound-confirm.json \
+          php -d auto_prepend_file=vendor/autoload.php performance/http/sustained-performance.php \
+            candidate-unbound-confirm \
             unbound \
             "${{ steps.revisions.outputs.candidate }}"
 
-          php performance/http/sustained-performance.php \
-            baseline/vendor/autoload.php \
-            performance/http/server.php \
-            build/sustained-performance/baseline-confirm.json \
+          php -d auto_prepend_file=baseline/vendor/autoload.php performance/http/sustained-performance.php \
+            baseline-confirm \
             unbound \
             "${{ steps.revisions.outputs.baseline }}"
 
-          php performance/http/sustained-performance.php \
-            vendor/autoload.php \
-            performance/http/server.php \
-            build/sustained-performance/candidate-runwire-confirm.json \
+          php -d auto_prepend_file=vendor/autoload.php performance/http/sustained-performance.php \
+            candidate-runwire-confirm \
             runwire \
             "${{ steps.revisions.outputs.candidate }}"
 
-          php performance/http/compare.php \
-            build/sustained-performance/baseline-confirm.json \
-            build/sustained-performance/candidate-unbound-confirm.json \
-            build/sustained-performance/candidate-runwire-confirm.json \
-            2
+          php performance/http/compare.php confirm | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Upload sustained performance evidence
         if: always()

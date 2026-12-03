@@ -345,14 +345,7 @@ final class SustainedPerformanceComparison
      */
     private static function writeSummary(array $candidate, array $summaryRows, float $maxRegression): void
     {
-        $summaryPath = getenv('GITHUB_STEP_SUMMARY');
-        if (!is_string($summaryPath) || $summaryPath === '') {
-            return;
-        }
-
-        file_put_contents(
-            $summaryPath,
-            sprintf(
+        echo sprintf(
                 "### Sustained HTTP performance\n\n"
                 . "Warm-up: %.1f s; measured steady state: %.1f s; trials per level: %d.\n\n"
                 . '| Concurrency | Mode | Median RPM | p50 batch ms | p95 batch ms | p99 batch ms | '
@@ -366,26 +359,18 @@ final class SustainedPerformanceComparison
                 $candidate['trials'],
                 implode("\n", $summaryRows),
                 $maxRegression,
-            ),
-            FILE_APPEND,
         );
     }
 }
 
-$baselinePath = $argv[1] ?? '';
-$candidatePath = $argv[2] ?? '';
-$runwirePath = $argv[3] ?? '';
-$maxRegression = isset($argv[4]) ? (float) $argv[4] : 2.0;
-
-if ($baselinePath === '' || $candidatePath === '' || $runwirePath === '') {
-    throw new InvalidArgumentException(
-        'Usage: php compare.php <baseline> <candidate-unbound> <candidate-runwire> [max-regression-percent]',
-    );
-}
-
+$suffix = match ($argv[1] ?? '') {
+    'initial' => '',
+    'confirm' => '-confirm',
+    default => throw new InvalidArgumentException('Unknown sustained comparison phase.'),
+};
 SustainedPerformanceComparison::run(
-    $baselinePath,
-    $candidatePath,
-    $runwirePath,
-    $maxRegression,
+    __DIR__ . '/../../build/sustained-performance/baseline' . $suffix . '.json',
+    __DIR__ . '/../../build/sustained-performance/candidate-unbound' . $suffix . '.json',
+    __DIR__ . '/../../build/sustained-performance/candidate-runwire' . $suffix . '.json',
+    2.0,
 );
