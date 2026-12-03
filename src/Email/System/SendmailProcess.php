@@ -109,6 +109,7 @@ final class SendmailProcess
         );
     }
 
+    /** @throws \InvalidArgumentException */
     public function close(): void
     {
         self::closePipeSet($this->pipes);
@@ -264,7 +265,11 @@ final class SendmailProcess
         return $buffer . substr($chunk, 0, self::MAX_DIAGNOSTIC_BYTES - strlen($buffer));
     }
 
-    /** @throws RuntimeException */
+    /**
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     */
     private function assertActive(): void
     {
         if ($this->cancellation?->isRequested() === true) {

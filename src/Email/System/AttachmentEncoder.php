@@ -16,7 +16,11 @@ final readonly class AttachmentEncoder
         private StreamingBase64Encoder $streamingBase64Encoder = new StreamingBase64Encoder(),
     ) {}
 
-    /** @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException */
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
+     *
+     * @throws \RuntimeException
+     */
     public function encode(EmailAttachment $attachment): MimePart
     {
         $encodedContent = '';

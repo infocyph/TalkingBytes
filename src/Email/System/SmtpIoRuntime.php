@@ -51,6 +51,8 @@ final readonly class SmtpIoRuntime
      * @param resource $connection
      *
      * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
      */
     public function write(mixed $connection, string $data, OperationDeadline $deadline): void
     {

@@ -201,3 +201,6 @@ Targeted 72 concrete MissingThrowsDocblock diagnostics from run 47148355622 acro
 
 ### B05AE
 Targeted 54 concrete MissingThrowsDocblock diagnostics from run 47148355622 across 42 methods in 29 PHP source files, covering HTTP pools, request options, resilience, webhook validation, gRPC streaming, clocks, deadlines, retry, email factory and logging. Default-only expressions and generic rethrows excluded. Existing runtime behavior and quality gates preserved; FLOW-02/TYPE-01. Hosted verification pending.
+
+### B05AF
+Run 47150150013 at 8695837: PHPStan zero and Psalm 298 on PHP 8.6 (net -114 from 412). Targeted 57 concrete MissingThrowsDocblock diagnostics across 51 methods in 15 email source files, including mailbox, MIME, SMTP, Sendmail, assertions and deadline/rate-limited transports. Default-only expressions and generic rethrows excluded. Runtime behavior and gates preserved; FLOW-02/TYPE-01. Hosted verification pending.

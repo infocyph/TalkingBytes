@@ -54,7 +54,11 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         $this->flags[$folder][$uid] = $current;
     }
 
-    /** @throws MailboxProtocolException */
+    /**
+     * @throws MailboxProtocolException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
+     */
     #[\Override]
     public function bodyStructure(string $folder, int $uid): string
     {

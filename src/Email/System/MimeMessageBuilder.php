@@ -197,6 +197,8 @@ final readonly class MimeMessageBuilder
      * @param list<EmailAttachment> $attachments
      *
      * @throws \LogicException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
      */
     private function wrapMultipart(
         EmailMessage $message,

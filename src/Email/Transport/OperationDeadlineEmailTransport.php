@@ -15,6 +15,7 @@ final readonly class OperationDeadlineEmailTransport implements EmailTransport
         private OperationDeadline $deadline,
     ) {}
 
+    /** @throws \InvalidArgumentException */
     #[\Override]
     public function send(EmailMessage $message): CommunicationResult
     {

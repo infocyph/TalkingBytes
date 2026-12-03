@@ -17,6 +17,7 @@ final readonly class MimeParser
         $this->partParser = $partParser ?? new MimePartParser(limits: $limits);
     }
 
+    /** @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException */
     public function parse(HeaderBag $headers, string $body): ParsedEmailPart
     {
         return $this->partParser->parseFromHeadersAndBody($headers, $body);

@@ -59,6 +59,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @return list<string>
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     #[\Override]
     public function capabilities(): array
@@ -126,6 +128,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @throws MailboxProtocolException
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     #[\Override]
     public function list(): array
@@ -166,7 +170,11 @@ final class Pop3SocketTransport implements Pop3Transport
         $this->closeConnection();
     }
 
-    /** @throws MailboxConnectionException */
+    /**
+     * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
+     */
     #[\Override]
     public function noop(): void
     {
@@ -192,7 +200,11 @@ final class Pop3SocketTransport implements Pop3Transport
         );
     }
 
-    /** @throws MailboxConnectionException */
+    /**
+     * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
+     */
     #[\Override]
     public function reset(): void
     {
@@ -234,6 +246,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @throws MailboxProtocolException
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     #[\Override]
     public function status(): MailboxStatus
@@ -256,6 +270,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @throws MailboxProtocolException
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     #[\Override]
     public function uidl(): array
@@ -387,7 +403,11 @@ final class Pop3SocketTransport implements Pop3Transport
         return str_starts_with(strtoupper($response), '+OK');
     }
 
-    /** @throws MailboxConnectionException */
+    /**
+     * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
+     */
     private function login(): void
     {
         foreach ([
@@ -444,7 +464,11 @@ final class Pop3SocketTransport implements Pop3Transport
         return $this->readLineUntil($this->commandDeadline());
     }
 
-    /** @throws MailboxConnectionException */
+    /**
+     * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
+     */
     private function readLineUntil(OperationDeadline $deadline): string
     {
         $this->assertExecutionAllowed();
@@ -544,6 +568,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @return resource
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     private function requireConnection()
     {

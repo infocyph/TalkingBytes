@@ -104,6 +104,7 @@ final readonly class Pop3Mailbox
         $this->transport->logout();
     }
 
+    /** @throws \InvalidArgumentException */
     public function receiveNewest(): ?ParsedEmail
     {
         $uids = $this->transport->search(MailboxSearch::new()->all());
@@ -116,6 +117,7 @@ final readonly class Pop3Mailbox
         return $this->fetchParsed($uids[0]);
     }
 
+    /** @throws \InvalidArgumentException */
     public function receiveOldest(): ?ParsedEmail
     {
         $uids = $this->transport->search(MailboxSearch::new()->all()->limit(1));

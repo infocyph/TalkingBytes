@@ -39,6 +39,8 @@ final readonly class MailboxFolder
 
     /**
      * @param list<int> $uids
+     *
+     * @throws \InvalidArgumentException
      */
     public function addFlagMany(array $uids, string $flag): void
     {
@@ -81,6 +83,8 @@ final readonly class MailboxFolder
 
     /**
      * @param list<int> $uids
+     *
+     * @throws \InvalidArgumentException
      */
     public function deleteMany(array $uids): void
     {
@@ -247,6 +251,8 @@ final readonly class MailboxFolder
 
     /**
      * @param list<int> $uids
+     *
+     * @throws \InvalidArgumentException
      */
     public function markSeenMany(array $uids): void
     {
@@ -264,6 +270,8 @@ final readonly class MailboxFolder
 
     /**
      * @param list<int> $uids
+     *
+     * @throws \InvalidArgumentException
      */
     public function markUnreadMany(array $uids): void
     {
@@ -322,6 +330,8 @@ final readonly class MailboxFolder
 
     /**
      * @param list<int> $uids
+     *
+     * @throws \InvalidArgumentException
      */
     public function removeFlagMany(array $uids, string $flag): void
     {
