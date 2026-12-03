@@ -36,6 +36,7 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         $this->sleeper = $sleeper ?? Sleeper::system();
     }
 
+    #[\Override]
     public function addFlag(string $folder, int $uid, string $flag): void
     {
         $this->ensureMessageExists($folder, $uid);
@@ -48,6 +49,7 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         $this->flags[$folder][$uid] = $current;
     }
 
+    #[\Override]
     public function bodyStructure(string $folder, int $uid): string
     {
         $headers = $this->rawHeaders($folder, $uid);
@@ -65,6 +67,7 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         return sprintf('("CONTENT-TYPE" "%s" "CONTENT-DISPOSITION" "%s")', $contentType, $normalizedDisposition);
     }
 
+    #[\Override]
     public function close(string $folder): void
     {
         if (!array_key_exists($folder, $this->messages)) {
@@ -72,11 +75,13 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         }
     }
 
+    #[\Override]
     public function connect(): void
     {
         // no-op for fake transport
     }
 
+    #[\Override]
     public function copy(string $folder, int $uid, string $targetFolder): void
     {
         $raw = $this->rawMessage($folder, $uid);
@@ -84,6 +89,7 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         $this->flags[$targetFolder][$uid] = $this->flags[$folder][$uid] ?? [];
     }
 
+    #[\Override]
     public function createFolder(string $folder): void
     {
         if (array_key_exists($folder, $this->messages)) {
@@ -95,16 +101,19 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         $this->flags[$folder] = [];
     }
 
+    #[\Override]
     public function delete(string $folder, int $uid): void
     {
         unset($this->messages[$folder][$uid], $this->seen[$folder][$uid], $this->flags[$folder][$uid]);
     }
 
+    #[\Override]
     public function deleteFolder(string $folder): void
     {
         unset($this->messages[$folder], $this->seen[$folder], $this->flags[$folder]);
     }
 
+    #[\Override]
     public function envelopeSummary(string $folder, int $uid): MailboxMessageRef
     {
         $headers = $this->rawHeaders($folder, $uid);
@@ -123,6 +132,7 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         );
     }
 
+    #[\Override]
     public function expunge(string $folder): void
     {
         if (!array_key_exists($folder, $this->messages)) {
@@ -135,6 +145,7 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
     /**
      * @return list<MailboxFolderInfo>
      */
+    #[\Override]
     public function folderDetails(): array
     {
         $details = [];
@@ -145,6 +156,7 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         return $details;
     }
 
+    #[\Override]
     public function folderExists(string $folder): bool
     {
         return array_key_exists($folder, $this->messages);
@@ -153,34 +165,40 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
     /**
      * @return list<string>
      */
+    #[\Override]
     public function folders(): array
     {
         return array_keys($this->messages);
     }
 
+    #[\Override]
     public function logout(): void
     {
         // no-op for fake transport
     }
 
+    #[\Override]
     public function markSeen(string $folder, int $uid): void
     {
         $this->ensureMessageExists($folder, $uid);
         $this->seen[$folder][$uid] = true;
     }
 
+    #[\Override]
     public function markUnread(string $folder, int $uid): void
     {
         $this->ensureMessageExists($folder, $uid);
         $this->seen[$folder][$uid] = false;
     }
 
+    #[\Override]
     public function move(string $folder, int $uid, string $targetFolder): void
     {
         $this->copy($folder, $uid, $targetFolder);
         $this->delete($folder, $uid);
     }
 
+    #[\Override]
     public function noop(): void
     {
         // no-op
@@ -189,11 +207,13 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
     /**
      * @return array<string, list<string>>
      */
+    #[\Override]
     public function rawHeaders(string $folder, int $uid): array
     {
         return MailboxRawHeaderMap::fromRawMessage($this->rawMessage($folder, $uid));
     }
 
+    #[\Override]
     public function rawMessage(string $folder, int $uid): string
     {
         $this->ensureMessageExists($folder, $uid);
@@ -201,6 +221,7 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         return $this->messages[$folder][$uid];
     }
 
+    #[\Override]
     public function removeFlag(string $folder, int $uid, string $flag): void
     {
         $this->ensureMessageExists($folder, $uid);
@@ -211,6 +232,7 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         );
     }
 
+    #[\Override]
     public function renameFolder(string $folder, string $targetFolder): void
     {
         if (!$this->folderExists($folder)) {
@@ -230,6 +252,7 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
     /**
      * @return list<int>
      */
+    #[\Override]
     public function search(string $folder, MailboxSearch $search): array
     {
         if (!array_key_exists($folder, $this->messages)) {
@@ -257,6 +280,7 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         return $uids;
     }
 
+    #[\Override]
     public function status(string $folder): MailboxStatus
     {
         $messages = array_key_exists($folder, $this->messages) ? count($this->messages[$folder]) : 0;
@@ -273,6 +297,7 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         return new MailboxStatus($messages, 0, $unseen);
     }
 
+    #[\Override]
     public function subscribeFolder(string $folder): void
     {
         if (!$this->folderExists($folder)) {
@@ -280,6 +305,7 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         }
     }
 
+    #[\Override]
     public function unsubscribeFolder(string $folder): void
     {
         if (!$this->folderExists($folder)) {
@@ -291,6 +317,7 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
      * @param callable(string):void $onEvent
      * @param null|callable():bool $shouldStop
      */
+    #[\Override]
     public function watch(string $folder, callable $onEvent, int $timeoutSeconds = 30, ?callable $shouldStop = null): void
     {
         if (!array_key_exists($folder, $this->messages)) {

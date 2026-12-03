@@ -60,12 +60,14 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         $this->logout();
     }
 
+    #[\Override]
     public function addFlag(string $folder, int $uid, string $flag): void
     {
         $normalizedFlag = $this->normalizeFlag($flag);
         $this->runUidFetch($folder, $uid, sprintf('UID STORE %%d +FLAGS (%s)', $normalizedFlag), 'UID STORE +FLAGS');
     }
 
+    #[\Override]
     public function bodyStructure(string $folder, int $uid): string
     {
         $response = $this->runUidFetch($folder, $uid, 'UID FETCH %d (BODYSTRUCTURE)', 'UID FETCH BODYSTRUCTURE');
@@ -73,12 +75,14 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         return $this->responseParser->parseBodyStructure($response);
     }
 
+    #[\Override]
     public function close(string $folder): void
     {
         $this->runFolderCommand($folder, 'CLOSE', 'CLOSE');
         $this->selectedFolder = null;
     }
 
+    #[\Override]
     public function connect(): void
     {
         $this->assertExecutionAllowed();
@@ -113,27 +117,32 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         }
     }
 
+    #[\Override]
     public function copy(string $folder, int $uid, string $targetFolder): void
     {
         MailboxFolderNameGuard::assertValid($targetFolder);
         $this->runUidFetch($folder, $uid, sprintf('UID COPY %%d %s', ImapStringEscaper::quote($targetFolder)), 'UID COPY');
     }
 
+    #[\Override]
     public function createFolder(string $folder): void
     {
         $this->runUnselectedFolderCommand($folder, 'CREATE', 'CREATE');
     }
 
+    #[\Override]
     public function delete(string $folder, int $uid): void
     {
         $this->runUidFetch($folder, $uid, 'UID STORE %d +FLAGS (\\Deleted)', 'UID STORE +FLAGS \\Deleted');
     }
 
+    #[\Override]
     public function deleteFolder(string $folder): void
     {
         $this->runUnselectedFolderCommand($folder, 'DELETE', 'DELETE');
     }
 
+    #[\Override]
     public function envelopeSummary(string $folder, int $uid): MailboxMessageRef
     {
         $response = $this->runUidFetch($folder, $uid, 'UID FETCH %d (ENVELOPE BODY.PEEK[HEADER])', 'UID FETCH ENVELOPE');
@@ -141,6 +150,7 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         return $this->responseParser->parseEnvelopeSummary($response, $uid);
     }
 
+    #[\Override]
     public function expunge(string $folder): void
     {
         $this->runFolderCommand($folder, 'EXPUNGE', 'EXPUNGE');
@@ -149,6 +159,7 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
     /**
      * @return list<MailboxFolderInfo>
      */
+    #[\Override]
     public function folderDetails(): array
     {
         $response = $this->runCommand('LIST "" *');
@@ -156,6 +167,7 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         return $this->responseParser->folderDetails($response);
     }
 
+    #[\Override]
     public function folderExists(string $folder): bool
     {
         return array_any(
@@ -167,6 +179,7 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
     /**
      * @return list<string>
      */
+    #[\Override]
     public function folders(): array
     {
         $response = $this->runCommand('LIST "" *');
@@ -174,6 +187,7 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         return $this->responseParser->folders($response);
     }
 
+    #[\Override]
     public function logout(): void
     {
         if (!is_resource($this->connection)) {
@@ -189,16 +203,19 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         $this->closeConnection();
     }
 
+    #[\Override]
     public function markSeen(string $folder, int $uid): void
     {
         $this->runUidFetch($folder, $uid, 'UID STORE %d +FLAGS (\\Seen)', 'UID STORE +FLAGS \\Seen');
     }
 
+    #[\Override]
     public function markUnread(string $folder, int $uid): void
     {
         $this->runUidFetch($folder, $uid, 'UID STORE %d -FLAGS (\\Seen)', 'UID STORE -FLAGS \\Seen');
     }
 
+    #[\Override]
     public function move(string $folder, int $uid, string $targetFolder): void
     {
         MailboxFolderNameGuard::assertValid($folder);
@@ -227,6 +244,7 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         );
     }
 
+    #[\Override]
     public function noop(): void
     {
         $response = $this->runCommand('NOOP');
@@ -236,6 +254,7 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
     /**
      * @return array<string, list<string>>
      */
+    #[\Override]
     public function rawHeaders(string $folder, int $uid): array
     {
         $response = $this->runUidFetch($folder, $uid, 'UID FETCH %d (BODY.PEEK[HEADER])', 'UID FETCH BODY.PEEK[HEADER]');
@@ -243,6 +262,7 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         return $this->responseParser->fetchHeaderMap($response);
     }
 
+    #[\Override]
     public function rawMessage(string $folder, int $uid): string
     {
         $response = $this->runUidFetch($folder, $uid, 'UID FETCH %d (RFC822)', 'UID FETCH RFC822');
@@ -255,6 +275,7 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         return $raw;
     }
 
+    #[\Override]
     public function rawPart(string $folder, int $uid, string $partNumber): string
     {
         MailboxFolderNameGuard::assertValid($folder);
@@ -281,12 +302,14 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         return $raw;
     }
 
+    #[\Override]
     public function removeFlag(string $folder, int $uid, string $flag): void
     {
         $normalizedFlag = $this->normalizeFlag($flag);
         $this->runUidFetch($folder, $uid, sprintf('UID STORE %%d -FLAGS (%s)', $normalizedFlag), 'UID STORE -FLAGS');
     }
 
+    #[\Override]
     public function renameFolder(string $folder, string $targetFolder): void
     {
         MailboxFolderNameGuard::assertValid($folder);
@@ -301,6 +324,7 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
     /**
      * @return list<int>
      */
+    #[\Override]
     public function search(string $folder, MailboxSearch $search): array
     {
         MailboxFolderNameGuard::assertValid($folder);
@@ -331,6 +355,7 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         return $uids;
     }
 
+    #[\Override]
     public function status(string $folder): MailboxStatus
     {
         $response = $this->runFolderCommand(
@@ -343,11 +368,13 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         return $this->responseParser->status($response);
     }
 
+    #[\Override]
     public function subscribeFolder(string $folder): void
     {
         $this->runUnselectedFolderCommand($folder, 'SUBSCRIBE', 'SUBSCRIBE');
     }
 
+    #[\Override]
     public function unsubscribeFolder(string $folder): void
     {
         $this->runUnselectedFolderCommand($folder, 'UNSUBSCRIBE', 'UNSUBSCRIBE');
@@ -357,6 +384,7 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @param callable(string):void $onEvent
      * @param null|callable():bool $shouldStop
      */
+    #[\Override]
     public function watch(string $folder, callable $onEvent, int $timeoutSeconds = 30, ?callable $shouldStop = null): void
     {
         $this->assertExecutionAllowed();

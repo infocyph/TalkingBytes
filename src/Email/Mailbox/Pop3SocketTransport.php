@@ -58,6 +58,7 @@ final class Pop3SocketTransport implements Pop3Transport
     /**
      * @return list<string>
      */
+    #[\Override]
     public function capabilities(): array
     {
         $this->connect();
@@ -65,6 +66,7 @@ final class Pop3SocketTransport implements Pop3Transport
         return $this->capabilities;
     }
 
+    #[\Override]
     public function connect(): void
     {
         $this->assertExecutionAllowed();
@@ -98,6 +100,7 @@ final class Pop3SocketTransport implements Pop3Transport
         }
     }
 
+    #[\Override]
     public function delete(int $messageNumber): void
     {
         Pop3MessageNumberGuard::assertValid($messageNumber);
@@ -108,6 +111,7 @@ final class Pop3SocketTransport implements Pop3Transport
     /**
      * @return array<int, int>
      */
+    #[\Override]
     public function list(): array
     {
         $result = [];
@@ -130,6 +134,7 @@ final class Pop3SocketTransport implements Pop3Transport
         return $result;
     }
 
+    #[\Override]
     public function logout(): void
     {
         if (!is_resource($this->connection)) {
@@ -145,12 +150,14 @@ final class Pop3SocketTransport implements Pop3Transport
         $this->closeConnection();
     }
 
+    #[\Override]
     public function noop(): void
     {
         $response = $this->runSingleCommand('NOOP');
         $this->expectOk($response, 'NOOP');
     }
 
+    #[\Override]
     public function rawMessage(int $messageNumber): string
     {
         Pop3MessageNumberGuard::assertValid($messageNumber);
@@ -161,6 +168,7 @@ final class Pop3SocketTransport implements Pop3Transport
         );
     }
 
+    #[\Override]
     public function reset(): void
     {
         $response = $this->runSingleCommand('RSET');
@@ -170,6 +178,7 @@ final class Pop3SocketTransport implements Pop3Transport
     /**
      * @return list<int>
      */
+    #[\Override]
     public function search(MailboxSearch $search): array
     {
         $criteria = strtoupper($search->toCriteriaString());
@@ -192,6 +201,7 @@ final class Pop3SocketTransport implements Pop3Transport
         return $uids;
     }
 
+    #[\Override]
     public function status(): MailboxStatus
     {
         $response = $this->runSingleCommand('STAT');
@@ -209,6 +219,7 @@ final class Pop3SocketTransport implements Pop3Transport
     /**
      * @return array<int, string>
      */
+    #[\Override]
     public function uidl(): array
     {
         if (!$this->hasCapability('UIDL')) {
@@ -238,6 +249,7 @@ final class Pop3SocketTransport implements Pop3Transport
      * @param callable(string):void $onEvent
      * @param null|callable():bool $shouldStop
      */
+    #[\Override]
     public function watch(callable $onEvent, int $timeoutSeconds = 30, ?callable $shouldStop = null): void
     {
         $stop = $shouldStop ?? static fn(): bool => false;
