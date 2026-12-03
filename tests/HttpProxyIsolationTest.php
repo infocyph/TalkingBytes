@@ -79,9 +79,10 @@ it('disables inherited proxy environment for strict single and multi http transp
 
     try {
         $proxy = proc_open(
-            [PHP_BINARY, __DIR__ . '/Fixtures/http-proxy-probe-server.php', $ready, $report],
+            [PHP_BINARY, __DIR__ . '/Fixtures/http-proxy-probe-server.php'],
             [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
             $proxyPipes,
+            $directory,
         );
         Assert::assertIsResource($proxy);
 
@@ -104,10 +105,10 @@ it('disables inherited proxy environment for strict single and multi http transp
         foreach (['single', 'multi'] as $mode) {
             $output = $directory . '/' . $mode . '.json';
             $process = proc_open(
-                [PHP_BINARY, __DIR__ . '/Fixtures/http-strict-proxy-client.php', $mode, $output],
+                [PHP_BINARY, __DIR__ . '/Fixtures/http-strict-proxy-client.php', $mode],
                 [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
                 $pipes,
-                null,
+                $directory,
                 $environment,
             );
             Assert::assertIsResource($process);

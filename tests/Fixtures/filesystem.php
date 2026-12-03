@@ -15,12 +15,11 @@ function talkingBytesFixtureGlob(string $pattern): array
 
 /**
  * @throws RuntimeException
- * @psalm-taint-escape file
- * @psalm-taint-escape ssrf
  */
 function talkingBytesFixturePath(string $path, string $fixture): string
 {
     [$prefix, $names] = match ($fixture) {
+        'spool-legacy' => ['tb-spool-', ['claimed', 'first.json', 'second.json', 'crash.json']],
         'spool' => ['tb-workers-', ['inbox', 'processing', 'hold.marker', 'crash.marker', 'hold-first.json', 'hold-second.json', 'crash-first.json', 'crash-second.json']],
         'concurrent-http' => ['talkingbytes-http-multi-', ['scenario.json', 'ready.json', 'report.json']],
         'proxy' => ['tb-http-proxy-', ['ready.json', 'report.json', 'single.json', 'multi.json']],
@@ -29,8 +28,9 @@ function talkingBytesFixturePath(string $path, string $fixture): string
     $temp = realpath(sys_get_temp_dir());
     $root = realpath(dirname($path));
     $name = basename($path);
+    $suffix = $fixture === 'spool-legacy' ? '(?:process|crash)-[0-9a-f]{12}' : '[0-9a-f]{12}';
     if ($temp === false || $root === false || dirname($root) !== $temp
-        || preg_match('/^' . preg_quote($prefix, '/') . '[0-9a-f]{12}$/D', basename($root)) !== 1
+        || preg_match('/^' . preg_quote($prefix, '/') . $suffix . '$/D', basename($root)) !== 1
         || !in_array($name, $names, true)) {
         throw new RuntimeException('Fixture path must stay inside its owned temporary directory.');
     }

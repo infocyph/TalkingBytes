@@ -12,14 +12,36 @@ use Infocyph\TalkingBytes\Email\ValueObject\ParsedEmail;
 
 require_once __DIR__ . '/filesystem.php';
 
-$directory = talkingBytesFixturePath($argv[1] ?? '', 'spool');
-$mode = $argv[2] ?? 'consume';
-if (!in_array($mode, ['consume', 'hold', 'crash'], true)) {
-    throw new InvalidArgumentException('Unknown spool worker mode.');
-}
-$marker = ($argv[3] ?? '') === '' ? '' : talkingBytesFixturePath($argv[3], 'spool');
-$output = talkingBytesFixturePath($argv[4] ?? '', 'spool');
-$processing = isset($argv[5]) ? talkingBytesFixturePath($argv[5], 'spool') : null;
+$mode = match ($argv[1] ?? '') {
+    'consume' => 'consume',
+    'hold' => 'hold',
+    'crash' => 'crash',
+    default => throw new InvalidArgumentException('Unknown spool worker mode.'),
+};
+$family = match ($argv[2] ?? '') {
+    'legacy' => 'spool-legacy',
+    'workers' => 'spool',
+    default => throw new InvalidArgumentException('Unknown spool worker family.'),
+};
+$filename = match ($argv[3] ?? '') {
+    'first.json' => 'first.json',
+    'second.json' => 'second.json',
+    'crash.json' => 'crash.json',
+    'hold-first.json' => 'hold-first.json',
+    'hold-second.json' => 'hold-second.json',
+    'crash-first.json' => 'crash-first.json',
+    'crash-second.json' => 'crash-second.json',
+    default => throw new InvalidArgumentException('Unknown spool worker output.'),
+};
+$output = talkingBytesFixturePath($filename, $family);
+$directory = $family === 'spool' ? talkingBytesFixturePath('inbox', $family) : dirname($output);
+$processing = $family === 'spool' ? talkingBytesFixturePath('processing', $family) : null;
+$marker = match (true) {
+    $mode === 'consume' => '',
+    $family === 'spool-legacy' => talkingBytesFixturePath('claimed', $family),
+    $mode === 'hold' => talkingBytesFixturePath('hold.marker', $family),
+    default => talkingBytesFixturePath('crash.marker', $family),
+};
 
 $parser = new class($mode, $marker) implements EmailParser
 {

@@ -18,8 +18,8 @@ function publishProxyProbeState(string $path, array $state): void
     }
 }
 
-$readyPath = talkingBytesFixturePath($argv[1] ?? '', 'proxy');
-$reportPath = talkingBytesFixturePath($argv[2] ?? '', 'proxy');
+$readyPath = talkingBytesFixturePath('ready.json', 'proxy');
+$reportPath = talkingBytesFixturePath('report.json', 'proxy');
 
 $server = stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr);
 if ($server === false) {

@@ -53,13 +53,14 @@ final class ConcurrentHttpTestServer
         file_put_contents($scenarioPath, json_encode($delays, JSON_THROW_ON_ERROR));
 
         $process = proc_open(
-            [PHP_BINARY, __DIR__ . '/Fixtures/concurrent-http-server.php', $scenarioPath, $readyPath, $reportPath],
+            [PHP_BINARY, __DIR__ . '/Fixtures/concurrent-http-server.php'],
             [
                 0 => ['pipe', 'r'],
                 1 => ['pipe', 'w'],
                 2 => ['pipe', 'w'],
             ],
             $pipes,
+            $workDir,
         );
 
         if (!is_resource($process)) {

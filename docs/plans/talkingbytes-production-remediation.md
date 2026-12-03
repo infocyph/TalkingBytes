@@ -240,3 +240,6 @@ SEC/FLOW: trace 47152803822 taint paths from worker argv into production spool o
 
 ### B02T / B04N
 Run 47154948506 at a66f769: all QA lanes fail solely Pint blank_line_before_statement in SpoolEmailTransport; PHPStan 3 (SpoolConfig constructor complexity 14 and two now-redundant cURL collector nullsafe cleanup calls), Psalm 163. Move spool path validation into the existing path normalization boundary before filesystem lookup, initialize collectors with already-supplied header collectors before configuration try blocks, preserve abort behavior, and restore Pint formatting. No gates changed. Hosted verification pending.
+
+### B07C / B02U
+Run 47155541655 at 47f28fc: Psalm 133, PHPStan 3 (addressed in B04N), six QA failures including two legacy spool-worker cases and forbidden taint escapes. Remove both escapes entirely. Worker subprocesses now enter parent-created temporary working directories and use fixed validated filenames or finite mode/report tokens; preserve both legacy spool layouts, separate processing layout, concurrent HTTP and proxy assertions. No suppressions, scope changes or weakened checks. Hosted verification pending.

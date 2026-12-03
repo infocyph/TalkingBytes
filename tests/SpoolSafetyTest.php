@@ -159,11 +159,12 @@ it('claims a spool file for only one process and preserves a crashed worker clai
             $marker = $root.'/'.$mode.'.marker';
             $a = $root.'/'.$mode.'-first.json';
             $b = $root.'/'.$mode.'-second.json';
-            $spawn = static function (string $action, string $output) use ($fixture, $source, $processing, $marker): mixed {
+            $spawn = static function (string $action, string $output) use ($fixture, $root): mixed {
                 $process = proc_open(
-                    [PHP_BINARY, $fixture, $source, $action, $action === 'consume' ? '' : $marker, $output, $processing],
+                    [PHP_BINARY, $fixture, $action, 'workers', basename($output)],
                     [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
                     $pipes,
+                    $root,
                 );
                 if (!is_resource($process)) {
                     throw new RuntimeException('Unable to start spool regression worker.');
@@ -258,7 +259,9 @@ it('restricts worker fixture paths to their owned temporary root and declared fi
     mkdir($root.'/inbox', 0700);
 
     try {
-        expect(talkingBytesFixturePath($root.'/inbox', 'spool'))->toBe(realpath($root).'/inbox');
+        $canonical = realpath($root);
+        Assert::assertIsString($canonical);
+        expect(talkingBytesFixturePath($root.'/inbox', 'spool'))->toBe($canonical.'/inbox');
         expect(fn() => talkingBytesFixturePath($root.'/arbitrary.txt', 'spool'))->toThrow(RuntimeException::class)
             ->and(fn() => talkingBytesFixturePath($root.'/../inbox', 'spool'))->toThrow(RuntimeException::class)
             ->and(fn() => talkingBytesFixturePath($root.'/inbox', 'proxy'))->toThrow(RuntimeException::class);

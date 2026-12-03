@@ -10,11 +10,12 @@ use Infocyph\TalkingBytes\Http\Transport\CurlTransport;
 
 require_once __DIR__ . '/filesystem.php';
 
-$mode = $argv[1] ?? 'single';
-if (!in_array($mode, ['single', 'multi'], true)) {
-    throw new InvalidArgumentException('Unknown strict proxy client mode.');
-}
-$output = talkingBytesFixturePath($argv[2] ?? '', 'proxy');
+$mode = match ($argv[1] ?? '') {
+    'single' => 'single',
+    'multi' => 'multi',
+    default => throw new InvalidArgumentException('Unknown strict proxy client mode.'),
+};
+$output = talkingBytesFixturePath($mode === 'single' ? 'single.json' : 'multi.json', 'proxy');
 $request = HttpRequest::get('http://93.184.216.34:1/')
     ->blockPrivateNetworks()
     ->connectTimeout(1)

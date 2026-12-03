@@ -660,9 +660,10 @@ it('keeps a claimed spool message exclusive across independent processes', funct
     file_put_contents($source, "From: sender@example.com\r\nTo: a@example.com\r\nSubject: A\r\n\r\nBody");
 
     $first = proc_open(
-        [PHP_BINARY, __DIR__.'/Fixtures/spool-consumer.php', $directory, 'hold', $marker, $firstOutput],
+        [PHP_BINARY, __DIR__.'/Fixtures/spool-consumer.php', 'hold', 'legacy', 'first.json'],
         [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
         $firstPipes,
+        $directory,
     );
     Assert::assertIsResource($first);
 
@@ -673,9 +674,10 @@ it('keeps a claimed spool message exclusive across independent processes', funct
     expect(is_file($marker))->toBeTrue();
 
     $second = proc_open(
-        [PHP_BINARY, __DIR__.'/Fixtures/spool-consumer.php', $directory, 'consume', '', $secondOutput],
+        [PHP_BINARY, __DIR__.'/Fixtures/spool-consumer.php', 'consume', 'legacy', 'second.json'],
         [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
         $secondPipes,
+        $directory,
     );
     Assert::assertIsResource($second);
 
@@ -711,13 +713,13 @@ it('leaves a crash-time spool claim recoverable without duplicating consumption'
     mkdir($directory, 0775, true);
     $source = $directory.'/20260101_000001_a.eml';
     $marker = $directory.'/claimed';
-    $output = $directory.'/crash.json';
     file_put_contents($source, "From: sender@example.com\r\nTo: a@example.com\r\nSubject: Crash\r\n\r\nBody");
 
     $process = proc_open(
-        [PHP_BINARY, __DIR__.'/Fixtures/spool-consumer.php', $directory, 'crash', $marker, $output],
+        [PHP_BINARY, __DIR__.'/Fixtures/spool-consumer.php', 'crash', 'legacy', 'crash.json'],
         [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
         $pipes,
+        $directory,
     );
     Assert::assertIsResource($process);
     foreach ($pipes as $pipe) {
