@@ -33,7 +33,11 @@ final readonly class EmailAddress
         }
     }
 
-    /** @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException */
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
+     */
     public static function fromMailbox(string $mailbox): self
     {
         HeaderValueGuard::assertNoCrlf($mailbox, 'Mailbox');

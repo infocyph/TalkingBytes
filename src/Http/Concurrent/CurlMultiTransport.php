@@ -236,6 +236,8 @@ final readonly class CurlMultiTransport
      * @param array<int, array{key:int|string, handle:\CurlHandle, request:HttpRequest, headerCollector:ResponseHeaderCollector, bodyCollector:ResponseBodyCollector}> $contexts
      * @param array<int|string, CommunicationResult> $results
      * @return array{count:int, failure_observed:bool}
+     *
+     * @throws \InvalidArgumentException
      */
     private function collectCompleted(
         \CurlMultiHandle $multiHandle,
@@ -281,6 +283,8 @@ final readonly class CurlMultiTransport
      * @param array<int, array{key:int|string, handle:\CurlHandle, request:HttpRequest, headerCollector:ResponseHeaderCollector, bodyCollector:ResponseBodyCollector}> $contexts
      * @param array<int|string, CommunicationResult> $results
      * @return array{continue:bool,stopped:bool,cancelled:bool}
+     *
+     * @throws \InvalidArgumentException
      */
     private function completeActiveCycle(
         \CurlMultiHandle $multiHandle,

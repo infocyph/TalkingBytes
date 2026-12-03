@@ -305,6 +305,7 @@ final readonly class GrpcClient
         return $callerDeadline === null ? $remaining : min($callerDeadline, $remaining);
     }
 
+    /** @throws \InvalidArgumentException */
     private function boundedRequest(GrpcRequest $request): ?GrpcRequest
     {
         $deadline = $this->boundedDeadlineSeconds($request->deadlineSeconds);

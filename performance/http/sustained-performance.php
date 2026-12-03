@@ -131,6 +131,8 @@ final readonly class SustainedHttpPerformance
 
     /**
      * @param array<array-key, mixed> $usage
+     *
+     * @throws \RuntimeException
      */
     private static function usageInt(array $usage, string $key): int
     {
@@ -142,7 +144,11 @@ final readonly class SustainedHttpPerformance
         return $value;
     }
 
-    /** @return TrialResult */
+    /**
+     * @return TrialResult
+     *
+     * @throws \RuntimeException
+     */
     private function executePoolTrial(RequestPool $pool, int $port, int $concurrency): array
     {
         $warmup = $this->executeWindow($pool, $port, $concurrency, self::WARMUP_SECONDS, false);
@@ -183,7 +189,19 @@ final readonly class SustainedHttpPerformance
         ];
     }
 
-    /** @return TrialResult */
+    /**
+     * @return TrialResult
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \LogicException
+     *
+     * @throws \Infocyph\Runwire\Coroutine\Exception\CoroutineOverflowException
+     *
+     * @throws \OverflowException
+     *
+     * @throws \Infocyph\Runwire\Coroutine\Exception\CoroutineDeadlockException
+     */
     private function executeTrial(int $port, int $concurrency): array
     {
         if ($this->mode === 'unbound') {
@@ -220,7 +238,11 @@ final readonly class SustainedHttpPerformance
         );
     }
 
-    /** @return WindowResult */
+    /**
+     * @return WindowResult
+     *
+     * @throws \InvalidArgumentException
+     */
     private function executeWindow(
         RequestPool $pool,
         int $port,
@@ -335,6 +357,8 @@ final readonly class SustainedHttpPerformance
 
     /**
      * @return array{0:resource,1:array<int, resource>,2:int,3:string}
+     *
+     * @throws \RuntimeException
      */
     private function startServer(int $trial, int $concurrency): array
     {

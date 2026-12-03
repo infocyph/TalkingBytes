@@ -111,6 +111,7 @@ final class WebhookBench
         $this->replayStore->claim('verify', 'delivery-' . $this->replayCounter, 60);
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchVerifyWebhook(): void

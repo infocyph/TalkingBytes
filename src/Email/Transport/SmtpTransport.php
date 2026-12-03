@@ -263,6 +263,8 @@ final readonly class SmtpTransport implements EmailTransport
      * @param resource $connection
      *
      * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
      */
     private function enableTls(mixed $connection): void
     {
@@ -373,6 +375,8 @@ final readonly class SmtpTransport implements EmailTransport
      * @return resource
      *
      * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
      */
     private function openConnection()
     {
@@ -428,6 +432,8 @@ final readonly class SmtpTransport implements EmailTransport
      * @return array{0:int,1:string,2:list<string>}
      *
      * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
      */
     private function readResponse($connection, array &$transcript = []): array
     {
@@ -845,6 +851,8 @@ final readonly class SmtpTransport implements EmailTransport
      * @param list<string> $transcript
      *
      * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
      */
     private function write($connection, string $data, array &$transcript = [], bool $sensitive = false, bool $dataPayload = false): void
     {

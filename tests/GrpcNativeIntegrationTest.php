@@ -53,6 +53,8 @@ final class TalkingBytesNativeIntegrationStub
     /**
      * @param array<string, list<string>> $metadata
      * @param array<string, mixed> $options
+     *
+     * @throws \RuntimeException
      */
     public function Bidi(array $metadata = [], array $options = []): object
     {
@@ -67,6 +69,8 @@ final class TalkingBytesNativeIntegrationStub
     /**
      * @param array<string, list<string>> $metadata
      * @param array<string, mixed> $options
+     *
+     * @throws \RuntimeException
      */
     public function Client(array $metadata = [], array $options = []): object
     {
@@ -81,6 +85,8 @@ final class TalkingBytesNativeIntegrationStub
     /**
      * @param array<string, list<string>> $metadata
      * @param array<string, mixed> $options
+     *
+     * @throws \RuntimeException
      */
     public function Server(mixed $argument, array $metadata = [], array $options = []): object
     {
@@ -96,6 +102,8 @@ final class TalkingBytesNativeIntegrationStub
     /**
      * @param array<string, list<string>> $metadata
      * @param array<string, mixed> $options
+     *
+     * @throws \RuntimeException
      */
     public function SlowServer(mixed $argument, array $metadata = [], array $options = []): object
     {
@@ -111,6 +119,8 @@ final class TalkingBytesNativeIntegrationStub
     /**
      * @param array<string, list<string>> $metadata
      * @param array<string, mixed> $options
+     *
+     * @throws \RuntimeException
      */
     public function Unary(mixed $argument, array $metadata = [], array $options = []): object
     {
@@ -158,6 +168,8 @@ final class TalkingBytesNativeGrpcServer
      * @throws \InvalidArgumentException
      *
      * @throws \ReflectionException
+     *
+     * @throws \RuntimeException
      */
     public function client(?CancellationSignal $cancellation = null): GrpcClient
     {

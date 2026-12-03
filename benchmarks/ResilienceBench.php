@@ -32,7 +32,11 @@ final class ResilienceBench
         $this->breaker->assertCanProceed();
     }
 
-    /** @throws \RuntimeException */
+    /**
+     * @throws \RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchTokenBucket(): void

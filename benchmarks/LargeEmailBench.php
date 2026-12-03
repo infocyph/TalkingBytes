@@ -24,7 +24,11 @@ final class LargeEmailBench
 
     private string $rawBase64Email;
 
-    /** @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException */
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function __construct()
     {
         $this->builder = new RawEmailBuilder();

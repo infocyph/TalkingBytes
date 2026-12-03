@@ -121,6 +121,7 @@ final class GrpcBench
         $this->dispatcher->serveOne($source);
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchInboundDispatch(): void

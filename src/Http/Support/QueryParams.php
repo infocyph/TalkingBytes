@@ -42,6 +42,7 @@ final readonly class QueryParams
         return $this->entries;
     }
 
+    /** @throws \InvalidArgumentException */
     public function append(string $name, mixed $value): self
     {
         $entries = $this->entries;
@@ -100,6 +101,7 @@ final readonly class QueryParams
         return self::hydrate($entries);
     }
 
+    /** @throws \InvalidArgumentException */
     public function without(string $name): self
     {
         return $this->with($name, null);

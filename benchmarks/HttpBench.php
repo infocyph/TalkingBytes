@@ -141,6 +141,7 @@ final class HttpBench
         $this->fakeClient->send($this->request);
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchHeaderBag(): void
@@ -163,6 +164,7 @@ final class HttpBench
         $this->client->send($this->request);
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchOrderedQueryParams(): void

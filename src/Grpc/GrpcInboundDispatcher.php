@@ -110,6 +110,7 @@ final class GrpcInboundDispatcher
         return $this->handle(new GrpcInboundRequest($method, $message, $headers, $deadlineSeconds));
     }
 
+    /** @throws \InvalidArgumentException */
     public function serveOne(
         GrpcInboundSource $source,
         ?CancellationSignal $cancellation = null,

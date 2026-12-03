@@ -78,7 +78,11 @@ final class EmailBench
         );
     }
 
-    /** @throws \Infocyph\TalkingBytes\Email\Exception\MailboxProtocolException */
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\MailboxProtocolException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
+     */
     #[Iterations(5)]
     #[Revs(100)]
     public function benchFakeMailboxAdapter(): MailboxStatus
@@ -89,6 +93,7 @@ final class EmailBench
         return $this->mailbox->status('INBOX');
     }
 
+    /** @throws \LogicException */
     #[Iterations(5)]
     #[Revs(100)]
     public function benchFakeSend(): void
@@ -96,6 +101,7 @@ final class EmailBench
         $this->fakeEmailer->send($this->message);
     }
 
+    /** @throws \LogicException */
     #[Iterations(5)]
     #[Revs(500)]
     public function benchNullSend(): void

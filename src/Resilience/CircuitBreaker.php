@@ -57,6 +57,7 @@ final class CircuitBreaker
         throw new RuntimeException('Circuit breaker is open.');
     }
 
+    /** @throws \InvalidArgumentException */
     public function onFailure(): void
     {
         if ($this->state === CircuitState::HalfOpen) {

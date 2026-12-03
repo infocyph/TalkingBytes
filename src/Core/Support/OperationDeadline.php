@@ -53,13 +53,21 @@ final readonly class OperationDeadline
         return $this->remainingSeconds() <= 0.0;
     }
 
-    /** @phpstan-impure */
+    /**
+     * @phpstan-impure
+     *
+     * @throws \InvalidArgumentException
+     */
     public function remainingMicroseconds(): int
     {
         return $this->remainingUnits(1_000_000);
     }
 
-    /** @phpstan-impure */
+    /**
+     * @phpstan-impure
+     *
+     * @throws \InvalidArgumentException
+     */
     public function remainingMilliseconds(): int
     {
         return $this->remainingUnits(1_000);
