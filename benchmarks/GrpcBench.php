@@ -31,7 +31,11 @@ final class GrpcBench
 
     private GrpcClient $retryClient;
 
-    /** @throws \InvalidArgumentException */
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \ReflectionException
+     */
     public function __construct()
     {
         $caller = static fn(GrpcRequest $request): GrpcResponse => new GrpcResponse(

@@ -29,6 +29,11 @@ final class WebhookBench
 
     private WebhookVerifier $verifier;
 
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \RuntimeException
+     */
     public function __construct()
     {
         $this->payload = json_encode([
@@ -52,6 +57,11 @@ final class WebhookBench
         $this->replayStore->claim('bench', 'duplicate', 60);
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \RuntimeException
+     */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchDuplicateRejection(): void
@@ -66,6 +76,11 @@ final class WebhookBench
         $this->parser->parse($this->signatureHeader, version: 'v2');
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \RuntimeException
+     */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchReplayClaim(): void
@@ -74,6 +89,7 @@ final class WebhookBench
         $this->replayStore->claim('bench', 'delivery-' . $this->replayCounter, 60);
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchSignWebhook(): void
@@ -81,6 +97,11 @@ final class WebhookBench
         $this->signature->buildHeader($this->payload, $this->timestamp, 'invoice.paid', 'delivery-bench');
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \RuntimeException
+     */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchVerificationAndReplayClaim(): void

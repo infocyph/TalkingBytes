@@ -24,6 +24,7 @@ final class LargeEmailBench
 
     private string $rawBase64Email;
 
+    /** @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException */
     public function __construct()
     {
         $this->builder = new RawEmailBuilder();
@@ -48,6 +49,11 @@ final class LargeEmailBench
         ]);
     }
 
+    /**
+     * @throws \LogicException
+     *
+     * @throws \RuntimeException
+     */
     #[Iterations(3)]
     #[Revs(1)]
     public function benchBuildOneMegabyteEmailToStream(): void
@@ -55,6 +61,11 @@ final class LargeEmailBench
         $this->buildToStream($this->messageOneMegabyte);
     }
 
+    /**
+     * @throws \LogicException
+     *
+     * @throws \RuntimeException
+     */
     #[Iterations(3)]
     #[Revs(1)]
     public function benchBuildTenMegabyteEmailToStream(): void
@@ -62,6 +73,11 @@ final class LargeEmailBench
         $this->buildToStream($this->messageTenMegabytes);
     }
 
+    /**
+     * @throws \LogicException
+     *
+     * @throws \RuntimeException
+     */
     #[Iterations(3)]
     #[Revs(1)]
     public function benchBuildTwentyFiveMegabyteEmailToStream(): void
@@ -91,7 +107,11 @@ final class LargeEmailBench
         );
     }
 
-    /** @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException */
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
+     *
+     * @throws \InvalidArgumentException
+     */
     private function createMessage(int $attachmentBytes): EmailMessage
     {
         return EmailMessage::new()

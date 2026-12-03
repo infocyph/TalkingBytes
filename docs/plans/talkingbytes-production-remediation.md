@@ -12,11 +12,11 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 | Batch | Scope | Status |
 | --- | --- | --- |
 | B01 | Latest dependencies, runtime/tool versions, secure gRPC | Implemented; hosted verification pending |
-| B02 | Rector and QA | Regression fixes implemented; hosted verification pending |
+| B02 | Rector and QA | Six QA lanes green at 933dc8f |
 | B03 | MSG-001 IMAP authenticated capabilities, safe MOVE | Source fix and scripted regression implemented; hosted and independent Dovecot verification pending |
-| B04 | PHPStan | Two current findings share missing import; fix implemented, hosted verification pending |
+| B04 | PHPStan | Zero on PHP 8.5 at 933dc8f; all three lanes require final confirmation |
 | B05 | Psalm throws and overrides | Override queue previously zero; exception contracts active |
-| B06 | Psalm types and control flow | Active; latest measured Psalm 510 on PHP 8.5 |
+| B06 | Psalm types and control flow | Active; latest measured Psalm 509 on PHP 8.5 |
 | B07 | Psalm taint and security boundaries | Pending |
 | B08 | MSG-TB-002 mailbox and SMTP wire tests | Pending |
 | B09 | MIME, DKIM, spool | Pending |
@@ -174,3 +174,6 @@ Run 47142318059 at af19796: PHPStan zero, Psalm 528, six QA and three benchmark 
 
 ### B02R / B04L
 Run 47143306323 PHP 8.5: PHPStan 2, Psalm 510; six QA lanes failed; representative QA 508 passed, 2 failed. Restore the missing CommunicationResult import and supply the required destination in raw webhook delivery fixtures. Both PHPStan findings and reference integrity share the import root. Preserve production URL validation and byte/scalar assertions. FLOW-02/TYPE-01: source fixes without exemptions; hosted verification pending. Native gRPC previously passed at 3441649; fresh qualification remains pending.
+
+### B05W
+Run 47145345427 at 933dc8f: PHPStan zero on PHP 8.5, Psalm 509; all six QA lanes and three benchmark lanes, sustained HTTP, Mailpit, Runwire and docs green. Targeted 55 MissingThrowsDocblock findings across 28 methods in seven benchmark/performance files. Concrete exception contracts only; preserve benchmark subjects, revs and iterations; no runtime or gate changes. FLOW-02/TYPE-01; hosted verification pending.

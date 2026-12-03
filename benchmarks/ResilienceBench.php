@@ -16,6 +16,7 @@ final class ResilienceBench
 
     private RateLimiter $limiter;
 
+    /** @throws \InvalidArgumentException */
     public function __construct()
     {
         $clock = Clock::fixed(1000.0);
@@ -23,6 +24,7 @@ final class ResilienceBench
         $this->limiter = new RateLimiter(100_000, 1, $clock);
     }
 
+    /** @throws \RuntimeException */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchClosedCircuit(): void
@@ -30,6 +32,7 @@ final class ResilienceBench
         $this->breaker->assertCanProceed();
     }
 
+    /** @throws \RuntimeException */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchTokenBucket(): void

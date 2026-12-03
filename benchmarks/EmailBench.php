@@ -29,7 +29,11 @@ final class EmailBench
 
     private string $rawMultipartEmail;
 
-    /** @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException */
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function __construct()
     {
         $this->builder = new RawEmailBuilder();

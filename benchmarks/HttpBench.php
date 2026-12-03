@@ -125,6 +125,7 @@ final class HttpBench
         return $this->request->buildUrl();
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(500)]
     public function benchCookieEnabledFakeSend(): void
@@ -132,6 +133,7 @@ final class HttpBench
         $this->cookieClient->send($this->request);
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchFakeTransportSend(): void
@@ -153,6 +155,7 @@ final class HttpBench
         HttpClient::using(new FakeHttpTransport());
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchMiddlewarePipeline(): void
@@ -175,6 +178,7 @@ final class HttpBench
         $this->request->prepareForTransport();
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(250)]
     public function benchResolvedFactoryConstruction(): void
@@ -194,6 +198,11 @@ final class HttpBench
         );
     }
 
+    /**
+     * @throws \LogicException
+     *
+     * @throws \RuntimeException
+     */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchRunwireBoundFactoryConstruction(): void
@@ -201,7 +210,13 @@ final class HttpBench
         (new HttpClientFactory())->withRunwire($this->runwireRuntime);
     }
 
-    /** @throws \InvalidArgumentException */
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \LogicException
+     *
+     * @throws \RuntimeException
+     */
     #[Iterations(5)]
     #[Revs(250)]
     public function benchRunwireBoundResolvedFactoryConstruction(): void

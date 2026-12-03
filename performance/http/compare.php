@@ -29,6 +29,7 @@ declare(strict_types=1);
  */
 final class SustainedPerformanceComparison
 {
+    /** @throws \RuntimeException */
     public static function run(
         string $baselinePath,
         string $candidatePath,
@@ -165,6 +166,8 @@ final class SustainedPerformanceComparison
 
     /**
      * @param array<string, mixed> $source
+     *
+     * @throws \RuntimeException
      */
     private static function floatValue(array $source, string $key): float
     {
@@ -194,6 +197,8 @@ final class SustainedPerformanceComparison
 
     /**
      * @param array<string, mixed> $source
+     *
+     * @throws \RuntimeException
      */
     private static function intValue(array $source, string $key): int
     {
@@ -205,7 +210,11 @@ final class SustainedPerformanceComparison
         return $value;
     }
 
-    /** @return PerformanceReport */
+    /**
+     * @return PerformanceReport
+     *
+     * @throws \RuntimeException
+     */
     private static function loadReport(string $path): array
     {
         $decoded = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
@@ -220,6 +229,8 @@ final class SustainedPerformanceComparison
     /**
      * @param array<string, mixed> $source
      * @return LevelResult
+     *
+     * @throws \RuntimeException
      */
     private static function normalizeLevel(array $source): array
     {
@@ -262,6 +273,8 @@ final class SustainedPerformanceComparison
     /**
      * @param array<string, mixed> $source
      * @return PerformanceReport
+     *
+     * @throws \RuntimeException
      */
     private static function normalizeReport(array $source): array
     {
@@ -291,6 +304,8 @@ final class SustainedPerformanceComparison
 
     /**
      * @param PerformanceReport $report
+     *
+     * @throws \RuntimeException
      */
     private static function validateMeasurementShape(array $report): void
     {
