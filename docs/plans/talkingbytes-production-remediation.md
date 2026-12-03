@@ -78,3 +78,6 @@ Run 47121917746: PHPStan 229 (-127 since prior measurement), Psalm 1295 (-96), s
 
 ### B05G
 Targeted 71 current mailbox, header and attachment direct/propagated exception diagnostics with 38 exact method contracts. No broad Throwable annotation or runtime change. Hosted verification pending.
+
+### B05H
+Targeted 64 current native gRPC, Runwire, spool publication, configuration, DKIM and MIME exception diagnostics through 35 precise method-level contracts. Generic Throwable diagnostics remain separate. Hosted verification pending.

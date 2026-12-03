@@ -25,6 +25,8 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
 
     /**
      * @param array<string, string> $methodMap Maps gRPC method path to stub method name.
+     *
+     * @throws InvalidArgumentException
      */
     public function __construct(
         private object $stubClient,
@@ -47,6 +49,7 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         $this->streamOpenArity = $streamOpenArity;
     }
 
+    /** @throws RuntimeException */
     public function bidiStream(
         string $method,
         iterable $messages,
@@ -72,6 +75,7 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         }
     }
 
+    /** @throws RuntimeException */
     public function clientStream(
         string $method,
         iterable $messages,
@@ -95,6 +99,7 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         }
     }
 
+    /** @throws RuntimeException */
     public function invoke(
         string $method,
         mixed $message,
@@ -124,6 +129,7 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         }
     }
 
+    /** @throws RuntimeException */
     public function serverStream(
         string $method,
         mixed $message,
@@ -227,6 +233,7 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         throw new RuntimeException('Unsupported gRPC stream call object: expected responses() or read().');
     }
 
+    /** @throws InvalidArgumentException */
     private function extractHeaders(mixed $call): GrpcMetadata
     {
         if (!is_object($call)) {
@@ -271,6 +278,7 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         return is_int($code) ? $code : GrpcStatus::Unknown->value;
     }
 
+    /** @throws InvalidArgumentException */
     private function extractTrailers(mixed $call): GrpcMetadata
     {
         if (!is_object($call)) {
@@ -437,6 +445,8 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
      * @return array<string, string>
      *
      * @throws InvalidArgumentException
+     *
+     * @throws \ReflectionException
      */
     private function normalizeMethodMap(ReflectionObject $reflection, array $methodMap): array
     {

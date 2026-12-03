@@ -64,6 +64,8 @@ final readonly class EmailSenderFactory
      * Paths and secrets must already reflect host policy before reaching this boundary.
      *
      * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
      */
     public function fromResolvedConfig(
         array $config,
@@ -244,6 +246,8 @@ final readonly class EmailSenderFactory
 
     /**
      * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
      */
     private function usingResolvedTransport(
         array $config,

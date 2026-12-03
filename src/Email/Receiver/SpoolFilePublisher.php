@@ -9,6 +9,7 @@ use RuntimeException;
 /** Publishes claimed spool files without overwriting existing deliveries. */
 final class SpoolFilePublisher
 {
+    /** @throws RuntimeException */
     public static function move(
         string $source,
         string $directory,
@@ -39,6 +40,8 @@ final class SpoolFilePublisher
 
     /**
      * @return resource
+     *
+     * @throws RuntimeException
      */
     private static function openLockedSource(string $source): mixed
     {
@@ -67,6 +70,7 @@ final class SpoolFilePublisher
         return $handle;
     }
 
+    /** @throws RuntimeException */
     private static function publish(string $source, string $directory, string $basename, bool $ensureUnique): string
     {
         $target = rtrim($directory, '/\\') . '/' . $basename;
@@ -89,6 +93,7 @@ final class SpoolFilePublisher
         throw new RuntimeException(sprintf('Unable to move file "%s" without overwriting a destination.', $source));
     }
 
+    /** @throws RuntimeException */
     private static function publishAcrossFilesystems(string $source, string $directory, string $target): bool
     {
         $staging = tempnam($directory, '.tb-spool-');
@@ -107,6 +112,7 @@ final class SpoolFilePublisher
         }
     }
 
+    /** @throws RuntimeException */
     private static function removePublishedSource(string $source, string $destination): void
     {
         if (unlink($source)) {

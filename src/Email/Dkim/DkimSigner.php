@@ -20,6 +20,7 @@ final readonly class DkimSigner
         $this->clock = $clock ?? Clock::system();
     }
 
+    /** @throws DkimException */
     public function buildSignatureHeader(string $headers, string $body, DkimConfig $config): string
     {
         $bodyHash = base64_encode(hash(
@@ -122,6 +123,7 @@ final readonly class DkimSigner
         return $fields;
     }
 
+    /** @throws DkimException */
     private function sign(string $input, DkimConfig $config): string
     {
         if ($config->algorithm === DkimAlgorithm::Ed25519Sha256) {
@@ -148,6 +150,7 @@ final readonly class DkimSigner
         return base64_encode($signature);
     }
 
+    /** @throws DkimException */
     private function signEd25519(string $input, string $encodedKey): string
     {
         $key = base64_decode(trim($encodedKey), true);

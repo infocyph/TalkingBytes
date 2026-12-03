@@ -28,6 +28,8 @@ final readonly class RawEmailParser implements EmailParser
 
     /**
      * @param array<string, mixed> $metadata
+     *
+     * @throws EmailParseException
      */
     public function parse(string $rawEmail, array $metadata = []): ParsedEmail
     {
@@ -76,6 +78,8 @@ final readonly class RawEmailParser implements EmailParser
 
     /**
      * @param list<ReceivedAttachment> $attachments
+     *
+     * @throws EmailParseException
      */
     private function assertAttachmentLimits(array $attachments): void
     {
@@ -99,6 +103,7 @@ final readonly class RawEmailParser implements EmailParser
         }
     }
 
+    /** @throws EmailParseException */
     private function assertBodyLimits(ParsedEmailPart $root): void
     {
         foreach ($this->flattenParts($root) as $part) {
@@ -115,6 +120,7 @@ final readonly class RawEmailParser implements EmailParser
         }
     }
 
+    /** @throws EmailParseException */
     private function assertMimeLimits(ParsedEmailPart $root): void
     {
         $parts = 0;

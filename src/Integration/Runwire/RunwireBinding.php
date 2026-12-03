@@ -21,6 +21,10 @@ use RuntimeException;
 
 final readonly class RunwireBinding
 {
+    /**
+     * @throws RuntimeException
+     * @throws LogicException
+     */
     public function __construct(
         private RuntimeContext $runtime,
         private ?RequestContext $request = null,
@@ -45,6 +49,7 @@ final readonly class RunwireBinding
         }
     }
 
+    /** @throws LogicException */
     public function assertSameContext(
         RuntimeContext $runtime,
         ?RequestContext $request = null,
@@ -156,6 +161,10 @@ final readonly class RunwireBinding
 
     /**
      * @param resource $stream
+     *
+     * @throws LogicException
+     * @throws \InvalidArgumentException
+     * @throws \OverflowException
      */
     private static function waitForStream(
         CoroutineScope $scope,

@@ -10,6 +10,8 @@ final readonly class SendmailConfig
 {
     /**
      * @param list<string> $extraArguments
+     *
+     * @throws InvalidArgumentException
      */
     public function __construct(
         public string $path = '/usr/sbin/sendmail',

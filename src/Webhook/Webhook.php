@@ -28,6 +28,8 @@ final readonly class Webhook
     /**
      * @param string|list<string> $secret
      * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
      */
     public static function receiverFromResolvedConfig(
         #[\SensitiveParameter]
@@ -66,6 +68,8 @@ final readonly class Webhook
 
     /**
      * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
      */
     public static function senderFromResolvedConfig(
         HttpClient $httpClient,
@@ -125,7 +129,11 @@ final readonly class Webhook
         );
     }
 
-    /** @param array<string, mixed> $config */
+    /**
+     * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
+     */
     private static function bool(array $config, string $key, bool $default): bool
     {
         if (!array_key_exists($key, $config)) {
@@ -151,7 +159,11 @@ final readonly class Webhook
         throw new InvalidArgumentException(sprintf('Webhook resolved configuration key "%s" must be a boolean.', $key));
     }
 
-    /** @param array<string, mixed> $config */
+    /**
+     * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
+     */
     private static function int(array $config, string $key, int $default): int
     {
         $value = $config[$key] ?? $default;
@@ -172,6 +184,8 @@ final readonly class Webhook
     /**
      * @param array<string, mixed> $config
      * @return array<string, mixed>
+     *
+     * @throws InvalidArgumentException
      */
     private static function section(array $config, string $key): array
     {
@@ -190,7 +204,11 @@ final readonly class Webhook
         return $section;
     }
 
-    /** @param array<string, mixed> $config */
+    /**
+     * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
+     */
     private static function string(array $config, string $key, string $default): string
     {
         $value = $config[$key] ?? $default;
