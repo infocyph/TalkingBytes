@@ -78,11 +78,7 @@ final readonly class SustainedHttpPerformance
 
     private const float WARMUP_SECONDS = 1.0;
 
-    public function __construct(
-        private string $serverScript,
-        private string $mode,
-        private string $revision,
-    ) {}
+    public function __construct(private string $serverScript, private string $mode, private string $revision) {}
 
     /** @return PerformanceReport */
     public function run(): array
@@ -215,15 +211,13 @@ final readonly class SustainedHttpPerformance
             concurrent: true,
         );
 
-        $result = new CoroutineRuntime()->run(
+        return new CoroutineRuntime()->run(
             fn(CoroutineScope $scope): array => $this->executePoolTrial(
                 HttpClient::multi($concurrency)->withRunwire($runtime, scope: $scope),
                 $port,
                 $concurrency,
             ),
         );
-        /** @var TrialResult $result */
-        return $result;
     }
 
     /** @return WindowResult */

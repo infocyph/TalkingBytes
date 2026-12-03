@@ -114,3 +114,6 @@ Run 47127601765 PHP 8.5: PHPStan 27, Psalm 1008. Targeted all 27 remaining PHPSt
 
 ### B06B
 Run 47127601765 completed: native ext-grpc 1.86.0 built with Clang; job 144328397693 passed 2 tests / 25 assertions and exited cleanly. Six QA lanes, three benchmark lanes, sustained HTTP, Mailpit, Runwire and docs passed. B13 native build blocker resolved at 3441649; remaining protocol qualification pending. Targeted 51 RiskyTruthyFalsyComparison findings in test fixtures: shared explicit glob assertion prevents filesystem errors masquerading as empty results; environment and token fallbacks use strict checks. No production changes. Hosted verification pending.
+
+### B04I
+Run 47130344757 PHP 8.5 confirmed PHPStan zero and Psalm 1007. B06B run 47130894509 PHP 8.5 reported 1 new PHPStan return-shape finding, Psalm 953 (net -54). Align fixture glob's declaration with the analyzer's list<string> contract while retaining its runtime assertion. Fix B04H Pint findings in EmailBench and sustained-performance; use direct typed return and compact empty constructor. No benchmark workload changes. Hosted verification pending.

@@ -81,6 +81,7 @@ final class EmailBench
     {
         $this->mailbox->rawMessage('INBOX', 1);
         $this->mailbox->rawHeaders('INBOX', 1);
+
         return $this->mailbox->status('INBOX');
     }
 
