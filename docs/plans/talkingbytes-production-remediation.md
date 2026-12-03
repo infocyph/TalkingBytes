@@ -13,12 +13,12 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 | --- | --- | --- |
 | B01 | Latest dependencies, runtime/tool versions, secure gRPC | Implemented; hosted verification pending |
 | B02 | Rector and QA | Six QA lanes green at ff8c005 |
-| B03 | MSG-001 IMAP authenticated capabilities, safe MOVE | Source fix and scripted regression implemented; hosted and independent Dovecot verification pending |
+| B03 | MSG-001 IMAP authenticated capabilities, safe MOVE | Source fix and scripted regression implemented; new independent Dovecot gate pending |
 | B04 | PHPStan | Zero at ff8c005; final qualification pending |
 | B05 | Psalm throws and overrides | Override queue previously zero; exception contracts active |
 | B06 | Psalm types and control flow | Active; latest measured Psalm 120 on PHP 8.5 at ff8c005 |
 | B07 | Psalm taint and security boundaries | Active: fixture path authorization and spool admission |
-| B08 | MSG-TB-002 mailbox and SMTP wire tests | Pending |
+| B08 | MSG-TB-002 mailbox and SMTP wire tests | Active: independent Dovecot IMAP/POP3 lane |
 | B09 | MIME, DKIM, spool | Active: local spool admission and exclusive staging |
 | B10 | MSG-TB-003 HTTP peer binding and redirects | Active: single DNS snapshot for strict pinning; connected-peer qualification pending |
 | B11 | Retry, resilience, deadlines, cancellation | Pending |
@@ -261,3 +261,6 @@ Cover previously unexercised public API paths without deleting supported APIs: p
 
 ### B02W
 Run 47158788753 QA at cad1bcd: Pest passed; Pint three files, PHPCS forbidden echo and Rector redundant temporary in FakeHttpTransport. Use existing permitted printf for summary, align indentation, union spacing and try blank lines, return queue shift directly. No changes to measured workload or assertions. Hosted verification pending.
+
+### B03B / B08A
+Port the playground's Ubuntu 24.04 Dovecot peer setup to a dedicated hosted lane with loopback-only ports and fixture credentials. Independent Python clients confirm authenticated MOVE/UIDPLUS and 12 seeded messages before PHP tests. Exercise real POP3 UIDL, dot transparency, delete/RSET, authenticated IMAP search/flags/copy/MOVE, unrelated deleted-message retention and negative credentials; Python verifies exact Message-ID sets afterward. No broad EXPUNGE or fixture weakening. TLS/STARTTLS/IDLE and hosted qualification still pending.

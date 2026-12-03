@@ -262,6 +262,33 @@ jobs:
         run: composer ic:release:guard
 
 
+  dovecot-integration:
+    if: github.event_name != 'push' || !startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          extensions: "curl, fileinfo, filter, openssl"
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Qualify authenticated Dovecot IMAP and POP3
+        run: bash tests/Fixtures/dovecot/qualify.sh
+
+      - name: Record Dovecot diagnostics
+        if: always()
+        run: |
+          docker logs tb-dovecot || true
+          docker rm -f tb-dovecot || true
+
   mailpit-integration:
     if: github.event_name != 'push' || !startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
