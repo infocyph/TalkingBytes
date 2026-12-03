@@ -13,7 +13,7 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 | --- | --- | --- |
 | B01 | Latest dependencies, runtime/tool versions, secure gRPC | Implemented; hosted verification pending |
 | B02 | Rector and QA | Initial Rector fix implemented; subsequent gates pending |
-| B03 | MSG-001 IMAP authenticated capabilities, safe MOVE | Pending |
+| B03 | MSG-001 IMAP authenticated capabilities, safe MOVE | Source fix and scripted regression implemented; hosted and independent Dovecot verification pending |
 | B04 | PHPStan | Pending |
 | B05 | Psalm throws and overrides | Pending |
 | B06 | Psalm types and control flow | Pending |
@@ -39,3 +39,6 @@ Runwire ^4.0.1; ext-filter declared; grpc/grpc ^1.86.0, native extension 1.86.0,
 
 ### B02 initial QA
 Removed redundant status-group lower bound after positive status validation (Rector ReduceAlwaysFalseIfOrRector). Full QA pending.
+
+### B03A MSG-001
+Authenticated capability snapshot replaces pre-authentication capabilities. Use a tagged successful capability response if provided; otherwise explicitly refresh and require OK. Scripted peers cover new UIDPLUS after authentication, stale MOVE/UIDPLUS removal, native MOVE with tagged capability, parser normalization and unrelated tags. UID-scoped EXPUNGE fallback unchanged. Independent Dovecot qualification and full hosted tests pending.

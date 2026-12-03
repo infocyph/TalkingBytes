@@ -214,3 +214,21 @@ it('prefers RFC822 literal for raw message extraction when multiple literals are
 
     expect($parser->fetchRawMessage($response))->toBe("Body\r\nLine\r\n");
 });
+
+it('uses the latest authoritative capability snapshot and normalizes case', function (): void {
+    $response = new ImapResponse('A0001', 'OK', [
+        '* CAPABILITY IMAP4rev1 UIDPLUS',
+        'A0001 OK [CAPABILITY imap4rev1 move MOVE] authenticated',
+    ]);
+
+    expect((new ImapResponseParser)->capabilities($response))->toBe(['IMAP4REV1', 'MOVE']);
+});
+
+it('does not accept capabilities from unrelated tags or free response text', function (): void {
+    $response = new ImapResponse('A0001', 'OK', [
+        'A9999 OK [CAPABILITY MOVE] unrelated',
+        'A0001 OK text [CAPABILITY UIDPLUS]',
+    ]);
+
+    expect((new ImapResponseParser)->capabilities($response))->toBe([]);
+});

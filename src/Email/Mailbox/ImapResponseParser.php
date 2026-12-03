@@ -20,15 +20,15 @@ final readonly class ImapResponseParser
     public function capabilities(ImapResponse $response): array
     {
         $capabilities = [];
+        $taggedPattern = '/^' . preg_quote($response->tag, '/') . '\s+OK\s+\[CAPABILITY\s+([^\]]+)\](?:\s|$)/i';
 
         foreach ($response->lines as $line) {
-            if (preg_match('/^\*\s+CAPABILITY\s+(.+)$/i', $line, $matches) !== 1) {
+            if (preg_match('/^\*\s+CAPABILITY\s+(.+)$/i', $line, $matches) !== 1
+                && preg_match($taggedPattern, $line, $matches) !== 1) {
                 continue;
             }
 
-            foreach (preg_split('/\s+/', trim($matches[1])) ?: [] as $capability) {
-                $capabilities[] = strtoupper($capability);
-            }
+            $capabilities = preg_split('/\s+/', strtoupper(trim($matches[1])), -1, PREG_SPLIT_NO_EMPTY) ?: [];
         }
 
         return array_values(array_unique($capabilities));

@@ -460,6 +460,10 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         ));
 
         $this->authenticateStatus($response);
+        $this->capabilities = $this->responseParser->capabilities($response);
+        if ($this->capabilities === []) {
+            $this->refreshCapabilities();
+        }
     }
 
     private function negotiateStartTls(): void
@@ -643,7 +647,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
 
     private function refreshCapabilities(): void
     {
-        $response = $this->runCommand('CAPABILITY');
+        $this->capabilities = [];
+        $response = $this->expectOk($this->runCommand('CAPABILITY'), 'CAPABILITY');
         $this->capabilities = $this->responseParser->capabilities($response);
     }
 

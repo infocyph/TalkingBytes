@@ -324,6 +324,7 @@ it('lets Runwire peers progress while IMAP waits for a response', function (): v
         'expect' => [
             ['regex' => '/^A\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1']],
             ['regex' => '/^A\d+ LOGIN "user" "pass"$/'],
+            ['regex' => '/^A\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1']],
             ['regex' => '/^A\d+ LIST "" \*$/', 'untagged' => ['* LIST (\\HasNoChildren) "/" "INBOX"'], 'delay_ms' => 120],
             ['regex' => '/^A\d+ LOGOUT$/', 'untagged' => ['* BYE Logging out']],
         ],
@@ -377,6 +378,7 @@ it('fetches folders, status, search and parsed message over imap socket transpor
         'expect' => [
             ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS MOVE STARTTLS']],
             ['regex' => '/^A\\d+ LOGIN "user" "pass"$/'],
+            ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS MOVE STARTTLS']],
             ['regex' => '/^A\\d+ LIST "" \*$/', 'untagged' => ['* LIST (\\HasNoChildren) "/" "INBOX"']],
             ['regex' => '/^A\\d+ STATUS "INBOX" \(MESSAGES RECENT UNSEEN UIDVALIDITY UIDNEXT\)$/', 'untagged' => ['* STATUS "INBOX" (MESSAGES 3 RECENT 0 UNSEEN 2 UIDVALIDITY 8 UIDNEXT 12)']],
             ['regex' => '/^A\\d+ SELECT "INBOX"$/', 'untagged' => ['* 3 EXISTS']],
@@ -616,6 +618,7 @@ it('fetches imap attachment content lazily via BODY.PEEK part fetch', function (
         'expect' => [
             ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
             ['regex' => '/^A\\d+ LOGIN "user" "pass"$/'],
+            ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
             ['regex' => '/^A\\d+ SELECT "INBOX"$/', 'untagged' => ['* 1 EXISTS']],
             ['regex' => '/^A\\d+ UID FETCH 10 \\(BODYSTRUCTURE\\)$/', 'untagged' => ['* 1 FETCH (BODYSTRUCTURE ("TEXT" "PLAIN" ("CHARSET" "UTF-8") NIL NIL "7BIT" 5 1)("APPLICATION" "OCTET-STREAM" ("NAME" "a.txt") NIL NIL "BASE64" 4 NIL ("ATTACHMENT" ("FILENAME" "a.txt")) NIL) "MIXED"))']],
             ['regex' => '/^A\\d+ UID FETCH 10 \\(RFC822\\)$/', 'literal' => $raw],
@@ -692,6 +695,7 @@ it('maps nested multipart attachment part numbers to correct lazy BODY.PEEK fetc
         'expect' => [
             ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
             ['regex' => '/^A\\d+ LOGIN "user" "pass"$/'],
+            ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
             ['regex' => '/^A\\d+ SELECT "INBOX"$/', 'untagged' => ['* 1 EXISTS']],
             ['regex' => '/^A\\d+ UID FETCH 20 \\(BODYSTRUCTURE\\)$/', 'untagged' => ['* 1 FETCH (BODYSTRUCTURE ((("TEXT" "PLAIN" ("CHARSET" "UTF-8") NIL NIL "7BIT" 10 1)("TEXT" "HTML" ("CHARSET" "UTF-8") NIL NIL "7BIT" 16 1) "ALTERNATIVE")("IMAGE" "PNG" ("NAME" "logo.png") NIL "<logo>" "BASE64" 8 NIL ("INLINE" ("FILENAME" "logo.png")) NIL) "RELATED")("APPLICATION" "PDF" ("NAME" "report.pdf") NIL NIL "BASE64" 4 NIL ("ATTACHMENT" ("FILENAME" "report.pdf")) NIL) "MIXED"))']],
             ['regex' => '/^A\\d+ UID FETCH 20 \\(RFC822\\)$/', 'literal' => $raw],
@@ -742,6 +746,7 @@ it('fetches summary over IMAP ENVELOPE command path', function (): void {
         'expect' => [
             ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
             ['regex' => '/^A\\d+ LOGIN "user" "pass"$/'],
+            ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
             ['regex' => '/^A\\d+ SELECT "INBOX"$/', 'untagged' => ['* 1 EXISTS']],
             ['regex' => '/^A\\d+ UID FETCH 10 \\(ENVELOPE BODY\\.PEEK\\[HEADER\\]\\)$/', 'literal' => $raw],
             ['regex' => '/^A\\d+ LOGOUT$/', 'untagged' => ['* BYE Logging out']],
@@ -778,6 +783,7 @@ it('redacts IMAP LOGIN password in mailbox command events', function (): void {
         'expect' => [
             ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
             ['regex' => '/^A\\d+ LOGIN "user" "pass"$/'],
+            ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
             ['regex' => '/^A\\d+ LIST "" \*$/', 'untagged' => ['* LIST (\\HasNoChildren) "/" "INBOX"']],
             ['regex' => '/^A\\d+ LOGOUT$/', 'untagged' => ['* BYE Logging out']],
         ],
@@ -822,6 +828,7 @@ it('reuses selected imap folder between operations and clears state on logout', 
         'expect' => [
             ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
             ['regex' => '/^A\\d+ LOGIN "user" "pass"$/'],
+            ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
             ['regex' => '/^A\\d+ SELECT "INBOX"$/', 'untagged' => ['* 2 EXISTS']],
             ['regex' => '/^A\\d+ UID FETCH 10 \\(RFC822\\)$/', 'literal' => $raw],
             ['regex' => '/^A\\d+ UID FETCH 11 \\(RFC822\\)$/', 'literal' => $raw],
@@ -868,6 +875,7 @@ it('switches selected folder when mailbox operations target different folders', 
         'expect' => [
             ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
             ['regex' => '/^A\\d+ LOGIN "user" "pass"$/'],
+            ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
             ['regex' => '/^A\\d+ SELECT "INBOX"$/', 'untagged' => ['* 1 EXISTS']],
             ['regex' => '/^A\\d+ UID FETCH 10 \\(RFC822\\)$/', 'literal' => $raw],
             ['regex' => '/^A\\d+ SELECT "Archive"$/', 'untagged' => ['* 1 EXISTS']],
@@ -907,6 +915,7 @@ it('keeps selected folder state after failed command', function (): void {
         'expect' => [
             ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
             ['regex' => '/^A\\d+ LOGIN "user" "pass"$/'],
+            ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
             ['regex' => '/^A\\d+ SELECT "INBOX"$/', 'untagged' => ['* 2 EXISTS']],
             ['regex' => '/^A\\d+ UID FETCH 10 \\(RFC822\\)$/', 'literal' => $raw],
             ['regex' => '/^A\\d+ UID FETCH 11 \\(RFC822\\)$/', 'status' => 'NO', 'text' => 'missing message'],
@@ -1030,8 +1039,9 @@ it('applies batch mailbox operations and stops on first failure', function (): v
 it('uses uid-scoped expunge when MOVE is unavailable but UIDPLUS is available', function (): void {
     $server = FakeImapServerProcess::start([
         'expect' => [
-            ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
+            ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1']],
             ['regex' => '/^A\\d+ LOGIN "user" "pass"$/'],
+            ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
             ['regex' => '/^A\\d+ SELECT "INBOX"$/'],
             ['regex' => '/^A\\d+ UID COPY 2 "Archive"$/'],
             ['regex' => '/^A\\d+ UID STORE 2 \+FLAGS \(\\\\Deleted\)$/'],
@@ -1064,8 +1074,9 @@ it('uses uid-scoped expunge when MOVE is unavailable but UIDPLUS is available', 
 it('refuses unsafe imap move fallback before mutating messages', function (): void {
     $server = FakeImapServerProcess::start([
         'expect' => [
-            ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1']],
+            ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 MOVE UIDPLUS']],
             ['regex' => '/^A\\d+ LOGIN "user" "pass"$/'],
+            ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1']],
             ['regex' => '/^A\\d+ SELECT "INBOX"$/'],
             ['regex' => '/^A\\d+ LOGOUT$/', 'untagged' => ['* BYE Logging out']],
         ],
@@ -1093,4 +1104,34 @@ it('refuses unsafe imap move fallback before mutating messages', function (): vo
             || str_contains($command, 'UID STORE')
             || str_contains($command, 'EXPUNGE'),
     ))->toBeFalse();
+});
+
+it('uses authenticated tagged MOVE capability without another capability round trip', function (): void {
+    $server = FakeImapServerProcess::start([
+        'expect' => [
+            ['regex' => '/^A\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1']],
+            ['regex' => '/^A\d+ LOGIN "user" "pass"$/', 'text' => '[CAPABILITY imap4rev1 move] authenticated'],
+            ['regex' => '/^A\d+ SELECT "INBOX"$/'],
+            ['regex' => '/^A\d+ UID MOVE 2 "Archive"$/'],
+            ['regex' => '/^A\d+ LOGOUT$/', 'untagged' => ['* BYE Logging out']],
+        ],
+    ]);
+
+    $transport = new ImapSocketTransport(new ImapConfig(
+        host: '127.0.0.1',
+        port: $server->port,
+        security: ImapSecurity::None,
+        username: 'user',
+        password: 'pass',
+    ));
+
+    try {
+        $transport->move('INBOX', 2, 'Archive');
+        $transport->logout();
+        $transcript = $server->transcript();
+        expect($transcript['mismatches'])->toBe([]);
+        expect($transcript['commands'])->toHaveCount(5);
+    } finally {
+        $server->stop();
+    }
 });
