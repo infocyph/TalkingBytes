@@ -14,7 +14,7 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 | B01 | Latest dependencies, runtime/tool versions, secure gRPC | Implemented; hosted verification pending |
 | B02 | Rector and QA | Six QA lanes green at 18286f0 |
 | B03 | MSG-001 IMAP authenticated capabilities, safe MOVE | Source fix and scripted regression implemented; hosted and independent Dovecot verification pending |
-| B04 | PHPStan | Pending |
+| B04 | PHPStan | Active: gRPC fixture contracts |
 | B05 | Psalm throws and overrides | Active: override contracts |
 | B06 | Psalm types and control flow | Pending |
 | B07 | Psalm taint and security boundaries | Pending |
@@ -45,3 +45,6 @@ Authenticated capability snapshot replaces pre-authentication capabilities. Use 
 
 ### B05A
 Hosted run 47118390032: 437 PHPStan, 1467 Psalm; 510 tests / 2612 assertions in release detail; all six QA lanes, Runwire present/absent, docs and Mailpit passed. Native gRPC Composer/Python install succeeded; requested extension 1.86.0 build failed and fell back to 1.85.4, two native tests passed but process exited 139. Do not waive crash. Added 67 exact diagnostic-mapped mailbox Override attributes; hosted verification pending.
+
+### B04A
+Added 76 iterable parameter/return annotations in generated/native gRPC fixtures and benchmark, refined captured metadata shapes. Preserve all assertions and native signatures. Hosted verification pending; annotation count is not confirmed finding reduction.

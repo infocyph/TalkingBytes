@@ -45,6 +45,10 @@ final class GrpcBench
             ->withGrpcRetry(GrpcRetryPolicy::standard(attempts: 2, baseDelayMs: 0));
 
         $stub = new class {
+            /**
+             * @param array<string, list<string>> $metadata
+             * @param array<string, mixed> $options
+             */
             public function GetOrder(mixed $message, array $metadata = [], array $options = []): object
             {
                 unset($metadata, $options);
@@ -52,16 +56,19 @@ final class GrpcBench
                 $call = new class {
                     public mixed $message = null;
 
+                    /** @return array{mixed, object{code: int}} */
                     public function wait(): array
                     {
                         return [$this->message, (object) ['code' => GrpcStatus::Ok->value]];
                     }
 
+                    /** @return array<string, list<string>> */
                     public function getMetadata(): array
                     {
                         return [];
                     }
 
+                    /** @return array<string, list<string>> */
                     public function getTrailingMetadata(): array
                     {
                         return [];

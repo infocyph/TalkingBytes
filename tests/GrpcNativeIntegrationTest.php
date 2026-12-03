@@ -28,6 +28,10 @@ final class TalkingBytesNativeIntegrationStub
         );
     }
 
+    /**
+     * @param array<string, list<string>> $metadata
+     * @param array<string, mixed> $options
+     */
     public function Bidi(array $metadata = [], array $options = []): object
     {
         return $this->invokeBase('_bidiRequest', [
@@ -38,6 +42,10 @@ final class TalkingBytesNativeIntegrationStub
         ]);
     }
 
+    /**
+     * @param array<string, list<string>> $metadata
+     * @param array<string, mixed> $options
+     */
     public function Client(array $metadata = [], array $options = []): object
     {
         return $this->invokeBase('_clientStreamRequest', [
@@ -48,6 +56,10 @@ final class TalkingBytesNativeIntegrationStub
         ]);
     }
 
+    /**
+     * @param array<string, list<string>> $metadata
+     * @param array<string, mixed> $options
+     */
     public function Server(mixed $argument, array $metadata = [], array $options = []): object
     {
         return $this->invokeBase('_serverStreamRequest', [
@@ -59,6 +71,10 @@ final class TalkingBytesNativeIntegrationStub
         ]);
     }
 
+    /**
+     * @param array<string, list<string>> $metadata
+     * @param array<string, mixed> $options
+     */
     public function SlowServer(mixed $argument, array $metadata = [], array $options = []): object
     {
         return $this->invokeBase('_serverStreamRequest', [
@@ -70,6 +86,10 @@ final class TalkingBytesNativeIntegrationStub
         ]);
     }
 
+    /**
+     * @param array<string, list<string>> $metadata
+     * @param array<string, mixed> $options
+     */
     public function Unary(mixed $argument, array $metadata = [], array $options = []): object
     {
         return $this->invokeBase('_simpleRequest', [
