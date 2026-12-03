@@ -216,3 +216,6 @@ SEC-01/REQUEST/PERF: strict cURL admission previously resolved the host through 
 
 ### B05AI
 Run 47151727190 at ac916d5: PHPStan zero and Psalm 218 on PHP 8.5; all six QA and three benchmark lanes passed. Targeted 65 concrete MissingThrowsDocblock findings across 42 methods in 23 PHP files: mailbox address construction, MIME/SMTP, gRPC benchmarks, performance harness and test fixtures. Default-only expressions, destructor and generic rethrows excluded. No runtime, scope or gate changes. FLOW-02/TYPE-01; hosted verification pending.
+
+### B02S
+Run 47152064107 at bd5eb42: all six QA lanes failed solely on Pint ordered_class_elements for RequestSecurityGuard; Pest, Rector, syntax, references and other QA checks passed. Restore alphabetical private-static ordering per PHPForge Pint config; keep B10A implementation and tests unchanged. PHPStan zero and Psalm 218 on PHP 8.5. Hosted verification pending.
