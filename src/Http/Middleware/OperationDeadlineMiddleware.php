@@ -16,6 +16,7 @@ final readonly class OperationDeadlineMiddleware implements HttpMiddleware
 {
     private Clock $clock;
 
+    /** @throws InvalidArgumentException */
     public function __construct(
         private float|OperationDeadline $timeout,
         ?Clock $clock = null,
@@ -27,6 +28,7 @@ final readonly class OperationDeadlineMiddleware implements HttpMiddleware
         $this->clock = $clock ?? Clock::system();
     }
 
+    /** @throws InvalidArgumentException */
     #[\Override]
     public function handle(HttpRequest $request, Closure $next): CommunicationResult
     {

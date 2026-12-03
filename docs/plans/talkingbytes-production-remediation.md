@@ -159,3 +159,6 @@ Targeted 50 precise exception diagnostics across 21 email configuration, factory
 
 ### B04K
 Run 47139858072 at c07f893: PHPStan 4, Psalm 595; all benchmarks passed; Pint reported one trailing class separation issue. Restore cURL native by-reference output narrowing, use explicit two-request assertion before destructuring, use exact replay expiration timestamp in the test and remove extra class whitespace. Hosted verification pending.
+
+### B05T
+Targeted 50 concrete exception diagnostics across 20 HTTP files from run 47139858072, including body and cookie validation, request pools, redirect handling, download setup, retry and timeout middleware, header validation and configuration. No runtime changes. Hosted verification pending.

@@ -10,6 +10,7 @@ final readonly class JsonBody implements HttpBody
 {
     private string $payload;
 
+    /** @throws \InvalidArgumentException */
     public function __construct(mixed $value, int $flags = 0)
     {
         try {

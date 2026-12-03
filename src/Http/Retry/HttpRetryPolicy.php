@@ -21,6 +21,8 @@ final readonly class HttpRetryPolicy implements RetryPolicy
 
     /**
      * @param list<int> $retryStatuses
+     *
+     * @throws InvalidArgumentException
      */
     public function __construct(
         private int $maxAttempts = 3,

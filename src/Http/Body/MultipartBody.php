@@ -33,6 +33,7 @@ final readonly class MultipartBody implements HttpBody
         return new self([]);
     }
 
+    /** @throws InvalidArgumentException */
     public function addData(string $name, string $contents, string $filename, ?string $mimeType = null): self
     {
         return $this->withPart([
@@ -44,6 +45,7 @@ final readonly class MultipartBody implements HttpBody
         ]);
     }
 
+    /** @throws InvalidArgumentException */
     public function addField(string $name, string|int|float|bool $value): self
     {
         return $this->withPart([

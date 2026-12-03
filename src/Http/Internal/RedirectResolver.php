@@ -8,6 +8,7 @@ use InvalidArgumentException;
 
 final class RedirectResolver
 {
+    /** @throws InvalidArgumentException */
     public static function resolve(string $baseUrl, string $location): string
     {
         $location = trim($location);

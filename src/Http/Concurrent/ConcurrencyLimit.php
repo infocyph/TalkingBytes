@@ -8,6 +8,7 @@ use InvalidArgumentException;
 
 final readonly class ConcurrencyLimit
 {
+    /** @throws InvalidArgumentException */
     public function __construct(public int $value)
     {
         if ($this->value < 1) {

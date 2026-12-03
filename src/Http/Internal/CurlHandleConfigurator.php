@@ -280,6 +280,7 @@ final class CurlHandleConfigurator
         }
     }
 
+    /** @throws InvalidArgumentException */
     private function setOptionalStringOption(\CurlHandle $handle, int $option, ?string $value): void
     {
         if ($value === null || $value === '') {

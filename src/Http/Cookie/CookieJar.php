@@ -18,6 +18,8 @@ final class CookieJar
 
     /**
      * @param list<string> $allowedParentDomains
+     *
+     * @throws InvalidArgumentException
      */
     public function __construct(
         private readonly int $maxCookies = 3000,
@@ -47,6 +49,7 @@ final class CookieJar
         return $this->cookies;
     }
 
+    /** @throws InvalidArgumentException */
     public function applyToRequest(HttpRequest $request): HttpRequest
     {
         $context = $this->requestContext($request->buildUrl());

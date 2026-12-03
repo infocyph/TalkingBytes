@@ -14,6 +14,7 @@ final readonly class CancellationMiddleware implements HttpMiddleware
 {
     public function __construct(private CancellationSignal $cancellation) {}
 
+    /** @throws \InvalidArgumentException */
     #[\Override]
     public function handle(HttpRequest $request, Closure $next): CommunicationResult
     {

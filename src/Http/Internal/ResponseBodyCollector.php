@@ -173,6 +173,7 @@ final class ResponseBodyCollector
         return $statusCode !== null && $statusCode >= 300 && $statusCode < 400;
     }
 
+    /** @throws InvalidArgumentException */
     private function prepareStreamDownload(string $path): void
     {
         if (is_dir($path)) {

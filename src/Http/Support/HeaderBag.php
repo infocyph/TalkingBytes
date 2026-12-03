@@ -41,6 +41,7 @@ final readonly class HeaderBag
         $this->headers = $normalized;
     }
 
+    /** @throws InvalidArgumentException */
     public static function assertValidHeaderName(string $name): void
     {
         if ($name === '' || preg_match('/^[!#$%&\'\*+\-.\^_`|~0-9A-Za-z]+$/', $name) !== 1) {
@@ -48,6 +49,7 @@ final readonly class HeaderBag
         }
     }
 
+    /** @throws InvalidArgumentException */
     public static function assertValidHeaderValue(string $value): void
     {
         if (str_contains($value, "\r") || str_contains($value, "\n")) {

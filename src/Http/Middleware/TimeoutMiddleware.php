@@ -12,6 +12,7 @@ use InvalidArgumentException;
 
 final readonly class TimeoutMiddleware implements HttpMiddleware
 {
+    /** @throws InvalidArgumentException */
     public function __construct(private int $timeoutSeconds)
     {
         if ($this->timeoutSeconds < 1) {
@@ -19,6 +20,7 @@ final readonly class TimeoutMiddleware implements HttpMiddleware
         }
     }
 
+    /** @throws InvalidArgumentException */
     #[\Override]
     public function handle(HttpRequest $request, Closure $next): CommunicationResult
     {

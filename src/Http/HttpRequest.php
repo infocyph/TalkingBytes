@@ -687,11 +687,13 @@ final readonly class HttpRequest
         return $this->withOptions($this->options->withTlsVerification($verifyPeer, $verifyHost));
     }
 
+    /** @throws InvalidArgumentException */
     public function withApiKeyHeader(string $header, #[\SensitiveParameter] string $value): self
     {
         return $this->withApiKey($header, $value, false);
     }
 
+    /** @throws InvalidArgumentException */
     public function withApiKeyQuery(string $key, #[\SensitiveParameter] string $value): self
     {
         return $this->withApiKey($key, $value, true);
@@ -775,6 +777,7 @@ final readonly class HttpRequest
         );
     }
 
+    /** @throws InvalidArgumentException */
     public function withoutTlsVerification(): self
     {
         return $this->verifyTls(false, false);

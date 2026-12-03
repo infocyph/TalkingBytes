@@ -12,6 +12,8 @@ final readonly class HttpClientConfig
 {
     /**
      * @param array<string, string|list<string>> $defaultHeaders
+     *
+     * @throws InvalidArgumentException
      */
     public function __construct(
         public int $timeoutSeconds = 10,
@@ -76,7 +78,11 @@ final readonly class HttpClientConfig
         );
     }
 
-    /** @param array<string, mixed> $config */
+    /**
+     * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
+     */
     private static function boolFrom(array $config, string $key, bool $default): bool
     {
         if (!array_key_exists($key, $config)) {
@@ -115,6 +121,8 @@ final readonly class HttpClientConfig
 
     /**
      * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
      */
     private static function intFrom(array $config, string $key, int $default): int
     {

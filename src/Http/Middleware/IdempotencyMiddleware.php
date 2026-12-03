@@ -13,6 +13,7 @@ final readonly class IdempotencyMiddleware implements HttpMiddleware
 {
     public function __construct(private string $headerName = 'Idempotency-Key') {}
 
+    /** @throws \InvalidArgumentException */
     #[\Override]
     public function handle(HttpRequest $request, Closure $next): CommunicationResult
     {
