@@ -116,6 +116,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @return array<int, int>
      *
      * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
      */
     #[\Override]
     public function list(): array
@@ -164,7 +166,11 @@ final class Pop3SocketTransport implements Pop3Transport
         $this->expectOk($response, 'NOOP');
     }
 
-    /** @throws MailboxProtocolException */
+    /**
+     * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
+     */
     #[\Override]
     public function rawMessage(int $messageNumber): string
     {
@@ -236,6 +242,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @return array<int, string>
      *
      * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
      */
     #[\Override]
     public function uidl(): array
@@ -268,6 +276,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @param null|callable():bool $shouldStop
      *
      * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
      */
     #[\Override]
     public function watch(callable $onEvent, int $timeoutSeconds = 30, ?callable $shouldStop = null): void

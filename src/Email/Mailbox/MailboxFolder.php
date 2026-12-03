@@ -92,6 +92,8 @@ final readonly class MailboxFolder
      * @return list<ReceivedAttachment>
      *
      * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
+     *
+     * @throws MailboxProtocolException
      */
     public function fetchAttachments(int $uid): array
     {
@@ -152,6 +154,8 @@ final readonly class MailboxFolder
 
     /**
      * @return array<string, list<string>>
+     *
+     * @throws MailboxProtocolException
      */
     public function fetchHeaders(int $uid): array
     {
@@ -163,6 +167,7 @@ final readonly class MailboxFolder
         return MailboxRawHeaderMap::fromRawMessage($this->fetchRaw($uid));
     }
 
+    /** @throws MailboxProtocolException */
     public function fetchParsed(int $uid): ParsedEmail
     {
         MailboxUidGuard::assertValid($uid);
@@ -261,6 +266,8 @@ final readonly class MailboxFolder
 
     /**
      * @return list<MailboxMessageRef>
+     *
+     * @throws MailboxProtocolException
      */
     public function query(?MailboxSearch $search = null): array
     {

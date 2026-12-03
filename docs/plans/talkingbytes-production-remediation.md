@@ -120,3 +120,6 @@ Run 47130344757 PHP 8.5 confirmed PHPStan zero and Psalm 1007. B06B run 47130894
 
 ### B05M
 Targeted 55 exact MissingThrowsDocblock findings from run 47130894509 (PHP 8.5) across 47 methods in request/header/message construction and webhook delivery. Preserve existing exception propagation and public behavior; no generic Throwable annotations or analyzer suppression. Hosted verification pending.
+
+### B05N
+Targeted 50 precise exception diagnostics from run 47130894509 across 45 methods in mailbox transport, folder, configuration and MIME/header parsing. No generic Throwable annotations or behavior changes. Hosted verification pending.

@@ -36,7 +36,11 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         $this->sleeper = $sleeper ?? Sleeper::system();
     }
 
-    /** @throws MailboxProtocolException */
+    /**
+     * @throws MailboxProtocolException
+     *
+     * @throws \InvalidArgumentException
+     */
     #[\Override]
     public function addFlag(string $folder, int $uid, string $flag): void
     {
@@ -83,6 +87,7 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         // no-op for fake transport
     }
 
+    /** @throws MailboxProtocolException */
     #[\Override]
     public function copy(string $folder, int $uid, string $targetFolder): void
     {
@@ -115,6 +120,7 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         unset($this->messages[$folder], $this->seen[$folder], $this->flags[$folder]);
     }
 
+    /** @throws MailboxProtocolException */
     #[\Override]
     public function envelopeSummary(string $folder, int $uid): MailboxMessageRef
     {
@@ -210,6 +216,8 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
 
     /**
      * @return array<string, list<string>>
+     *
+     * @throws MailboxProtocolException
      */
     #[\Override]
     public function rawHeaders(string $folder, int $uid): array
@@ -226,7 +234,11 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         return $this->messages[$folder][$uid];
     }
 
-    /** @throws MailboxProtocolException */
+    /**
+     * @throws MailboxProtocolException
+     *
+     * @throws \InvalidArgumentException
+     */
     #[\Override]
     public function removeFlag(string $folder, int $uid, string $flag): void
     {

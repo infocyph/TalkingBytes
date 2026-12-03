@@ -140,6 +140,8 @@ final readonly class EmailHeaderBuilder
     /**
      * @param list<string> $headerLines
      * @return list<string>
+     *
+     * @throws InvalidArgumentException
      */
     private function addMessageThreadHeaders(EmailMessage $message, array $headerLines): array
     {
@@ -204,6 +206,7 @@ final readonly class EmailHeaderBuilder
         return $headerLines;
     }
 
+    /** @throws InvalidArgumentException */
     private function assertHeaderBounds(string $headers, int $fieldCount): void
     {
         if (strlen($headers) > 131_072 || $fieldCount > 2_000) {
@@ -219,6 +222,8 @@ final readonly class EmailHeaderBuilder
 
     /**
      * @return list<string>
+     *
+     * @throws InvalidArgumentException
      */
     private function baseHeaders(EmailMessage $message, MimeMessage $mimeMessage, bool $includeSubject): array
     {
@@ -269,6 +274,7 @@ final readonly class EmailHeaderBuilder
         return $this->addressFormatter->formatList($toAddresses);
     }
 
+    /** @throws InvalidArgumentException */
     private function normalizeMessageId(?string $messageId, EmailAddress $from, bool $generateIfMissing = true): ?string
     {
         $value = trim((string) $messageId);

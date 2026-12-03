@@ -8,6 +8,7 @@ use Infocyph\TalkingBytes\Email\Exception\EmailParseException;
 
 final class TransferDecoder
 {
+    /** @throws EmailParseException */
     public function decode(string $body, ?string $transferEncoding, ?int $maxDecodedBytes = null): string
     {
         $encoding = strtolower(trim((string) $transferEncoding));
@@ -26,6 +27,7 @@ final class TransferDecoder
         return $decoded;
     }
 
+    /** @throws EmailParseException */
     private function assertDecodedLimit(string $decoded, ?int $maxDecodedBytes): void
     {
         if ($maxDecodedBytes !== null && strlen($decoded) > $maxDecodedBytes) {
@@ -33,6 +35,7 @@ final class TransferDecoder
         }
     }
 
+    /** @throws EmailParseException */
     private function decodeBase64(string $body, ?int $maxDecodedBytes): string
     {
         $decoded = '';
@@ -69,6 +72,7 @@ final class TransferDecoder
         return $decoded;
     }
 
+    /** @throws EmailParseException */
     private function decodeQuartet(string $quartet): string
     {
         $chunk = base64_decode($quartet, true);
