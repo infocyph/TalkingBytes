@@ -654,6 +654,8 @@ final readonly class CurlMultiTransport
      * @return array{next_index:int, stopped:bool, cancelled:bool}
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function scheduleAvailable(
         \CurlMultiHandle $multiHandle,

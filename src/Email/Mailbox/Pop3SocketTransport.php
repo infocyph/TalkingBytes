@@ -433,6 +433,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @throws MailboxProtocolException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function negotiateStartTls(): void
     {
@@ -476,6 +478,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function readLineUntil(OperationDeadline $deadline): string
     {
@@ -657,6 +661,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function write(string $value): void
     {

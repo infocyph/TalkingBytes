@@ -57,6 +57,8 @@ final class LargeEmailBench
      * @throws \LogicException
      *
      * @throws \RuntimeException
+     *
+     * @throws \Throwable
      */
     #[Iterations(3)]
     #[Revs(1)]
@@ -69,6 +71,8 @@ final class LargeEmailBench
      * @throws \LogicException
      *
      * @throws \RuntimeException
+     *
+     * @throws \Throwable
      */
     #[Iterations(3)]
     #[Revs(1)]
@@ -81,6 +85,8 @@ final class LargeEmailBench
      * @throws \LogicException
      *
      * @throws \RuntimeException
+     *
+     * @throws \Throwable
      */
     #[Iterations(3)]
     #[Revs(1)]

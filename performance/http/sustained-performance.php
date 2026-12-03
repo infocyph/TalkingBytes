@@ -94,6 +94,8 @@ final readonly class SustainedHttpPerformance
      * @throws \OverflowException
      *
      * @throws \Infocyph\Runwire\Coroutine\Exception\CoroutineDeadlockException
+     *
+     * @throws \Throwable
      */
     public function run(): array
     {
@@ -335,6 +337,8 @@ final readonly class SustainedHttpPerformance
      * @throws \OverflowException
      *
      * @throws \Infocyph\Runwire\Coroutine\Exception\CoroutineDeadlockException
+     *
+     * @throws \Throwable
      */
     private function runConcurrency(int $concurrency): array
     {

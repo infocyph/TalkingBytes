@@ -135,8 +135,6 @@ it('reuses prevalidated typed HTTP config without losing resolved protocol compo
     Assert::assertCount(2, $requests);
     $first = array_shift($requests);
     $second = array_shift($requests);
-    Assert::assertInstanceOf(\Infocyph\TalkingBytes\Http\HttpRequest::class, $first);
-    Assert::assertInstanceOf(\Infocyph\TalkingBytes\Http\HttpRequest::class, $second);
 
     expect($client->hasRetryMiddleware())->toBeTrue()
         ->and($first->options->timeoutSeconds)->toBe(7)

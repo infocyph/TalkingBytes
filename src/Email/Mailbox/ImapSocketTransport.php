@@ -702,6 +702,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxProtocolException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function negotiateStartTls(): void
     {
@@ -761,6 +763,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function readExact(int $bytes, ?OperationDeadline $deadline = null): string
     {
@@ -829,6 +833,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function readLineUntil(OperationDeadline $deadline): string
     {
@@ -961,6 +967,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws \Infocyph\TalkingBytes\Email\Exception\MailboxProtocolException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function runCommand(string $command): ImapResponse
     {
@@ -1090,6 +1098,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function watchWithIdle(callable $onEvent, int $timeoutSeconds, callable $stop): void
     {
@@ -1161,6 +1171,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function write(string $value): void
     {

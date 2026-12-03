@@ -22,7 +22,11 @@ final readonly class RetryEmailTransport implements EmailTransport
         private ?OperationDeadline $deadline = null,
     ) {}
 
-    /** @throws \InvalidArgumentException */
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
     #[\Override]
     public function send(EmailMessage $message): CommunicationResult
     {

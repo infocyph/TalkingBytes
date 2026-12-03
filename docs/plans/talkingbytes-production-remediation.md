@@ -12,17 +12,17 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 | Batch | Scope | Status |
 | --- | --- | --- |
 | B01 | Latest dependencies, runtime/tool versions, secure gRPC | Implemented; hosted verification pending |
-| B02 | Rector and QA | Pest and all QA checks except Rector passed at c6eafff; native output corrections pending |
-| B03 | MSG-001 IMAP authenticated capabilities, safe MOVE | Independent authenticated Dovecot MOVE and identity gate passed at c6eafff; TLS/IDLE extension pending |
-| B04 | PHPStan | One cURL native return-type disagreement at c6eafff; B04P correction pending |
+| B02 | Rector and QA | All six QA lanes passed at 19b2022 |
+| B03 | MSG-001 IMAP authenticated capabilities, safe MOVE | Independent Dovecot MOVE, UID reconciliation, TLS and IDLE passed at 19b2022 |
+| B04 | PHPStan | Three test-only type findings at 19b2022; correction pending |
 | B05 | Psalm throws and overrides | Override queue previously zero; exception contracts active |
-| B06 | Psalm types and control flow | Active; latest measured Psalm 68 on PHP 8.5 at c6eafff |
+| B06 | Psalm types and control flow | Active; latest measured Psalm 56 on PHP 8.5 at 19b2022 |
 | B07 | Psalm taint and security boundaries | Active: fixture path authorization and spool admission |
-| B08 | MSG-TB-002 mailbox and SMTP wire tests | Independent IMAP/POP3 and Mailpit passed at c6eafff; TLS/IDLE extension pending |
+| B08 | MSG-TB-002 mailbox and SMTP wire tests | Independent IMAP/POP3, TLS/STARTTLS/STLS/IDLE and Mailpit passed at 19b2022 |
 | B09 | MIME, DKIM, spool | Active: local spool admission and exclusive staging |
 | B10 | MSG-TB-003 HTTP peer binding and redirects | Active: strict pre-payload connected-peer binding implemented; hosted qualification pending |
 | B11 | Retry, resilience, deadlines, cancellation | Scripted regression and Runwire lanes passed; final-head qualification pending |
-| B12 | Runwire 4 integration present/absent | Both hosted lanes passed at ff8c005 |
+| B12 | Runwire 4 integration present/absent | Both hosted lanes passed at 19b2022 |
 | B13 | MSG-TB-004 native gRPC and inbound dispatch | Active: native extension build and shutdown |
 | B14 | Webhook signing and replay | Existing tamper/replay regression suite passed in Pest; final-head qualification pending |
 | B15 | Structural simplification and complexity | Pending |
@@ -282,3 +282,6 @@ Run 47161151551 at c6eafff: Psalm 68 (down 9), PHPStan 1 and Rector previously r
 
 ### B08B
 Extend the independently verified Dovecot lane with a fresh TLS-only peer, locally generated ephemeral CA/certificate, explicit trust failure controls, successful IMAP implicit TLS/STARTTLS and POP3 implicit TLS/STLS, and a real IDLE arrival with DONE/session reuse. Independent Python TLS clients verify seed count before PHP tests. Preserve cleartext qualification and report cleanup diagnostics; no disabled verification or weakened assertions. Hosted verification pending.
+
+### B05AL / B04Q
+Run 47162230351 at 19b2022: six QA, three benchmarks, Dovecot including TLS and IDLE (job 144452920328), Mailpit, Runwire, docs and coldness passed; PHPStan 3 (test-only), Psalm 56. Map 21 actual arbitrary-collaborator exception propagation sites to existing method contracts. Keep the IDLE arrival assertion and use explicit mutable callback state; remove redundant type assertions on already typed request queue elements. Hosted verification pending.

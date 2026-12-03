@@ -341,7 +341,11 @@ final readonly class CurlTransport implements HttpTransport
         ]);
     }
 
-    /** @throws \InvalidArgumentException */
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
     private function executeSingle(HttpRequest $resolvedRequest, string $url): CommunicationResult
     {
         $preflightFailure = $this->executionPreflightFailure($resolvedRequest);

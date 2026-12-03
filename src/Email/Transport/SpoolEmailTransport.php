@@ -94,6 +94,8 @@ final class SpoolEmailTransport extends AbstractRawEmailTransport implements Ema
      * @throws RuntimeException
      *
      * @throws \LogicException
+     *
+     * @throws \Throwable
      */
     private function spool(EmailMessage $message): array
     {

@@ -19,7 +19,11 @@ final class LogEmailTransport extends AbstractRawEmailTransport implements Email
         parent::__construct($rawEmailBuilder, $headerBuilder);
     }
 
-    /** @throws \LogicException */
+    /**
+     * @throws \LogicException
+     *
+     * @throws \Throwable
+     */
     #[\Override]
     public function send(EmailMessage $message): CommunicationResult
     {

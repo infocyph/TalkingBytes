@@ -59,15 +59,18 @@ it('receives an IDLE arrival and reuses the Dovecot session after DONE', functio
         $inbox = $client->folder('INBOX');
         expect($inbox->status()->messages)->toBe(1);
         expect(touch('build/dovecot-idle-ready'))->toBeTrue();
-        $received = false;
-        $inbox->watch(static function (string $line) use (&$received): void {
+        $state = new class
+        {
+            public bool $received = false;
+        };
+        $inbox->watch(static function (string $line) use ($state): void {
             if (preg_match('/^\\* 2 EXISTS\\b/i', $line) === 1) {
-                $received = true;
+                $state->received = true;
             }
-        }, 20, static function () use (&$received): bool {
-            return $received;
+        }, 20, static function () use ($state): bool {
+            return $state->received;
         });
-        expect($received)->toBeTrue()
+        expect($state->received)->toBeTrue()
             ->and($inbox->status()->messages)->toBe(2)
             ->and($inbox->query())->toHaveCount(2);
     } finally {
