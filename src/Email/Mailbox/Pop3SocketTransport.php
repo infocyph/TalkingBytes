@@ -468,6 +468,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function readLine(): string
     {
@@ -509,6 +511,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function readMultilineResponse(?OperationDeadline $deadline = null): array
     {
@@ -547,6 +551,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @throws MailboxProtocolException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function refreshCapabilities(): void
     {
@@ -634,6 +640,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function runSingleCommand(string $command, ?OperationDeadline $deadline = null): string
     {

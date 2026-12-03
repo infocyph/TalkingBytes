@@ -29,6 +29,8 @@ final class SpoolEmailTransport extends AbstractRawEmailTransport implements Ema
      * @throws \LogicException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     #[\Override]
     public function send(EmailMessage $message): CommunicationResult

@@ -236,6 +236,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws \Infocyph\TalkingBytes\Email\Exception\MailboxProtocolException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     #[\Override]
     public function folderDetails(): array
@@ -269,6 +271,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws \Infocyph\TalkingBytes\Email\Exception\MailboxProtocolException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     #[\Override]
     public function folders(): array
@@ -326,6 +330,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     #[\Override]
     public function move(string $folder, int $uid, string $targetFolder): void
@@ -362,6 +368,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     #[\Override]
     public function noop(): void
@@ -461,6 +469,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     #[\Override]
     public function renameFolder(string $folder, string $targetFolder): void
@@ -482,6 +492,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     #[\Override]
     public function search(string $folder, MailboxSearch $search): array
@@ -568,6 +580,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxProtocolException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     #[\Override]
     public function watch(string $folder, callable $onEvent, int $timeoutSeconds = 30, ?callable $shouldStop = null): void
@@ -680,6 +694,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxProtocolException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function login(): void
     {
@@ -823,6 +839,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function readLine(): string
     {
@@ -924,6 +942,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function refreshCapabilities(): void
     {
@@ -1002,6 +1022,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function runFolderCommand(
         string $folder,
@@ -1054,6 +1076,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function selectFolder(string $folder): void
     {
@@ -1146,6 +1170,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws \InvalidArgumentException
      *
      * @throws \Infocyph\TalkingBytes\Email\Exception\MailboxProtocolException
+     *
+     * @throws \Throwable
      */
     private function watchWithNoopFallback(callable $onEvent, int $timeoutSeconds, callable $stop): void
     {

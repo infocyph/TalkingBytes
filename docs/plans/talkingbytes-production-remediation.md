@@ -12,9 +12,9 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 | Batch | Scope | Status |
 | --- | --- | --- |
 | B01 | Latest dependencies, runtime/tool versions, secure gRPC | Implemented; hosted verification pending |
-| B02 | Rector and QA | All six QA lanes passed at 19b2022 |
+| B02 | Rector and QA | All six QA lanes passed at 28c8287 |
 | B03 | MSG-001 IMAP authenticated capabilities, safe MOVE | Independent Dovecot MOVE, UID reconciliation, TLS and IDLE passed at 19b2022 |
-| B04 | PHPStan | Three test-only type findings at 19b2022; correction pending |
+| B04 | PHPStan | Zero across PHP 8.4–8.6 at 28c8287; final-head verification pending |
 | B05 | Psalm throws and overrides | Override queue previously zero; exception contracts active |
 | B06 | Psalm types and control flow | Active; latest measured Psalm 56 on PHP 8.5 at 19b2022 |
 | B07 | Psalm taint and security boundaries | Active: fixture path authorization and spool admission |
@@ -288,3 +288,6 @@ Run 47162230351 at 19b2022: six QA, three benchmarks, Dovecot including TLS and 
 
 ### B15B / B08C / B13C
 Exercise representative PHPBench subjects in QA and real POP3 watch polling with injected wait, event and stop assertions. Direct native gRPC unary call provides an independent positive control for the generated-stub adapter. Keep public legacy exception and body-type compatibility declarations explicitly documented as API rather than deleting or finalizing extension types solely for unused-code diagnostics. Hosted verification pending.
+
+### B05AM / B15C
+Run 47163785704 at 28c8287: PHPStan zero and six QA green; Psalm 90 (unused benchmark fields and internal access exposed by partial benchmark smoke, plus callback propagation). Exercise every PHPBench subject in the library test namespace; preserve meaningful return checks and benchmark parameters. Map 19 further concrete exception propagation methods. Narrow nullable request queue shifts through an assertion boundary that both analyzers can model. Hosted verification pending; no benchmark exclusions or quality gate changes.
