@@ -68,6 +68,7 @@ final class InMemoryWebhookReplayStore implements WebhookReplayStore
         return true;
     }
 
+    /** @throws \InvalidArgumentException */
     private function purgeExpired(): void
     {
         $now = $this->clock->monotonic();

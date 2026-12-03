@@ -417,6 +417,8 @@ final readonly class CurlMultiTransport
 
     /**
      * @param array{key:int|string, handle:\CurlHandle, request:HttpRequest, headerCollector:ResponseHeaderCollector, bodyCollector:ResponseBodyCollector} $context
+     *
+     * @throws \InvalidArgumentException
      */
     private function finalizeContext(array $context): CommunicationResult
     {
@@ -480,6 +482,8 @@ final readonly class CurlMultiTransport
     /**
      * @param array<int|string, HttpRequest> $requests
      * @param array<int|string, CommunicationResult> $results
+     *
+     * @throws \InvalidArgumentException
      */
     private function finishPool(
         array $requests,
@@ -636,6 +640,8 @@ final readonly class CurlMultiTransport
      * @param array<int|string, CommunicationResult> $results
      * @param array<int, array{key:int|string, handle:\CurlHandle, request:HttpRequest, headerCollector:ResponseHeaderCollector, bodyCollector:ResponseBodyCollector}> $contexts
      * @return array{next_index:int, stopped:bool, cancelled:bool}
+     *
+     * @throws \InvalidArgumentException
      */
     private function scheduleAvailable(
         \CurlMultiHandle $multiHandle,

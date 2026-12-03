@@ -102,6 +102,7 @@ final readonly class RetryMiddleware implements GrpcMiddleware
         return ($this->clock->monotonic() - $startedAt) + ((float) $delayMs / 1000.0) < $request->deadlineSeconds;
     }
 
+    /** @throws \InvalidArgumentException */
     private function retryWaitFailure(
         GrpcRequest $request,
         float $startedAt,

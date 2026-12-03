@@ -150,6 +150,7 @@ final readonly class HttpClient
         return new AssertableHttpTransport($this->transport);
     }
 
+    /** @throws \InvalidArgumentException */
     public function connectTimeout(int $seconds): self
     {
         return new self($this->transport, $this->middlewares, $this->defaultOptions->withConnectTimeoutSeconds($seconds), $this->defaultHeaders, $this->authenticators, $this->cookieJar);
@@ -299,6 +300,7 @@ final readonly class HttpClient
         return $result;
     }
 
+    /** @throws \InvalidArgumentException */
     public function timeout(int $seconds): self
     {
         return new self($this->transport, $this->middlewares, $this->defaultOptions->withTimeoutSeconds($seconds), $this->defaultHeaders, $this->authenticators, $this->cookieJar);

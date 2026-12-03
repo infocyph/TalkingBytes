@@ -42,6 +42,7 @@ final readonly class WebhookMessage
         );
     }
 
+    /** @throws \InvalidArgumentException */
     public static function new(string $event): self
     {
         return self::event($event);
@@ -143,6 +144,7 @@ final readonly class WebhookMessage
         return $payload;
     }
 
+    /** @throws \JsonException */
     public function rawJsonPayload(string $payload): self
     {
         return $this->rawPayload($payload);

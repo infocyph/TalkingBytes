@@ -83,7 +83,11 @@ final readonly class QueryParams
         return $this->applyTo('');
     }
 
-    /** @param scalar|list<scalar>|null $value */
+    /**
+     * @param scalar|list<scalar>|null $value
+     *
+     * @throws \InvalidArgumentException
+     */
     public function with(string $name, mixed $value): self
     {
         self::assertValidName($name);
@@ -101,7 +105,11 @@ final readonly class QueryParams
         return $this->with($name, null);
     }
 
-    /** @param list<array{name: string, value: int|float|string|null}> $entries */
+    /**
+     * @param list<array{name: string, value: int|float|string|null}> $entries
+     *
+     * @throws \InvalidArgumentException
+     */
     private static function appendNormalized(array &$entries, string $name, mixed $value): void
     {
         self::assertValidName($name);
@@ -125,7 +133,11 @@ final readonly class QueryParams
         }
     }
 
-    /** @param list<array{name: string, value: int|float|string|null}> $entries */
+    /**
+     * @param list<array{name: string, value: int|float|string|null}> $entries
+     *
+     * @throws \InvalidArgumentException
+     */
     private static function hydrate(array $entries): self
     {
         return new self($entries, true);

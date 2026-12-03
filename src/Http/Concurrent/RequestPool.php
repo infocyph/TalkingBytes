@@ -37,6 +37,8 @@ final readonly class RequestPool
 
     /**
      * @param array<int|string, HttpRequest> $requests
+     *
+     * @throws \InvalidArgumentException
      */
     public function sendMany(array $requests): PoolResult
     {

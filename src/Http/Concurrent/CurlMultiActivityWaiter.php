@@ -10,6 +10,7 @@ use Infocyph\TalkingBytes\Core\Support\Sleeper;
 
 final class CurlMultiActivityWaiter
 {
+    /** @throws \InvalidArgumentException */
     public static function wait(
         \CurlMultiHandle $multiHandle,
         Sleeper $sleeper,

@@ -51,7 +51,11 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         $this->streamOpenArity = $streamOpenArity;
     }
 
-    /** @throws RuntimeException */
+    /**
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     */
     #[\Override]
     public function bidiStream(
         string $method,
@@ -78,7 +82,11 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         }
     }
 
-    /** @throws RuntimeException */
+    /**
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     */
     #[\Override]
     public function clientStream(
         string $method,

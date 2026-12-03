@@ -8,6 +8,7 @@ use InvalidArgumentException;
 
 final readonly class ExponentialBackoffRetryPolicy implements RetryPolicy
 {
+    /** @throws \InvalidArgumentException */
     public function __construct(
         private int $maxAttempts,
         private int $baseDelayMs,

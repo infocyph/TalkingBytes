@@ -35,6 +35,7 @@ final readonly class OperationDeadline
         return new self($clock ?? Clock::system(), $monotonicSeconds);
     }
 
+    /** @throws \InvalidArgumentException */
     public function earliest(self $other): self
     {
         return $this->remainingSeconds() <= $other->remainingSeconds()
@@ -42,7 +43,11 @@ final readonly class OperationDeadline
             : $other;
     }
 
-    /** @phpstan-impure */
+    /**
+     * @phpstan-impure
+     *
+     * @throws \InvalidArgumentException
+     */
     public function expired(): bool
     {
         return $this->remainingSeconds() <= 0.0;
@@ -70,6 +75,7 @@ final readonly class OperationDeadline
         return max(0.0, $this->deadlineAt - $this->clock->monotonic());
     }
 
+    /** @throws \InvalidArgumentException */
     private function remainingUnits(int $unitsPerSecond): int
     {
         $remaining = $this->remainingSeconds();

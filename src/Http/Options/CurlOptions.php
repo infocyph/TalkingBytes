@@ -158,6 +158,7 @@ final readonly class CurlOptions
         return $this->with(['maxDownloadBytes' => $bytes]);
     }
 
+    /** @throws \InvalidArgumentException */
     public function withMaxRedirects(int $maxRedirects): self
     {
         return $this->withFollowRedirects($this->followRedirects, $maxRedirects);

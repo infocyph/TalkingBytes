@@ -66,6 +66,8 @@ final readonly class EmailSenderFactory
      * @param array<string, mixed> $config
      *
      * @throws InvalidArgumentException
+     *
+     * @throws \RuntimeException
      */
     public function fromResolvedConfig(
         array $config,

@@ -88,6 +88,7 @@ final class ResponseBodyCollector
         return $length;
     }
 
+    /** @throws \InvalidArgumentException */
     public function commit(): ?string
     {
         $error = $this->finalize();

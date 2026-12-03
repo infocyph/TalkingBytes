@@ -132,6 +132,7 @@ final readonly class HeaderBag
         return new self($headers);
     }
 
+    /** @throws \InvalidArgumentException */
     public function without(string $name): self
     {
         $headers = $this->headers;

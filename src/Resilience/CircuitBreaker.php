@@ -91,6 +91,7 @@ final class CircuitBreaker
             && ($this->clock->monotonic() - $this->openedAt) >= $this->coolDownSeconds;
     }
 
+    /** @throws \InvalidArgumentException */
     private function open(): void
     {
         $this->state = CircuitState::Open;

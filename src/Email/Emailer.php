@@ -75,6 +75,7 @@ final readonly class Emailer
         return new self(new LogEmailTransport($config), $events, $clock, $sleeper);
     }
 
+    /** @throws \InvalidArgumentException */
     public static function usingMailFunction(
         ?EventDispatcher $events = null,
         ?Clock $clock = null,
@@ -234,6 +235,7 @@ final readonly class Emailer
         );
     }
 
+    /** @throws \InvalidArgumentException */
     public function withPsrLogger(object $logger, string $level = 'info'): self
     {
         return $this->withLogging(new Psr3LoggerAdapter($logger)->toCallable($level));

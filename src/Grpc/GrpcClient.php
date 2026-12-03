@@ -178,6 +178,8 @@ final readonly class GrpcClient
 
     /**
      * @param callable(mixed):void $onMessage
+     *
+     * @throws \InvalidArgumentException
      */
     public function serverStream(GrpcRequest $request, callable $onMessage): CommunicationResult
     {
@@ -288,6 +290,7 @@ final readonly class GrpcClient
         return $this->withMiddleware(new RetryMiddleware($policy, $cancellation, $this->clock, $sleeper));
     }
 
+    /** @throws \InvalidArgumentException */
     private function boundedDeadlineSeconds(?float $callerDeadline): ?float
     {
         if ($this->operationDeadline === null) {

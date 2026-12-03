@@ -35,7 +35,11 @@ final class RateLimiter
         $this->tokens = (float) $this->maxRequests;
     }
 
-    /** @throws RuntimeException */
+    /**
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function assertCanProceed(): void
     {
         $now = $this->clock->monotonic();

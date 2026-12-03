@@ -301,6 +301,7 @@ final readonly class CurlTransport implements HttpTransport
         );
     }
 
+    /** @throws \InvalidArgumentException */
     private function dispatchResultEvents(HttpRequest $request, CommunicationResult $result, float $startedAt): void
     {
         $payload = [
@@ -334,6 +335,7 @@ final readonly class CurlTransport implements HttpTransport
         ]);
     }
 
+    /** @throws \InvalidArgumentException */
     private function executeSingle(HttpRequest $resolvedRequest, string $url): CommunicationResult
     {
         $preflightFailure = $this->executionPreflightFailure($resolvedRequest);

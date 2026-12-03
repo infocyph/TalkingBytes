@@ -89,6 +89,7 @@ final readonly class RunwireBinding
         );
     }
 
+    /** @throws \InvalidArgumentException */
     public function deadline(): ?OperationDeadline
     {
         $nanoseconds = [];

@@ -69,6 +69,7 @@ final readonly class WebhookVerifier
         return $this->verifyResult($payload, $signatureHeader, $timestampHeader, $now)->valid;
     }
 
+    /** @throws \InvalidArgumentException */
     public function verifyResult(
         string $payload,
         string $signatureHeader,

@@ -287,6 +287,7 @@ final readonly class WebhookSender
         return $this->resolvedSigner->sign($payload, $timestamp, $this->signingSecret);
     }
 
+    /** @throws \InvalidArgumentException */
     private function waitBeforeRetry(int $delayMs): bool
     {
         if ($this->cancellation === null) {

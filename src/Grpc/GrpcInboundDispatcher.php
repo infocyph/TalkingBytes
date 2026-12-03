@@ -143,6 +143,7 @@ final class GrpcInboundDispatcher
         return new self($handlers, $this->events, $this->clock);
     }
 
+    /** @throws \InvalidArgumentException */
     private function completeAcceptedExchange(
         GrpcInboundExchange $exchange,
         ?CancellationSignal $cancellation,

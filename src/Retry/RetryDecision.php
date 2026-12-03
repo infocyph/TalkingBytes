@@ -9,6 +9,7 @@ use InvalidArgumentException;
 
 final readonly class RetryDecision
 {
+    /** @throws \InvalidArgumentException */
     public function __construct(
         public bool $retry,
         public int $delayMs = 0,
