@@ -349,7 +349,7 @@ final readonly class CurlMultiTransport
             ];
         }
 
-        return ['error' => null, 'running' => is_int($running) ? $running : 0];
+        return ['error' => null, 'running' => (int) $running];
     }
 
     /**
@@ -463,12 +463,6 @@ final readonly class CurlMultiTransport
                     $result->metadata,
                 );
             }
-        }
-
-        if (!$result->successful) {
-            $context['bodyCollector']->abort();
-
-            return $result;
         }
 
         $result = CurlResultFactory::publishBufferedDownload($context['request'], $result);

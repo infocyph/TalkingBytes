@@ -32,10 +32,13 @@ with imaplib.IMAP4("127.0.0.1", 11430, timeout=5) as imap:
     assert status == "OK" and {b"MOVE", b"UIDPLUS"} & set(b" ".join(capabilities).split())
     assert imap.select("INBOX", readonly=True) == ("OK", [b"12"])
 
-with poplib.POP3("127.0.0.1", 11110, timeout=5) as pop:
+pop = poplib.POP3("127.0.0.1", 11110, timeout=5)
+try:
     pop.user("labmail")
     pop.pass_("fixture-only-password")
     assert pop.stat()[0] == 12
+finally:
+    pop.quit()
 PY
 
 RUN_DOVECOT_INTEGRATION=1 vendor/bin/pest \

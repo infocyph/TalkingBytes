@@ -12,21 +12,21 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 | Batch | Scope | Status |
 | --- | --- | --- |
 | B01 | Latest dependencies, runtime/tool versions, secure gRPC | Implemented; hosted verification pending |
-| B02 | Rector and QA | Six QA lanes green at ff8c005 |
+| B02 | Rector and QA | Six QA lanes green at 1da651b |
 | B03 | MSG-001 IMAP authenticated capabilities, safe MOVE | Source fix and scripted regression implemented; new independent Dovecot gate pending |
-| B04 | PHPStan | Zero at ff8c005; final qualification pending |
+| B04 | PHPStan | One JSON output type disagreement at 1da651b; correction pending hosted verification |
 | B05 | Psalm throws and overrides | Override queue previously zero; exception contracts active |
-| B06 | Psalm types and control flow | Active; latest measured Psalm 120 on PHP 8.5 at ff8c005 |
+| B06 | Psalm types and control flow | Active; latest measured Psalm 86 on PHP 8.5 at 1da651b |
 | B07 | Psalm taint and security boundaries | Active: fixture path authorization and spool admission |
 | B08 | MSG-TB-002 mailbox and SMTP wire tests | Active: independent Dovecot IMAP/POP3 lane |
 | B09 | MIME, DKIM, spool | Active: local spool admission and exclusive staging |
-| B10 | MSG-TB-003 HTTP peer binding and redirects | Active: single DNS snapshot for strict pinning; connected-peer qualification pending |
+| B10 | MSG-TB-003 HTTP peer binding and redirects | Active: strict pre-payload connected-peer binding implemented; hosted qualification pending |
 | B11 | Retry, resilience, deadlines, cancellation | Pending |
 | B12 | Runwire 4 integration present/absent | Both hosted lanes passed at ff8c005 |
 | B13 | MSG-TB-004 native gRPC and inbound dispatch | Active: native extension build and shutdown |
 | B14 | Webhook signing and replay | Pending |
 | B15 | Structural simplification and complexity | Pending |
-| B16 | Hot-path and sustained performance | 2.3.1 sustained gate passed at ff8c005; final-head verification pending |
+| B16 | Hot-path and sustained performance | 2.3.1 sustained gate passed at 1da651b with revised harness; final-head verification pending |
 | B17 | Docs and migration | Active: Runwire 4 and spool trust-boundary documentation |
 | B18 | All hosted CI, consumer qualification, release | Pending |
 
@@ -267,3 +267,6 @@ Port the playground's Ubuntu 24.04 Dovecot peer setup to a dedicated hosted lane
 
 ### B10C
 SEC/REQUEST: add strict connected-peer verification via CURLOPT_PREREQFUNCTION (PHP 8.4+, cURL support required), compare actual packed IP and port to the single approved DNS pin or literal, reject private/reserved peer and conflicting Host authority. Preserve exact URI hostname for cURL pin, avoid repeat DNS admission at redirect/post-transfer host-policy checks, and defer multi buffered-download publication until destination checks finish. Unit cases include IPv4-mapped IPv6 and port mismatch; real loopback forced-peer fixture verifies no HTTP bytes reach an unapproved peer, or fail-closed capability behavior on runtimes lacking callback support. Strict mode now explicitly requires prerequisite callback support; non-strict hot path unchanged. Hosted verification pending. Reference: https://www.php.net/manual/en/curl.constants.php.
+
+### B03C / B04O / B06J
+Run 47159817062 at 1da651b: all six QA and three benchmarks, corrected sustained HTTP harness, Runwire, Mailpit, docs and optional coldness passed. PHPStan 1, Psalm 86. Dovecot 2.3.21 independently proved authenticated MOVE/UIDPLUS and 12 seed messages; Python POP3 control incorrectly used an unsupported context manager before PHP could run. Restore explicit try/finally quit. Normalize JSON_THROW_ON_ERROR native success return to string without redundant analyzer-disputed guard; preserve native exception chaining. Preserve native resource-usage failure check at typed consumer boundary, explicit float elapsed seconds and int native running count. Use cache test clock observations to prove simulated jumps. Consolidate multi download abort path. Hosted verification pending.

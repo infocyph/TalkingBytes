@@ -50,13 +50,16 @@ it('caches positive and negative DKIM answers by monotonic lifetime and bounded 
         ->and($resolver->calls)->toBe(2);
     $wall += 10000.0;
     $time = 1.0;
+    expect($clock->timestamp())->toBe($wall)->and($clock->monotonic())->toBe($time);
     expect($cache->resolve('example.test', 'missing'))->toBeNull()
         ->and($cache->resolve('example.test', 'key'))->toBe('example.test:key')
         ->and($resolver->calls)->toBe(2);
     $time = 2.0;
+    expect($clock->monotonic())->toBe($time);
     expect($cache->resolve('example.test', 'missing'))->toBeNull()
         ->and($resolver->calls)->toBe(3);
     $time = 10.0;
+    expect($clock->monotonic())->toBe($time);
     expect($cache->resolve('example.test', 'key'))->toBe('example.test:key')
         ->and($resolver->calls)->toBe(4)
         ->and($cache->resolve('example.test', 'third'))->toBe('example.test:third')

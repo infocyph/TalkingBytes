@@ -101,12 +101,16 @@ final readonly class SustainedHttpPerformance
     }
 
     /**
-     * @param array<array-key, mixed> $usage
+     * @param array<array-key, mixed>|false $usage
      *
      * @throws \RuntimeException
      */
-    private static function cpuSeconds(array $usage): float
+    private static function cpuSeconds(array|false $usage): float
     {
+        if ($usage === false) {
+            throw new RuntimeException('Unable to read process resource usage.');
+        }
+
         $userSeconds = self::usageInt($usage, 'ru_utime.tv_sec');
         $systemSeconds = self::usageInt($usage, 'ru_stime.tv_sec');
         $userMicroseconds = self::usageInt($usage, 'ru_utime.tv_usec');
@@ -159,18 +163,12 @@ final readonly class SustainedHttpPerformance
 
         $resourcesBefore = count(get_resources());
         $usageBefore = getrusage();
-        if ($usageBefore === false) {
-            throw new RuntimeException('Unable to read process resource usage before sustained HTTP trial.');
-        }
 
         $startedAt = hrtime(true);
         $steady = $this->executeWindow($pool, $port, $concurrency, self::STEADY_STATE_SECONDS, true);
-        $elapsedSeconds = (hrtime(true) - $startedAt) / 1_000_000_000;
+        $elapsedSeconds = (float) (hrtime(true) - $startedAt) / 1_000_000_000.0;
 
         $usageAfter = getrusage();
-        if ($usageAfter === false) {
-            throw new RuntimeException('Unable to read process resource usage after sustained HTTP trial.');
-        }
 
         $resourcesAfter = count(get_resources());
         $cpuSeconds = self::cpuSeconds($usageAfter) - self::cpuSeconds($usageBefore);
