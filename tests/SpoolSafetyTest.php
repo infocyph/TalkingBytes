@@ -251,3 +251,20 @@ it('does not truncate or remove another writer staging file when exclusive creat
         spoolSafetyRemove($root);
     }
 });
+
+it('restricts worker fixture paths to their owned temporary root and declared filenames', function (): void {
+    $root = sys_get_temp_dir().'/tb-workers-'.bin2hex(random_bytes(6));
+    mkdir($root, 0700);
+    mkdir($root.'/inbox', 0700);
+
+    try {
+        expect(talkingBytesFixturePath($root.'/inbox', 'spool'))->toBe(realpath($root).'/inbox');
+        expect(fn() => talkingBytesFixturePath($root.'/arbitrary.txt', 'spool'))->toThrow(RuntimeException::class)
+            ->and(fn() => talkingBytesFixturePath($root.'/../inbox', 'spool'))->toThrow(RuntimeException::class)
+            ->and(fn() => talkingBytesFixturePath($root.'/inbox', 'proxy'))->toThrow(RuntimeException::class);
+        symlink($root.'/inbox', $root.'/processing');
+        expect(fn() => talkingBytesFixturePath($root.'/processing', 'spool'))->toThrow(RuntimeException::class);
+    } finally {
+        spoolSafetyRemove($root);
+    }
+});

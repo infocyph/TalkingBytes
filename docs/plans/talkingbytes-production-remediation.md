@@ -17,7 +17,7 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 | B04 | PHPStan | Zero across PHP 8.4–8.6 at 8695837; final qualification pending |
 | B05 | Psalm throws and overrides | Override queue previously zero; exception contracts active |
 | B06 | Psalm types and control flow | Active; latest measured Psalm 164 on PHP 8.5 at fa55294 |
-| B07 | Psalm taint and security boundaries | Pending |
+| B07 | Psalm taint and security boundaries | Active: fixture path authorization and spool admission |
 | B08 | MSG-TB-002 mailbox and SMTP wire tests | Pending |
 | B09 | MIME, DKIM, spool | Active: local spool admission and exclusive staging |
 | B10 | MSG-TB-003 HTTP peer binding and redirects | Active: single DNS snapshot for strict pinning; connected-peer qualification pending |
@@ -234,3 +234,6 @@ MEM/DATA: exclusive staging admission must not remove a preexisting path after f
 
 ### B04M
 Run 47154015147 at 0e5b7d5: PHP 8.4 reported seven throws.unusedType errors for valid default-object initializers (Psalm 171). Remove B05AJ conservative default-only annotations, including dependent factory contracts, to preserve actual exception semantics and public defaults. Keep actual callback/rethrow contracts. Psalm may continue reporting default-only diagnostics; do not invent exceptions, widen public signatures solely for analysis or introduce suppression. FLOW-02/COMPAT/TYPE. Hosted verification pending.
+
+### B07B
+SEC/FLOW: trace 47152803822 taint paths from worker argv into production spool operations and HTTP fixture files. Authorize only canonical direct children of the runner temporary root with exact per-fixture directory-name pattern and filename allowlists; reject symlinks and unknown modes. Narrow file/SSRF taint escape to the validated reconstructed path, not production filesystem operations or arbitrary configuration. Existing worker protocol inputs, scenario data and assertions retained; added traversal, wrong-family and symlink regressions. Target the shared source of multiple spool and HTTP fixture diagnostics; hosted verification and remaining taint sinks pending.

@@ -8,8 +8,13 @@ use Infocyph\TalkingBytes\Http\Concurrent\CurlMultiTransport;
 use Infocyph\TalkingBytes\Http\HttpRequest;
 use Infocyph\TalkingBytes\Http\Transport\CurlTransport;
 
+require_once __DIR__ . '/filesystem.php';
+
 $mode = $argv[1] ?? 'single';
-$output = $argv[2] ?? '';
+if (!in_array($mode, ['single', 'multi'], true)) {
+    throw new InvalidArgumentException('Unknown strict proxy client mode.');
+}
+$output = talkingBytesFixturePath($argv[2] ?? '', 'proxy');
 $request = HttpRequest::get('http://93.184.216.34:1/')
     ->blockPrivateNetworks()
     ->connectTimeout(1)

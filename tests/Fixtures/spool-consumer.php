@@ -10,11 +10,16 @@ use Infocyph\TalkingBytes\Email\Parser\RawEmailParser;
 use Infocyph\TalkingBytes\Email\Receiver\SpoolEmailReceiver;
 use Infocyph\TalkingBytes\Email\ValueObject\ParsedEmail;
 
-$directory = $argv[1] ?? '';
+require_once __DIR__ . '/filesystem.php';
+
+$directory = talkingBytesFixturePath($argv[1] ?? '', 'spool');
 $mode = $argv[2] ?? 'consume';
-$marker = $argv[3] ?? '';
-$output = $argv[4] ?? '';
-$processing = $argv[5] ?? null;
+if (!in_array($mode, ['consume', 'hold', 'crash'], true)) {
+    throw new InvalidArgumentException('Unknown spool worker mode.');
+}
+$marker = ($argv[3] ?? '') === '' ? '' : talkingBytesFixturePath($argv[3], 'spool');
+$output = talkingBytesFixturePath($argv[4] ?? '', 'spool');
+$processing = isset($argv[5]) ? talkingBytesFixturePath($argv[5], 'spool') : null;
 
 $parser = new class($mode, $marker) implements EmailParser
 {

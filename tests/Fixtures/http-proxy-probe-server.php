@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/filesystem.php';
+
 /**
  * @param array<string, int> $state
  *
@@ -16,8 +18,8 @@ function publishProxyProbeState(string $path, array $state): void
     }
 }
 
-$readyPath = $argv[1] ?? '';
-$reportPath = $argv[2] ?? '';
+$readyPath = talkingBytesFixturePath($argv[1] ?? '', 'proxy');
+$reportPath = talkingBytesFixturePath($argv[2] ?? '', 'proxy');
 
 $server = stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr);
 if ($server === false) {

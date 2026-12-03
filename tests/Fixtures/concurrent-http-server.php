@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
-$scenarioPath = $argv[1] ?? '';
-$readyPath = $argv[2] ?? '';
-$reportPath = $argv[3] ?? '';
+require_once __DIR__ . '/filesystem.php';
+
+$scenarioPath = talkingBytesFixturePath($argv[1] ?? '', 'concurrent-http');
+$readyPath = talkingBytesFixturePath($argv[2] ?? '', 'concurrent-http');
+$reportPath = talkingBytesFixturePath($argv[3] ?? '', 'concurrent-http');
 
 $decoded = json_decode((string) file_get_contents($scenarioPath), true);
 if (!is_array($decoded)) {
