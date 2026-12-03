@@ -8,6 +8,7 @@ use InvalidArgumentException;
 
 final readonly class HmacSha256Signer implements RequestSigner
 {
+    /** @throws \InvalidArgumentException */
     public function __construct(#[\SensitiveParameter] private string $secret)
     {
         if ($this->secret === '') {

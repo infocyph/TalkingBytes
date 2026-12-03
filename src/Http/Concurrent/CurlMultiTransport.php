@@ -44,6 +44,8 @@ final readonly class CurlMultiTransport
 
     /**
      * @param array<int|string, HttpRequest> $requests
+     *
+     * @throws \InvalidArgumentException
      */
     public function sendMany(
         array $requests,
@@ -528,6 +530,8 @@ final readonly class CurlMultiTransport
     /**
      * @param array<int|string, CommunicationResult> $results
      * @return array{handle:\CurlHandle, request:HttpRequest, headerCollector:ResponseHeaderCollector, bodyCollector:ResponseBodyCollector}|null
+     *
+     * @throws \InvalidArgumentException
      */
     private function prepareContext(
         \CurlMultiHandle $multiHandle,

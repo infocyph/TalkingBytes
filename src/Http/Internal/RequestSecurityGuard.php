@@ -98,6 +98,7 @@ final class RequestSecurityGuard
             : $address;
     }
 
+    /** @throws \LogicException */
     private static function inCidr(string $ip, string $cidr): bool
     {
         $pair = explode('/', $cidr, 2);

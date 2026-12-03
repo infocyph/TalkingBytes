@@ -14,6 +14,8 @@ final readonly class QueryParams
     /**
      * @param array<string, scalar|list<scalar>|null>|list<array{name: string, value: int|float|string|null}> $params
      * @internal The normalized flag is reserved for immutable copies.
+     *
+     * @throws \InvalidArgumentException
      */
     public function __construct(array $params = [], bool $normalized = false)
     {
@@ -115,6 +117,7 @@ final readonly class QueryParams
         $entries[] = ['name' => $name, 'value' => self::normalizeScalar($value)];
     }
 
+    /** @throws \InvalidArgumentException */
     private static function assertValidName(string $name): void
     {
         if ($name === '') {
@@ -128,6 +131,7 @@ final readonly class QueryParams
         return new self($entries, true);
     }
 
+    /** @throws \InvalidArgumentException */
     private static function normalizeScalar(mixed $value): int|float|string|null
     {
         if ($value === null) {

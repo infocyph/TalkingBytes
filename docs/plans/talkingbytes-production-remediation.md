@@ -180,3 +180,6 @@ Run 47145345427 at 933dc8f: PHPStan zero on PHP 8.5, Psalm 509; all six QA lanes
 
 ### B05X
 Targeted 52 concrete MissingThrowsDocblock diagnostics from run 47145345427 across 43 methods in core clocks/waits, DKIM/config, mailbox factories, IMAP and mailbox operations. Excluded generic Throwable rethrows and valid default-object diagnostics for separate review. No runtime behavior, public signatures or gates changed. FLOW-02/TYPE-01; hosted verification pending.
+
+### B05Y
+Run 47146295667 at bf18812: PHPStan zero, Psalm 462 (net -47); completed QA lanes and benchmarks green before cancellation. Targeted 52 concrete MissingThrowsDocblock diagnostics from that run across 37 methods in HTTP transport/config, security, headers, query, retry and webhook boundaries. Default-object diagnostics and generic rethrows excluded. No runtime or gate changes. FLOW-02/TYPE-01; hosted verification pending.

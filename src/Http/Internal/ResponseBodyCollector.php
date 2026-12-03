@@ -48,6 +48,7 @@ final class ResponseBodyCollector
         $this->cleanupTempFile();
     }
 
+    /** @throws \InvalidArgumentException */
     public function collect(string $chunk): int
     {
         if ($this->finalized) {
@@ -118,6 +119,7 @@ final class ResponseBodyCollector
         return $this->error;
     }
 
+    /** @throws \InvalidArgumentException */
     public function finalize(): ?string
     {
         if ($this->finalized) {

@@ -313,7 +313,11 @@ final readonly class CurlOptions
         ];
     }
 
-    /** @param CurlOptionChanges $changes */
+    /**
+     * @param CurlOptionChanges $changes
+     *
+     * @throws \InvalidArgumentException
+     */
     private function with(array $changes): self
     {
         $explicit = $this->explicit;

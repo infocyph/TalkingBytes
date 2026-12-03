@@ -27,6 +27,7 @@ final readonly class WebhookMessage
         public array $metadata = [],
     ) {}
 
+    /** @throws \InvalidArgumentException */
     public static function event(string $event): self
     {
         WebhookNameGuard::assertEvent($event);
@@ -46,6 +47,7 @@ final readonly class WebhookMessage
         return self::event($event);
     }
 
+    /** @throws \InvalidArgumentException */
     public function deliveryId(string $deliveryId): self
     {
         WebhookNameGuard::assertDeliveryId($deliveryId);
@@ -78,6 +80,8 @@ final readonly class WebhookMessage
 
     /**
      * @param array<array-key, string> $headers
+     *
+     * @throws \InvalidArgumentException
      */
     public function headers(array $headers): self
     {
@@ -144,6 +148,7 @@ final readonly class WebhookMessage
         return $this->rawPayload($payload);
     }
 
+    /** @throws \JsonException */
     public function rawPayload(string $payload): self
     {
         if (!json_validate($payload, 512)) {
@@ -153,6 +158,7 @@ final readonly class WebhookMessage
         return new self($this->event, $this->url, $payload, $this->headers, $this->deliveryId, $this->metadata);
     }
 
+    /** @throws \InvalidArgumentException */
     public function tag(string $key, mixed $value): self
     {
         WebhookNameGuard::assertMetadataKey($key);
@@ -170,6 +176,8 @@ final readonly class WebhookMessage
 
     /**
      * @param array<array-key, string> $headers
+     *
+     * @throws \InvalidArgumentException
      */
     public function withHeaders(array $headers): self
     {

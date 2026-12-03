@@ -18,6 +18,7 @@ final readonly class WebhookSignature
         }
     }
 
+    /** @throws \InvalidArgumentException */
     public static function deliveryPayload(string $payload, string $event, string $deliveryId): string
     {
         WebhookNameGuard::assertEvent($event);

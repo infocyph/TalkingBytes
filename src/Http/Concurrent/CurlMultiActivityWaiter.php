@@ -26,6 +26,7 @@ final class CurlMultiActivityWaiter
         self::waitBlocking($multiHandle, $sleeper, $cancellation, $operationDeadline);
     }
 
+    /** @throws \InvalidArgumentException */
     private static function waitBlocking(
         \CurlMultiHandle $multiHandle,
         Sleeper $sleeper,
@@ -49,6 +50,7 @@ final class CurlMultiActivityWaiter
         $sleeper->millisecondsInterruptibly(10, $cancellation, 10);
     }
 
+    /** @throws \InvalidArgumentException */
     private static function waitCooperatively(
         \CurlMultiHandle $multiHandle,
         Sleeper $sleeper,

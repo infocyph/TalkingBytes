@@ -68,6 +68,7 @@ final readonly class AssertableHttpTransport
         );
     }
 
+    /** @throws \RuntimeException */
     public function assertNothingRequested(): void
     {
         if ($this->fakeTransport->sentRequests() !== []) {
@@ -75,6 +76,7 @@ final readonly class AssertableHttpTransport
         }
     }
 
+    /** @throws \RuntimeException */
     public function assertRequestCount(int $count): void
     {
         $actual = count($this->fakeTransport->sentRequests());
@@ -94,6 +96,7 @@ final readonly class AssertableHttpTransport
         );
     }
 
+    /** @throws \RuntimeException */
     public function assertRequestedWhere(callable $predicate, string $message = 'Expected an HTTP request matching predicate.'): void
     {
         foreach ($this->fakeTransport->sentRequests() as $request) {

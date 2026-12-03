@@ -409,11 +409,13 @@ final readonly class HttpClient
         return new self($this->transport, $middlewares, $this->defaultOptions, $this->defaultHeaders, $this->authenticators, $this->cookieJar);
     }
 
+    /** @throws \InvalidArgumentException */
     public function withOperationDeadline(OperationDeadline $deadline): self
     {
         return $this->withMiddleware(new OperationDeadlineMiddleware($deadline));
     }
 
+    /** @throws \InvalidArgumentException */
     public function withOperationTimeout(float $seconds, ?Clock $clock = null): self
     {
         return $this->withMiddleware(new OperationDeadlineMiddleware($seconds, $clock));
@@ -438,11 +440,13 @@ final readonly class HttpClient
         return $this->withMiddleware(new RetryMiddleware($policy, $cancellation, $sleeper));
     }
 
+    /** @throws \InvalidArgumentException */
     public function withSigner(RequestSigner $signer): self
     {
         return $this->withAuthenticator(new SignedRequestAuth($signer));
     }
 
+    /** @throws \InvalidArgumentException */
     public function withTimeout(int $seconds): self
     {
         return $this->withMiddleware(new TimeoutMiddleware($seconds));

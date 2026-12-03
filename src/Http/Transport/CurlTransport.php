@@ -37,6 +37,7 @@ final readonly class CurlTransport implements HttpTransport
         $this->clock = $clock ?? Clock::system();
     }
 
+    /** @throws \InvalidArgumentException */
     #[\Override]
     public function send(HttpRequest $request): CommunicationResult
     {
@@ -136,6 +137,7 @@ final readonly class CurlTransport implements HttpTransport
         }
     }
 
+    /** @throws \InvalidArgumentException */
     private function applyCookiesForHop(HttpRequest $request, string $url): HttpRequest
     {
         $jar = $this->cookieJar($request);
@@ -153,6 +155,7 @@ final readonly class CurlTransport implements HttpTransport
         return $jar->applyToRequest($request);
     }
 
+    /** @throws \InvalidArgumentException */
     private function assertRedirectScheme(HttpRequest $request, string $from, string $to): void
     {
         $fromScheme = strtolower((string) parse_url($from, PHP_URL_SCHEME));
@@ -220,6 +223,8 @@ final readonly class CurlTransport implements HttpTransport
 
     /**
      * @return array{request: HttpRequest, headerCollector: ResponseHeaderCollector, bodyCollector: ResponseBodyCollector}|CommunicationResult
+     *
+     * @throws \InvalidArgumentException
      */
     private function configureHandle(
         \CurlHandle $handle,
@@ -431,6 +436,7 @@ final readonly class CurlTransport implements HttpTransport
         return $this->cancellationFailure($request) ?? $this->deadlineFailure($request);
     }
 
+    /** @throws \InvalidArgumentException */
     private function prepareCookieContext(HttpRequest $request): HttpRequest
     {
         if ($this->cookieJar($request) === null || array_key_exists('_cookie_origin_url', $request->metadata)) {

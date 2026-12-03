@@ -15,6 +15,8 @@ final readonly class HeaderBag
 
     /**
      * @param array<string, string|list<string>> $headers
+     *
+     * @throws \InvalidArgumentException
      */
     public function __construct(array $headers = [])
     {
@@ -108,6 +110,8 @@ final readonly class HeaderBag
 
     /**
      * @param string|list<string> $value
+     *
+     * @throws \InvalidArgumentException
      */
     public function with(string $name, string|array $value): self
     {
