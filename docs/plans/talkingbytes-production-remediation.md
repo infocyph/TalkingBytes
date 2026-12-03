@@ -12,7 +12,7 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 | Batch | Scope | Status |
 | --- | --- | --- |
 | B01 | Latest dependencies, runtime/tool versions, secure gRPC | Implemented; hosted verification pending |
-| B02 | Rector and QA | Pending |
+| B02 | Rector and QA | Initial Rector fix implemented; subsequent gates pending |
 | B03 | MSG-001 IMAP authenticated capabilities, safe MOVE | Pending |
 | B04 | PHPStan | Pending |
 | B05 | Psalm throws and overrides | Pending |
@@ -36,3 +36,6 @@ CORE: preserve contracts and ownership; FLOW: resolve root causes and verify gat
 
 ### B01 evidence
 Runwire ^4.0.1; ext-filter declared; grpc/grpc ^1.86.0, native extension 1.86.0, google/protobuf ^5.36.2, grpcio 1.86.0; Python peer 3.14; Sphinx 9.2.0, PHP domain 0.15.3, design 0.8.0; existing book theme 1.4.0 and copybutton 0.5.2 retained (latest identified). Actions checkout v7 and setup-php v2 track current major tags; upload-artifact and setup-python v7. PHP 8.5 integration/performance lanes retained for comparable results and native-extension compatibility; shared QA/analysis includes 8.6. No Composer security override. Compatibility, installation, and runtime tests pending.
+
+### B02 initial QA
+Removed redundant status-group lower bound after positive status validation (Rector ReduceAlwaysFalseIfOrRector). Full QA pending.
