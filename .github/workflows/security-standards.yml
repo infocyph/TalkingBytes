@@ -44,10 +44,10 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
-      - name: Checkout 2.2 baseline
+      - name: Checkout 2.3.1 baseline
         uses: actions/checkout@v7
         with:
-          ref: "2.2"
+          ref: "2.3.1"
           path: baseline
 
       - name: Setup PHP
@@ -70,7 +70,7 @@ jobs:
           echo "candidate=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "baseline=$(git -C baseline rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-      - name: Run 2.2 sustained baseline
+      - name: Run 2.3.1 sustained baseline
         run: |
           mkdir -p build/sustained-performance
           php performance/http/sustained-performance.php \
@@ -80,7 +80,7 @@ jobs:
             unbound \
             "${{ steps.revisions.outputs.baseline }}"
 
-      - name: Run 2.3 sustained unbound candidate
+      - name: Run candidate sustained unbound
         run: |
           php performance/http/sustained-performance.php \
             vendor/autoload.php \
@@ -89,7 +89,7 @@ jobs:
             unbound \
             "${{ steps.revisions.outputs.candidate }}"
 
-      - name: Run 2.3 sustained Runwire candidate
+      - name: Run candidate sustained Runwire
         run: |
           php performance/http/sustained-performance.php \
             vendor/autoload.php \

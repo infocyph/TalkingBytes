@@ -77,7 +77,7 @@ final class SustainedPerformanceComparison
             $runwireDeltaPercent = (($runwireRpm - $candidateRpm) / $candidateRpm) * 100.0;
 
             printf(
-                "c=%d: 2.2 %.2f RPM; 2.3 unbound %.2f RPM (%+.2f%%); Runwire %.2f RPM (%+.2f%% vs unbound)\n",
+                "c=%d: 2.3.1 %.2f RPM; candidate unbound %.2f RPM (%+.2f%%); Runwire %.2f RPM (%+.2f%% vs unbound)\n",
                 $concurrency,
                 $baselineRpm,
                 $candidateRpm,
@@ -87,9 +87,9 @@ final class SustainedPerformanceComparison
             );
 
             self::appendLevelSummaries($concurrency, [
-                '2.2 baseline' => $baselineLevel,
-                '2.3 unbound' => $candidateLevel,
-                '2.3 Runwire' => $runwireLevel,
+                '2.3.1 baseline' => $baselineLevel,
+                'candidate unbound' => $candidateLevel,
+                'candidate Runwire' => $runwireLevel,
             ], $failures, $summaryRows);
 
             if ($regressionPercent > $maxRegression) {
@@ -102,12 +102,12 @@ final class SustainedPerformanceComparison
             }
 
             $summaryRows[] = sprintf(
-                '| %d | comparison | %+.2f%% vs 2.2 | - | - | - | - | - | - | - | - | - |',
+                '| %d | comparison | %+.2f%% vs 2.3.1 | - | - | - | - | - | - | - | - | - |',
                 $concurrency,
                 -$regressionPercent,
             );
             $summaryRows[] = sprintf(
-                '| %d | Runwire delta | %+.2f%% vs 2.3 unbound | - | - | - | - | - | - | - | - | - |',
+                '| %d | Runwire delta | %+.2f%% vs candidate unbound | - | - | - | - | - | - | - | - | - |',
                 $concurrency,
                 $runwireDeltaPercent,
             );
@@ -359,7 +359,7 @@ final class SustainedPerformanceComparison
                 . "Errors | Timeouts | Max CPU %% | Max memory bytes | Max resources | Resource delta |\n"
                 . "| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n"
                 . "%s\n\n"
-                . 'The %.2f%% regression limit is enforced independently for 2.2 → 2.3 unbound '
+                . 'The %.2f%% regression limit is enforced independently for 2.3.1 → candidate unbound '
                 . "at every concurrency level. Runwire is characterized separately.\n",
                 $candidate['warmup_seconds'],
                 $candidate['steady_state_seconds'],

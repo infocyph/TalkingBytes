@@ -26,7 +26,7 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 | B13 | MSG-TB-004 native gRPC and inbound dispatch | Active: native extension build and shutdown |
 | B14 | Webhook signing and replay | Pending |
 | B15 | Structural simplification and complexity | Pending |
-| B16 | Hot-path and sustained performance | Pending |
+| B16 | Hot-path and sustained performance | Baseline corrected to 2.3.1; hosted qualification pending |
 | B17 | Docs and migration | Pending |
 | B18 | All hosted CI, consumer qualification, release | Pending |
 
@@ -222,3 +222,6 @@ Run 47152064107 at bd5eb42: all six QA lanes failed solely on Pint ordered_class
 
 ### B05AJ
 Run 47152803822 at fa55294: PHPStan zero; Psalm 164 (53 throws, 60 taint, 51 other diagnostics). All six QA and three benchmark lanes, Runwire, Mailpit and docs passed. Targeted 52 current exception diagnostics across 39 methods in 30 files. Existing cleanup/rethrow boundaries and external callback/Runwire invocation explicitly retain Throwable propagation; default-object construction records the declared constructor exception contract conservatively, without changing defaults or signatures. Sendmail destructor lifetime handling remains separate. No runtime or gate changes. FLOW-02/TYPE-01; hosted verification pending.
+
+### B16A
+PERF/OPS: confirmed immutable 2.3.1 release tag exists. Compare candidate against last release 2.3.1 rather than 2.2 and remove hardcoded candidate version labels. Preserve 2% throughput limit, independent reversed-order confirmation, worker shape, trial count and measurements. Fresh hosted benchmark evidence required; no threshold changes.
