@@ -5,6 +5,8 @@ declare(strict_types=1);
 use Infocyph\TalkingBytes\Http\HttpClient;
 use Infocyph\TalkingBytes\Http\HttpRequest;
 use Infocyph\TalkingBytes\Http\Testing\FakeHttpTransport;
+use Infocyph\TalkingBytes\Http\HttpResponse;
+use PHPUnit\Framework\Assert;
 
 it('can fake http client requests and assert interactions', function (): void {
     $client = HttpClient::fake();
@@ -34,9 +36,11 @@ it('supports queued fake responses', function (): void {
     $failure = $client->get('https://api.example.test/fail');
 
     expect($success->successful)->toBeTrue();
-    expect($success->response?->json())->toBe(['ok' => true]);
+    Assert::assertInstanceOf(HttpResponse::class, $success->response);
+    expect($success->response->json())->toBe(['ok' => true]);
     expect($failure->successful)->toBeFalse();
-    expect($failure->response?->statusCode)->toBe(500);
+    Assert::assertInstanceOf(HttpResponse::class, $failure->response);
+    expect($failure->response->statusCode)->toBe(500);
 });
 
 it('throws when assertions are requested for non-fake client', function (): void {

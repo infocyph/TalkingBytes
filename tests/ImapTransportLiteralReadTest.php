@@ -11,6 +11,7 @@ use Infocyph\TalkingBytes\Email\Exception\MailboxProtocolException;
 use Infocyph\TalkingBytes\Email\Mailbox\ImapResponse;
 use Infocyph\TalkingBytes\Email\Mailbox\ImapSocketTransport;
 
+/** @return resource */
 function setImapTransportConnection(ImapSocketTransport $transport, string $buffer): mixed
 {
     $stream = fopen('php://temp', 'r+');

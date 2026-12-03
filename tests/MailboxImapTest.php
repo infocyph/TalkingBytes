@@ -21,6 +21,8 @@ use Infocyph\TalkingBytes\Email\Mailbox\MailboxMessageRef;
 use Infocyph\TalkingBytes\Email\Mailbox\MailboxSearch;
 use PHPUnit\Framework\SkippedWithMessageException;
 
+require_once __DIR__ . '/Fixtures/mail-server-readiness.php';
+
 final class FakeImapServerProcess
 {
     /**
@@ -63,7 +65,7 @@ final class FakeImapServerProcess
             fclose($pipes[0]);
         }
 
-        $port = self::waitForReadyPort($readyPath, $process, $pipes);
+        $port = talkingBytesWaitForMailReadyPort($readyPath, $process, $pipes, 'IMAP');
 
         return new self($process, $pipes, $workDir, $port);
     }
@@ -119,7 +121,7 @@ final class FakeImapServerProcess
 
         if (is_resource($this->process)) {
             $status = proc_get_status($this->process);
-            if (($status['running'] ?? false) === true) {
+            if ($status['running']) {
                 proc_terminate($this->process);
             }
 
@@ -147,60 +149,7 @@ final class FakeImapServerProcess
         }
     }
 
-    /**
-     * @param  array<int, resource|null>  $pipes
-     */
-    private static function waitForReadyPort(string $readyPath, mixed $process, array $pipes): int
-    {
-        $deadline = microtime(true) + 5.0;
 
-        while (! is_file($readyPath) && microtime(true) < $deadline) {
-            $status = proc_get_status($process);
-            if (($status['running'] ?? false) !== true) {
-                $stderr = is_resource($pipes[2] ?? null) ? (string) stream_get_contents($pipes[2]) : '';
-                $reportPath = dirname($readyPath).'/report.json';
-                if (is_file($reportPath)) {
-                    $report = json_decode((string) file_get_contents($reportPath), true);
-                    $mismatch = is_array($report['mismatches'] ?? null) ? ($report['mismatches'][0] ?? '') : '';
-                    if (is_string($mismatch) && str_contains($mismatch, 'bind failed')) {
-                        throw new SkippedWithMessageException('TCP socket bind is unavailable in this environment.');
-                    }
-                }
-
-                throw new RuntimeException('Fake IMAP server exited early: '.trim($stderr));
-            }
-
-            usleep(10000);
-        }
-
-        if (! is_file($readyPath)) {
-            throw new RuntimeException('Fake IMAP server did not become ready in time.');
-        }
-
-        while (microtime(true) < $deadline) {
-            $rawReady = file_get_contents($readyPath);
-            if ($rawReady === false || $rawReady === '') {
-                usleep(10000);
-                continue;
-            }
-
-            try {
-                $ready = json_decode($rawReady, true, flags: JSON_THROW_ON_ERROR);
-            } catch (JsonException) {
-                usleep(10000);
-                continue;
-            }
-
-            $port = (int) ($ready['port'] ?? 0);
-            if ($port > 0) {
-                return $port;
-            }
-
-            usleep(10000);
-        }
-
-        throw new RuntimeException('Fake IMAP server reported an invalid port.');
-    }
 
     private static function script(): string
     {
@@ -511,7 +460,7 @@ it('supports fake mailbox operations and parsing workflow', function (): void {
     expect($parsed->subject)->toBe('A');
     expect($summary->subject)->toBe('A');
     expect($headers['subject'][0] ?? null)->toBe('A');
-    expect($attachments)->toBeArray();
+    expect($attachments)->toBe([]);
     expect($bodyStructure)->toContain('CONTENT-TYPE');
 
     $mailbox->folder('INBOX')->copyMany([1], 'Archive');

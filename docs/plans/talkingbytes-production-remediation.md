@@ -90,3 +90,6 @@ Run 47123114513: PHPStan 179 (-50), Psalm 1201 (-94) since prior measurement; al
 
 ### B05J
 Targeted 54 direct and propagated exception findings with 34 precise method contracts across gRPC factory/invoker, HTTP request, spool, raw email, logging, attachment and address boundaries. No runtime changes or broad Throwable declarations. Hosted verification pending.
+
+### B04E
+Targeted 52 PHPStan diagnostics in mailbox and HTTP process fixtures. Reuse existing SMTP readiness logic across SMTP/IMAP/POP3, validate resources/decoded responses, split parity readiness loop, retain existing unavailable socket handling and behavioral tests. Hosted verification pending.

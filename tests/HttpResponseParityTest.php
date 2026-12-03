@@ -8,6 +8,8 @@ use Infocyph\TalkingBytes\Http\HttpClient;
 use Infocyph\TalkingBytes\Http\HttpRequest;
 use Infocyph\TalkingBytes\Http\Testing\SpyHttpTransport;
 use Infocyph\TalkingBytes\Http\Transport\CurlTransport;
+use Infocyph\TalkingBytes\Http\HttpResponse;
+use PHPUnit\Framework\Assert;
 
 final class HttpResponseParityServer
 {
@@ -46,25 +48,7 @@ final class HttpResponseParityServer
             throw new RuntimeException('HTTP response fixture readiness pipe is unavailable.');
         }
 
-        stream_set_blocking($pipes[1], false);
-        $readyPayload = null;
-        $deadline = microtime(true) + 15.0;
-        while (microtime(true) < $deadline) {
-            $line = fgets($pipes[1]);
-            if (is_string($line) && trim($line) !== '') {
-                $readyPayload = trim($line);
-
-                break;
-            }
-
-            $status = proc_get_status($process);
-            if (!$status['running']) {
-                break;
-            }
-
-            usleep(10_000);
-        }
-
+        $readyPayload = self::readReadyPayload($process, $pipes[1]);
         fclose($pipes[1]);
         $pipes[1] = null;
 
@@ -95,6 +79,32 @@ final class HttpResponseParityServer
         return new self($process, $pipes, $port);
     }
 
+    /** @param resource $process
+     * @param resource $pipe
+     */
+    private static function readReadyPayload(mixed $process, mixed $pipe): ?string
+    {
+        stream_set_blocking($pipe, false);
+        $readyPayload = null;
+        $deadline = microtime(true) + 15.0;
+        while (microtime(true) < $deadline) {
+            $line = fgets($pipe);
+            if (is_string($line) && trim($line) !== '') {
+                $readyPayload = trim($line);
+
+                break;
+            }
+
+            $status = proc_get_status($process);
+            if (!$status['running']) {
+                break;
+            }
+
+            usleep(10_000);
+        }
+        return $readyPayload;
+    }
+
     public function stop(): void
     {
         foreach ([1, 2] as $index) {
@@ -116,6 +126,13 @@ final class HttpResponseParityServer
     }
 }
 
+function talkingBytesParityBody(mixed $response): string
+{
+    Assert::assertInstanceOf(HttpResponse::class, $response);
+
+    return $response->body;
+}
+
 it('accepts valid bodyless responses and follows empty redirects', function (): void {
     $server = HttpResponseParityServer::start();
 
@@ -127,14 +144,14 @@ it('accepts valid bodyless responses and follows empty redirects', function (): 
             $result = $transport->send(HttpRequest::get($base . $path));
             expect($result->successful)->toBeTrue();
             expect($result->statusCode)->toBe($status);
-            expect($result->response?->body)->toBe('');
+            expect(talkingBytesParityBody($result->response))->toBe('');
 
             $multi = (new CurlMultiTransport())->sendMany([
                 'request' => HttpRequest::get($base . $path),
             ])->get('request');
             expect($multi?->successful)->toBeTrue();
             expect($multi?->statusCode)->toBe($status);
-            expect($multi?->response?->body)->toBe('');
+            expect(talkingBytesParityBody($multi?->response))->toBe('');
         }
 
         $redirected = $transport->send(
@@ -142,7 +159,7 @@ it('accepts valid bodyless responses and follows empty redirects', function (): 
         );
         expect($redirected->successful)->toBeTrue();
         expect($redirected->statusCode)->toBe(200);
-        expect($redirected->response?->body)->toBe('');
+        expect(talkingBytesParityBody($redirected->response))->toBe('');
     } finally {
         $server->stop();
     }
@@ -267,13 +284,13 @@ it('preserves cookie provenance through supported native transport decoration', 
                 HttpRequest::get($base . '/cookie-chain-start')->followRedirects(),
             );
             expect($chain->successful)->toBeTrue()
-                ->and($chain->response?->body)->toContain('origin_cookie=origin-value')
-                ->and($chain->response?->body)->not->toContain('target_cookie=target-value');
+                ->and(talkingBytesParityBody($chain->response))->toContain('origin_cookie=origin-value')
+                ->and(talkingBytesParityBody($chain->response))->not->toContain('target_cookie=target-value');
 
             $targetEcho = $client->get(sprintf('http://localhost:%d/cookie-echo', $server->port));
             expect($targetEcho->successful)->toBeTrue()
-                ->and($targetEcho->response?->body)->toContain('target_cookie=target-value')
-                ->and($targetEcho->response?->body)->not->toContain('origin_cookie=origin-value');
+                ->and(talkingBytesParityBody($targetEcho->response))->toContain('target_cookie=target-value')
+                ->and(talkingBytesParityBody($targetEcho->response))->not->toContain('origin_cookie=origin-value');
         }
     } finally {
         $server->stop();
@@ -290,7 +307,7 @@ it('sends no upload bytes after a 303 redirect converts the request to GET', fun
 
         foreach (['/upload-303', '/upload-cross-303'] as $path) {
             $stream = fopen('php://temp', 'w+b');
-            expect($stream)->toBeResource();
+            Assert::assertIsResource($stream);
             fwrite($stream, 'audit-sentinel');
             rewind($stream);
 
@@ -301,7 +318,7 @@ it('sends no upload bytes after a 303 redirect converts the request to GET', fun
             );
 
             expect($result->successful)->toBeTrue()
-                ->and($result->response?->body)->toBe('GET:')
+                ->and(talkingBytesParityBody($result->response))->toBe('GET:')
                 ->and(is_resource($stream))->toBeTrue();
 
             fclose($stream);

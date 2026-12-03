@@ -7,6 +7,7 @@ use Infocyph\TalkingBytes\Email\Enum\Pop3Security;
 use Infocyph\TalkingBytes\Email\Exception\MailboxConnectionException;
 use Infocyph\TalkingBytes\Email\Mailbox\Pop3SocketTransport;
 
+/** @return resource */
 function setPop3TransportConnection(Pop3SocketTransport $transport, string $buffer): mixed
 {
     $stream = fopen('php://temp', 'r+');

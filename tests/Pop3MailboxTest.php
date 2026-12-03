@@ -19,6 +19,8 @@ use Infocyph\TalkingBytes\Email\Mailbox\Pop3Mailbox;
 use Infocyph\TalkingBytes\Email\Mailbox\Pop3Transport;
 use PHPUnit\Framework\SkippedWithMessageException;
 
+require_once __DIR__ . '/Fixtures/mail-server-readiness.php';
+
 final class FakePop3ServerProcess
 {
     /**
@@ -67,7 +69,7 @@ final class FakePop3ServerProcess
             fclose($pipes[0]);
         }
 
-        $port = self::waitForReadyPort($readyPath, $process, $pipes);
+        $port = talkingBytesWaitForMailReadyPort($readyPath, $process, $pipes, 'POP3');
 
         return new self($process, $pipes, $workDir, $port);
     }
@@ -85,7 +87,7 @@ final class FakePop3ServerProcess
 
         if (is_resource($this->process)) {
             $status = proc_get_status($this->process);
-            if (($status['running'] ?? false) === true) {
+            if ($status['running']) {
                 proc_terminate($this->process);
             }
 
@@ -238,60 +240,7 @@ file_put_contents($reportPath, json_encode($transcript));
 PHP;
     }
 
-    /**
-     * @param array<int, resource|null> $pipes
-     */
-    private static function waitForReadyPort(string $readyPath, mixed $process, array $pipes): int
-    {
-        $deadline = microtime(true) + 5.0;
 
-        while (!is_file($readyPath) && microtime(true) < $deadline) {
-            $status = proc_get_status($process);
-            if (($status['running'] ?? false) !== true) {
-                $stderr = is_resource($pipes[2] ?? null) ? (string) stream_get_contents($pipes[2]) : '';
-                $reportPath = dirname($readyPath) . '/report.json';
-                if (is_file($reportPath)) {
-                    $report = json_decode((string) file_get_contents($reportPath), true);
-                    $mismatch = is_array($report['mismatches'] ?? null) ? ($report['mismatches'][0] ?? '') : '';
-                    if (is_string($mismatch) && str_contains($mismatch, 'bind failed')) {
-                        throw new SkippedWithMessageException('TCP socket bind is unavailable in this environment.');
-                    }
-                }
-
-                throw new RuntimeException('Fake POP3 server exited early: ' . trim($stderr));
-            }
-
-            usleep(10000);
-        }
-
-        if (!is_file($readyPath)) {
-            throw new RuntimeException('Fake POP3 server did not become ready in time.');
-        }
-
-        while (microtime(true) < $deadline) {
-            $rawReady = file_get_contents($readyPath);
-            if ($rawReady === false || $rawReady === '') {
-                usleep(10000);
-                continue;
-            }
-
-            try {
-                $ready = json_decode($rawReady, true, flags: JSON_THROW_ON_ERROR);
-            } catch (\JsonException) {
-                usleep(10000);
-                continue;
-            }
-
-            $port = (int) ($ready['port'] ?? 0);
-            if ($port > 0) {
-                return $port;
-            }
-
-            usleep(10000);
-        }
-
-        throw new RuntimeException('Fake POP3 server reported an invalid port.');
-    }
 }
 
 function pop3RunwireContext(): RuntimeContext
