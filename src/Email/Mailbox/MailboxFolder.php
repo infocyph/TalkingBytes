@@ -61,6 +61,8 @@ final readonly class MailboxFolder
 
     /**
      * @param list<int> $uids
+     *
+     * @throws \InvalidArgumentException
      */
     public function copyMany(array $uids, string $targetFolder): void
     {
@@ -257,6 +259,8 @@ final readonly class MailboxFolder
 
     /**
      * @param list<int> $uids
+     *
+     * @throws \InvalidArgumentException
      */
     public function moveMany(array $uids, string $targetFolder): void
     {

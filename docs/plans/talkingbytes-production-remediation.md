@@ -183,3 +183,6 @@ Targeted 52 concrete MissingThrowsDocblock diagnostics from run 47145345427 acro
 
 ### B05Y
 Run 47146295667 at bf18812: PHPStan zero, Psalm 462 (net -47); completed QA lanes and benchmarks green before cancellation. Targeted 52 concrete MissingThrowsDocblock diagnostics from that run across 37 methods in HTTP transport/config, security, headers, query, retry and webhook boundaries. Default-object diagnostics and generic rethrows excluded. No runtime or gate changes. FLOW-02/TYPE-01; hosted verification pending.
+
+### B05Z
+Run 47146883133 at ba8cda1: PHPStan zero on PHP 8.5, Psalm 471, all six QA and three benchmark lanes passed. Exception propagation produced new caller findings. Targeted 55 concrete MissingThrowsDocblock diagnostics across 40 methods in DKIM, mailbox, socket runtime, MIME and spool. Valid default-object diagnostics and generic rethrows excluded; runtime behavior unchanged. FLOW-02/TYPE-01; hosted verification pending.

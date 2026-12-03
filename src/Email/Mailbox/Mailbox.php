@@ -69,6 +69,8 @@ final readonly class Mailbox
 
     /**
      * @param array{archive?:string,trash?:string,all_mail?:string}|null $strategy
+     *
+     * @throws \InvalidArgumentException
      */
     public function archiveWithProviderStrategy(string $sourceFolder, int $uid, ?array $strategy = null): void
     {
@@ -187,6 +189,11 @@ final readonly class Mailbox
         $this->folder($folder)->watch($onEvent, $timeoutSeconds, $shouldStop);
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \RuntimeException
+     */
     public function watchUntilCancelled(
         string $folder,
         callable $onEvent,

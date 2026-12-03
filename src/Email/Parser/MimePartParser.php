@@ -196,6 +196,7 @@ final readonly class MimePartParser
         $parameters[$baseName] = $this->decodeParameterValue($parameterValue, $isEncoded);
     }
 
+    /** @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException */
     private function parsePart(
         HeaderBag $headers,
         string $body,
@@ -249,6 +250,7 @@ final readonly class MimePartParser
         );
     }
 
+    /** @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException */
     private function parseRawPart(
         string $rawPart,
         ?string $partNumber,
@@ -297,6 +299,8 @@ final readonly class MimePartParser
 
     /**
      * @return list<string>
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
      */
     private function splitMultipartBody(string $body, string $boundary, int $maxParts): array
     {

@@ -30,6 +30,7 @@ final class CachedDkimPublicKeyResolver implements DkimPublicKeyResolver
         $this->clock = $clock ?? Clock::system();
     }
 
+    /** @throws \InvalidArgumentException */
     #[\Override]
     public function resolve(string $domain, string $selector): ?string
     {

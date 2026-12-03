@@ -8,6 +8,7 @@ use InvalidArgumentException;
 
 final class MailboxUidGuard
 {
+    /** @throws \InvalidArgumentException */
     public static function assertValid(int $uid): void
     {
         if ($uid < 1) {

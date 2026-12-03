@@ -53,6 +53,7 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
         }
     }
 
+    /** @throws \RuntimeException */
     public function peek(): ?ParsedEmail
     {
         return $this->readNext(consume: false);
@@ -89,6 +90,7 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
         return $received;
     }
 
+    /** @throws \RuntimeException */
     public function receiveParsed(): ?ParsedEmail
     {
         return $this->readNext(consume: true);
@@ -218,6 +220,7 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
         }
     }
 
+    /** @throws \InvalidArgumentException */
     private function firstSpoolFile(): ?string
     {
         $directory = rtrim($this->config->directory, '/\\\\');
@@ -357,7 +360,11 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
         return is_string($contents) && strlen($contents) <= $maxBytes ? $contents : false;
     }
 
-    /** @throws RuntimeException */
+    /**
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     */
     private function readNext(bool $consume): ?ParsedEmail
     {
         $this->assertExecutionAllowed();

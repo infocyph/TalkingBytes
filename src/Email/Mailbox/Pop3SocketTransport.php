@@ -194,6 +194,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @return list<int>
      *
      * @throws MailboxProtocolException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\MailboxConnectionException
      */
     #[\Override]
     public function search(MailboxSearch $search): array
@@ -278,6 +280,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @throws MailboxProtocolException
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     #[\Override]
     public function watch(callable $onEvent, int $timeoutSeconds = 30, ?callable $shouldStop = null): void
@@ -334,6 +338,7 @@ final class Pop3SocketTransport implements Pop3Transport
         $this->capabilities = [];
     }
 
+    /** @throws \InvalidArgumentException */
     private function commandDeadline(): OperationDeadline
     {
         $deadline = OperationDeadline::after((float) $this->config->timeoutSeconds, $this->clock);

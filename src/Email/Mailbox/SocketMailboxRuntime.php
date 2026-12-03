@@ -88,6 +88,8 @@ final class SocketMailboxRuntime
 
     /**
      * @param array{host:string,port:int} $endpoint
+     *
+     * @throws \InvalidArgumentException
      */
     public static function dispatchFinish(
         string $protocol,
@@ -112,6 +114,8 @@ final class SocketMailboxRuntime
     /**
      * @param array{host:string,port:int} $endpoint
      * @return array{command:string,duration_ms:int}
+     *
+     * @throws \InvalidArgumentException
      */
     public static function dispatchStart(
         string $protocol,
@@ -201,6 +205,8 @@ final class SocketMailboxRuntime
     /**
      * @param resource $connection
      * @param positive-int $maxLength
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\MailboxConnectionException
      */
     public static function readLine(
         mixed $connection,
@@ -352,6 +358,8 @@ final class SocketMailboxRuntime
      * @param resource $connection
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     private static function prepareWrite(
         mixed $connection,
@@ -408,6 +416,8 @@ final class SocketMailboxRuntime
      * @param resource $connection
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     private static function readCooperativeLine(
         mixed $connection,

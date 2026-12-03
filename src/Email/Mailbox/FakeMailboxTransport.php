@@ -345,6 +345,8 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
      * @param null|callable():bool $shouldStop
      *
      * @throws MailboxProtocolException
+     *
+     * @throws \InvalidArgumentException
      */
     #[\Override]
     public function watch(string $folder, callable $onEvent, int $timeoutSeconds = 30, ?callable $shouldStop = null): void

@@ -20,7 +20,11 @@ final readonly class DkimSigner
         $this->clock = $clock ?? Clock::system();
     }
 
-    /** @throws DkimException */
+    /**
+     * @throws DkimException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function buildSignatureHeader(string $headers, string $body, DkimConfig $config): string
     {
         $bodyHash = base64_encode(hash(

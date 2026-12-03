@@ -17,6 +17,8 @@ final class ImapResponseStreamReader
      * @param callable():string $readLine
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     public static function idleLine(
         mixed $socket,
