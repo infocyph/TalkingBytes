@@ -63,13 +63,14 @@ final class RequestSecurityGuard
         if ($addresses === null) {
             return null;
         }
-        if ($addresses === []) {
-            throw new InvalidArgumentException(sprintf('HTTP request host could not be resolved safely: %s', $host));
+        $authority = parse_url($url, PHP_URL_HOST);
+        if (!is_string($authority) || filter_var($authority, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false) {
+            throw new InvalidArgumentException('HTTP request has an invalid DNS authority.');
         }
 
         return sprintf(
             '%s:%d:%s',
-            (string) parse_url($url, PHP_URL_HOST),
+            $authority,
             self::portForUrl($url),
             implode(',', array_map(self::formatResolveAddress(...), $addresses)),
         );
@@ -99,11 +100,19 @@ final class RequestSecurityGuard
         }
     }
 
+    /** @throws InvalidArgumentException */
     private static function formatResolveAddress(string $address): string
     {
-        return filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) !== false
-            ? '[' . $address . ']'
-            : $address;
+        $packed = inet_pton($address);
+        if ($packed === false) {
+            throw new InvalidArgumentException('Invalid IP address in strict HTTP resolution.');
+        }
+        $canonical = inet_ntop($packed);
+        if ($canonical === false || self::isPrivateOrReservedIp($canonical)) {
+            throw new InvalidArgumentException('Invalid or non-public IP address in strict HTTP resolution.');
+        }
+
+        return strlen($packed) === 16 ? '[' . $canonical . ']' : $canonical;
     }
 
     /** @throws \LogicException */
@@ -298,7 +307,13 @@ final class RequestSecurityGuard
         }
 
         $literal = filter_var($host, FILTER_VALIDATE_IP) !== false;
+        if (!$literal && filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false) {
+            throw new InvalidArgumentException('HTTP request has an invalid DNS authority.');
+        }
         $addresses = $literal ? [$host] : self::resolveHostAddresses($host);
+        if ($addresses === []) {
+            throw new InvalidArgumentException(sprintf('HTTP request host could not be resolved safely: %s', $host));
+        }
 
         if (array_any($addresses, self::isPrivateOrReservedIp(...))) {
             throw new InvalidArgumentException(sprintf('HTTP request host resolves to a private or reserved address: %s', $host));

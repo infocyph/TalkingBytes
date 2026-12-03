@@ -434,3 +434,11 @@ it('aborts a mismatched connected peer before sending HTTP bytes', function (): 
         unset($handle);
     }
 });
+
+it('rejects malformed DNS authority before strict resolution and connection', function (): void {
+    foreach (['example.test,other.test', 'bad_host.test', 'example..test'] as $host) {
+        $url = 'https://' . $host;
+        expect(fn() => RequestSecurityGuard::pinnedResolution(HttpRequest::get($url)->blockPrivateNetworks(), $url))
+            ->toThrow(InvalidArgumentException::class);
+    }
+});

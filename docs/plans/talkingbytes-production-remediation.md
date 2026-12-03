@@ -291,3 +291,6 @@ Exercise representative PHPBench subjects in QA and real POP3 watch polling with
 
 ### B05AM / B15C
 Run 47163785704 at 28c8287: PHPStan zero and six QA green; Psalm 90 (unused benchmark fields and internal access exposed by partial benchmark smoke, plus callback propagation). Exercise every PHPBench subject in the library test namespace; preserve meaningful return checks and benchmark parameters. Map 19 further concrete exception propagation methods. Narrow nullable request queue shifts through an assertion boundary that both analyzers can model. Hosted verification pending; no benchmark exclusions or quality gate changes.
+
+### B07F / B10D
+SEC/REQUEST: the residual SSRF trace follows DNS text through validation to CURLOPT_RESOLVE. Reconstruct pin addresses from packed IP bytes, canonicalize with inet_ntop, recheck public-range admission before serialization, and validate exact DNS authority syntax before lookup/pinning. Fail closed on empty answer sets for all strict admission calls. No taint annotations or trust-policy weakening. Add malformed DNS authority regressions. This addresses the actual serialization boundary; hosted taint and final performance results pending.
