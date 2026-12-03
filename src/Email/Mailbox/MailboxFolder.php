@@ -20,6 +20,7 @@ use Infocyph\TalkingBytes\Email\ValueObject\ReceivedAttachment;
 
 final readonly class MailboxFolder
 {
+    /** @throws \InvalidArgumentException */
     public function __construct(
         private string $name,
         private MailboxTransport $transport,
@@ -50,6 +51,7 @@ final readonly class MailboxFolder
         $this->transport->close($this->name);
     }
 
+    /** @throws \InvalidArgumentException */
     public function copy(int $uid, string $targetFolder): void
     {
         MailboxUidGuard::assertValid($uid);
@@ -245,6 +247,7 @@ final readonly class MailboxFolder
         }
     }
 
+    /** @throws \InvalidArgumentException */
     public function move(int $uid, string $targetFolder): void
     {
         MailboxUidGuard::assertValid($uid);

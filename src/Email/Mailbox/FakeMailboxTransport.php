@@ -121,7 +121,11 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         unset($this->messages[$folder], $this->seen[$folder], $this->flags[$folder]);
     }
 
-    /** @throws MailboxProtocolException */
+    /**
+     * @throws MailboxProtocolException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
+     */
     #[\Override]
     public function envelopeSummary(string $folder, int $uid): MailboxMessageRef
     {

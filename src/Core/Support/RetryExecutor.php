@@ -164,6 +164,7 @@ final class RetryExecutor
         return null;
     }
 
+    /** @throws \InvalidArgumentException */
     private static function wait(
         Sleeper $sleeper,
         int $delayMs,

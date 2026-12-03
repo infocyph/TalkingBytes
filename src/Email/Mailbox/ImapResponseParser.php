@@ -136,6 +136,7 @@ final readonly class ImapResponseParser
         return '';
     }
 
+    /** @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException */
     public function parseEnvelopeSummary(ImapResponse $response, int $uid): MailboxMessageRef
     {
         $fetchMeta = $this->parseFetchMeta($response);

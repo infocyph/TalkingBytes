@@ -61,6 +61,8 @@ final readonly class DkimConfig
      * @param array<string, mixed> $config
      *
      * @throws InvalidArgumentException
+     *
+     * @throws \RuntimeException
      */
     public static function fromArray(array $config): self
     {
@@ -115,6 +117,8 @@ final readonly class DkimConfig
      * @param list<string> $headersToSign
      *
      * @throws InvalidArgumentException
+     *
+     * @throws \RuntimeException
      */
     public static function fromPrivateKeyPath(
         string $domain,
@@ -139,6 +143,8 @@ final readonly class DkimConfig
      * @param list<string> $headersToSign
      *
      * @throws InvalidArgumentException
+     *
+     * @throws \RuntimeException
      */
     public static function fromPrivateKeyString(
         string $domain,

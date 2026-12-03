@@ -145,6 +145,7 @@ final readonly class Emailer
         return new self(new SpoolEmailTransport($config), $events, $clock, $sleeper);
     }
 
+    /** @throws \LogicException */
     public function assertable(): AssertableEmailTransport
     {
         if (!$this->transport instanceof FakeEmailTransport) {
@@ -154,6 +155,7 @@ final readonly class Emailer
         return new AssertableEmailTransport($this->transport);
     }
 
+    /** @throws \LogicException */
     public function send(EmailMessage $message): CommunicationResult
     {
         $this->events->dispatch('email.send.start', [

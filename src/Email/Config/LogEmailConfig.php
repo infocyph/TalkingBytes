@@ -30,6 +30,8 @@ final readonly class LogEmailConfig
 
     /**
      * @param array<string, mixed> $config
+     *
+     * @throws \InvalidArgumentException
      */
     public static function fromArray(array $config): self
     {

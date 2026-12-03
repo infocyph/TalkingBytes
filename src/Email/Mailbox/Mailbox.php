@@ -41,6 +41,7 @@ final readonly class Mailbox
         ));
     }
 
+    /** @throws \InvalidArgumentException */
     public function archive(string $sourceFolder, int $uid, ?string $archiveFolder = null): void
     {
         MailboxFolderNameGuard::assertValid($sourceFolder);
@@ -81,18 +82,21 @@ final readonly class Mailbox
         $this->transport->connect();
     }
 
+    /** @throws \InvalidArgumentException */
     public function createFolder(string $name): void
     {
         MailboxFolderNameGuard::assertValid($name);
         $this->transport->createFolder($name);
     }
 
+    /** @throws \InvalidArgumentException */
     public function deleteFolder(string $name): void
     {
         MailboxFolderNameGuard::assertValid($name);
         $this->transport->deleteFolder($name);
     }
 
+    /** @throws \InvalidArgumentException */
     public function folder(string $name): MailboxFolder
     {
         MailboxFolderNameGuard::assertValid($name);
@@ -108,6 +112,7 @@ final readonly class Mailbox
         return $this->transport->folderDetails();
     }
 
+    /** @throws \InvalidArgumentException */
     public function folderExists(string $name): bool
     {
         MailboxFolderNameGuard::assertValid($name);
@@ -133,6 +138,7 @@ final readonly class Mailbox
         $this->transport->noop();
     }
 
+    /** @throws \InvalidArgumentException */
     public function renameFolder(string $name, string $targetName): void
     {
         MailboxFolderNameGuard::assertValid($name);
@@ -140,6 +146,7 @@ final readonly class Mailbox
         $this->transport->renameFolder($name, $targetName);
     }
 
+    /** @throws \InvalidArgumentException */
     public function status(string $name): MailboxStatus
     {
         MailboxFolderNameGuard::assertValid($name);
@@ -147,6 +154,7 @@ final readonly class Mailbox
         return $this->transport->status($name);
     }
 
+    /** @throws \InvalidArgumentException */
     public function subscribeFolder(string $name): void
     {
         MailboxFolderNameGuard::assertValid($name);
@@ -158,6 +166,7 @@ final readonly class Mailbox
         return $this->transport;
     }
 
+    /** @throws \InvalidArgumentException */
     public function unsubscribeFolder(string $name): void
     {
         MailboxFolderNameGuard::assertValid($name);
@@ -167,6 +176,10 @@ final readonly class Mailbox
     /**
      * @param callable(string):void $onEvent
      * @param null|callable():bool $shouldStop
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \RuntimeException
      */
     public function watch(string $folder, callable $onEvent, int $timeoutSeconds = 30, ?callable $shouldStop = null): void
     {

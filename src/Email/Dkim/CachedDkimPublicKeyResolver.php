@@ -16,6 +16,7 @@ final class CachedDkimPublicKeyResolver implements DkimPublicKeyResolver
      */
     private array $cache = [];
 
+    /** @throws \InvalidArgumentException */
     public function __construct(
         private readonly DkimPublicKeyResolver $inner,
         private readonly int $positiveTtlSeconds = 3600,

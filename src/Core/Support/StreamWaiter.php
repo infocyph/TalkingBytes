@@ -27,6 +27,8 @@ final readonly class StreamWaiter
 
     /**
      * @param resource $stream
+     *
+     * @throws \InvalidArgumentException
      */
     public function waitReadable(mixed $stream, ?OperationDeadline $deadline = null): bool
     {
@@ -37,6 +39,8 @@ final readonly class StreamWaiter
 
     /**
      * @param resource $stream
+     *
+     * @throws \InvalidArgumentException
      */
     public function waitWritable(mixed $stream, ?OperationDeadline $deadline = null): bool
     {

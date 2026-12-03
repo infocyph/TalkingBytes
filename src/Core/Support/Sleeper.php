@@ -25,6 +25,7 @@ final readonly class Sleeper
         return new self(usleep(...));
     }
 
+    /** @throws \InvalidArgumentException */
     public function milliseconds(int $delayMs): void
     {
         $this->assertDelay($delayMs);

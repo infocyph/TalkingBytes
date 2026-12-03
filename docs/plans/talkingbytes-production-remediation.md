@@ -177,3 +177,6 @@ Run 47143306323 PHP 8.5: PHPStan 2, Psalm 510; six QA lanes failed; representati
 
 ### B05W
 Run 47145345427 at 933dc8f: PHPStan zero on PHP 8.5, Psalm 509; all six QA lanes and three benchmark lanes, sustained HTTP, Mailpit, Runwire and docs green. Targeted 55 MissingThrowsDocblock findings across 28 methods in seven benchmark/performance files. Concrete exception contracts only; preserve benchmark subjects, revs and iterations; no runtime or gate changes. FLOW-02/TYPE-01; hosted verification pending.
+
+### B05X
+Targeted 52 concrete MissingThrowsDocblock diagnostics from run 47145345427 across 43 methods in core clocks/waits, DKIM/config, mailbox factories, IMAP and mailbox operations. Excluded generic Throwable rethrows and valid default-object diagnostics for separate review. No runtime behavior, public signatures or gates changed. FLOW-02/TYPE-01; hosted verification pending.

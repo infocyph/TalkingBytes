@@ -139,6 +139,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxProtocolException
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     #[\Override]
     public function copy(string $folder, int $uid, string $targetFolder): void
@@ -282,6 +284,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxProtocolException
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     #[\Override]
     public function move(string $folder, int $uid, string $targetFolder): void
@@ -361,6 +365,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxProtocolException
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     #[\Override]
     public function rawPart(string $folder, int $uid, string $partNumber): string
@@ -407,6 +413,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxProtocolException
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     #[\Override]
     public function renameFolder(string $folder, string $targetFolder): void
@@ -426,6 +434,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxProtocolException
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     #[\Override]
     public function search(string $folder, MailboxSearch $search): array
@@ -573,6 +583,7 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         $this->selectedFolder = null;
     }
 
+    /** @throws \InvalidArgumentException */
     private function commandDeadline(): OperationDeadline
     {
         $deadline = OperationDeadline::after((float) $this->config->timeoutSeconds, $this->clock);
@@ -727,6 +738,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
 
     /**
      * @param resource $socket
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\MailboxConnectionException
      */
     private function readIdleLineIfAvailable(mixed $socket): ?string
     {
@@ -804,6 +817,7 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         ));
     }
 
+    /** @throws \Infocyph\TalkingBytes\Email\Exception\MailboxProtocolException */
     private function readTaggedResponse(string $tag): ImapResponse
     {
         $deadline = $this->commandDeadline();
@@ -890,6 +904,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxProtocolException
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     private function runFolderCommand(
         string $folder,

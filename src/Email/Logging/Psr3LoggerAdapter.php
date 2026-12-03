@@ -8,6 +8,7 @@ use InvalidArgumentException;
 
 final readonly class Psr3LoggerAdapter
 {
+    /** @throws \InvalidArgumentException */
     public function __construct(private object $logger)
     {
         if (!is_callable([$logger, 'log'])) {
@@ -17,6 +18,8 @@ final readonly class Psr3LoggerAdapter
 
     /**
      * @return callable(string, array<string, mixed>):void
+     *
+     * @throws \InvalidArgumentException
      */
     public function toCallable(string $level = 'info'): callable
     {
