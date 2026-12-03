@@ -11,6 +11,7 @@ use Infocyph\TalkingBytes\Http\Internal\RedirectResolver;
 use Infocyph\TalkingBytes\Http\Internal\RequestSecurityGuard;
 use Infocyph\TalkingBytes\Http\Support\HttpRedactor;
 use Infocyph\TalkingBytes\Http\Transport\CurlTransport;
+use PHPUnit\Framework\Assert;
 
 it('redacts sensitive http headers and query parameters', function (): void {
     $redactedHeaders = HttpRedactor::redactHeaders([
@@ -169,8 +170,10 @@ it('dispatches http request start and failure events for curl transport', functi
     expect($events[1]['event'] ?? null)->toBe('http.request.failed');
     expect($events[0]['payload']['url'] ?? null)->toContain('token=%5BREDACTED%5D');
     expect($events[0]['payload']['url'] ?? null)->toContain('client_secret=%5BREDACTED%5D');
-    expect($events[0]['payload']['headers']['Authorization'] ?? null)->toBe('[REDACTED]');
-    expect($events[0]['payload']['headers']['Set-Cookie'] ?? null)->toBe('[REDACTED]');
+    $headers = $events[0]['payload']['headers'] ?? null;
+    Assert::assertIsArray($headers);
+    expect($headers['Authorization'] ?? null)->toBe('[REDACTED]');
+    expect($headers['Set-Cookie'] ?? null)->toBe('[REDACTED]');
 });
 
 
@@ -276,8 +279,10 @@ it('keeps accepted sensitive header names trackable at the configured boundary',
             ->connectTimeout(1)
             ->timeout(1),
     );
-    expect(array_values($events[0]['headers'] ?? []))->toContain('[REDACTED]')
-        ->and($events[0]['headers'] ?? [])->not->toContain($secret);
+    $headers = $events[0]['headers'] ?? null;
+    Assert::assertIsArray($headers);
+    expect(array_values($headers))->toContain('[REDACTED]')
+        ->and($headers)->not->toContain($secret);
 
     $rejectedName = str_repeat('B', 257);
     expect(fn() => HttpRequest::get('https://api.example.test/orders')

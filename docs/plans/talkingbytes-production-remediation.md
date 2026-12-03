@@ -99,3 +99,6 @@ Run 47124281802: PHPStan 128 (-51), Psalm 1187 (-14), all six QA and three bench
 
 ### B05L
 Targeted remaining 61 MissingOverrideAttribute findings from run 47124281802 across authentication, event, email, gRPC, HTTP, retry, webhook and test implementations. All 117 previously reported override findings now addressed in B05K/B05L; hosted verification pending. No behavioral changes.
+
+### B04F
+Targeted 52 PHPStan fixture findings in inbound authentication, mutable state isolation, streaming, MIME, spool and webhook/HTTP/mailbox redaction. Validate real types at test boundaries, assert rate limiter isolation with a second rejection rather than tautology, retain security expectations. Hosted verification pending.

@@ -8,6 +8,7 @@ use Infocyph\TalkingBytes\Email\Parser\EmailParser;
 use Infocyph\TalkingBytes\Email\Parser\RawEmailParser;
 use Infocyph\TalkingBytes\Email\Receiver\SpoolEmailReceiver;
 use Infocyph\TalkingBytes\Email\ValueObject\ParsedEmail;
+use PHPUnit\Framework\Assert;
 
 function spoolSafetyMessage(string $subject): string
 {
@@ -20,7 +21,8 @@ function spoolSafetyRemove(string $directory): void
         return;
     }
 
-    foreach (new FilesystemIterator($directory, FilesystemIterator::SKIP_DOTS) as $entry) {
+    foreach (new FilesystemIterator($directory, FilesystemIterator::SKIP_DOTS | FilesystemIterator::CURRENT_AS_FILEINFO) as $entry) {
+        Assert::assertInstanceOf(SplFileInfo::class, $entry);
         if ($entry->isDir() && !$entry->isLink()) {
             spoolSafetyRemove($entry->getPathname());
         } else {
@@ -176,11 +178,15 @@ it('claims a spool file for only one process and preserves a crashed worker clai
 
             $second = $spawn('consume', $b);
             expect(proc_close($second))->toBe(0);
-            expect(json_decode((string) file_get_contents($b), true, 512, JSON_THROW_ON_ERROR)['subject'])->toBeNull();
+            $decoded = json_decode((string) file_get_contents($b), true, 512, JSON_THROW_ON_ERROR);
+            Assert::assertIsArray($decoded);
+            expect($decoded['subject'])->toBeNull();
             expect(proc_close($first))->toBe(0);
 
             if ($mode === 'hold') {
-                expect(json_decode((string) file_get_contents($a), true, 512, JSON_THROW_ON_ERROR)['subject'])->toBe('hold');
+                $decoded = json_decode((string) file_get_contents($a), true, 512, JSON_THROW_ON_ERROR);
+                Assert::assertIsArray($decoded);
+                expect($decoded['subject'])->toBe('hold');
                 expect(glob($processing.'/*.eml') ?: [])->toHaveCount(0);
             } else {
                 expect(glob($processing.'/*.eml') ?: [])->toHaveCount(1);

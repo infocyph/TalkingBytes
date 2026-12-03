@@ -9,6 +9,7 @@ use Infocyph\TalkingBytes\Webhook\Testing\WebhookTestFactory;
 use Infocyph\TalkingBytes\Webhook\Webhook;
 use Infocyph\TalkingBytes\Webhook\WebhookReceiver;
 use Infocyph\TalkingBytes\Webhook\Model\WebhookSignature;
+use PHPUnit\Framework\Assert;
 
 it('receives, verifies and decodes webhook events', function (): void {
     [$payload, $headers] = WebhookTestFactory::signedJson(
@@ -220,7 +221,9 @@ it('receives the signed request produced by the native sender', function (): voi
     $request = $transport->sentRequests()[0];
     $headers = [];
     foreach (['X-TB-Event', 'X-TB-Delivery', 'X-TB-Timestamp', 'X-TB-Signature'] as $name) {
-        $headers[$name] = (string) $request->headers->get($name);
+        $value = $request->headers->get($name);
+        Assert::assertIsString($value);
+        $headers[$name] = $value;
     }
     expect(Webhook::receiver('secret')->receive('{"id":1}', $headers)->event)->toBe('order.created');
 });

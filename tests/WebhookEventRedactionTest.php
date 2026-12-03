@@ -9,6 +9,7 @@ use Infocyph\TalkingBytes\Http\Testing\FakeHttpTransport;
 use Infocyph\TalkingBytes\Webhook\Webhook;
 use Infocyph\TalkingBytes\Webhook\Support\WebhookHeaders;
 use Infocyph\TalkingBytes\Webhook\WebhookMessage;
+use PHPUnit\Framework\Assert;
 
 it('does not leak webhook secret, raw payload, or signature in event payloads', function (): void {
     $events = [];
@@ -33,15 +34,19 @@ it('does not leak webhook secret, raw payload, or signature in event payloads', 
     $sent = $transport->sentRequests();
     expect($sent)->toHaveCount(1);
 
-    /** @var string $signatureHeader */
-    $signatureHeader = (string) $sent[0]->headers->get(WebhookHeaders::SIGNATURE);
+    $signatureHeader = $sent[0]->headers->get(WebhookHeaders::SIGNATURE);
+    $event = $sent[0]->headers->get(WebhookHeaders::EVENT);
+    $deliveryId = $sent[0]->headers->get(WebhookHeaders::DELIVERY);
+    Assert::assertIsString($signatureHeader);
+    Assert::assertIsString($event);
+    Assert::assertIsString($deliveryId);
 
     // Trigger verifier events as well.
     $verified = Webhook::verifier($secret, events: $dispatcher)->verifyResult(
         $rawPayload,
         $signatureHeader,
-        event: (string) $sent[0]->headers->get(WebhookHeaders::EVENT),
-        deliveryId: (string) $sent[0]->headers->get(WebhookHeaders::DELIVERY),
+        event: $event,
+        deliveryId: $deliveryId,
     );
     expect($verified->valid)->toBeTrue();
     Webhook::verifier($secret, events: $dispatcher)->verifyResult($rawPayload, 't=1,v1=not-a-real-signature');

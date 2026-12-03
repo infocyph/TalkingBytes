@@ -9,6 +9,7 @@ use Infocyph\TalkingBytes\Email\System\EmailHeaderBuilder;
 use Infocyph\TalkingBytes\Email\System\MimeMessageBuilder;
 use Infocyph\TalkingBytes\Email\System\RawEmailBuilder;
 use Infocyph\TalkingBytes\Email\ValueObject\EmailAttachment;
+use PHPUnit\Framework\Assert;
 
 function normalizeDynamicMimeOutput(string $raw): string
 {
@@ -16,7 +17,7 @@ function normalizeDynamicMimeOutput(string $raw): string
 
     $boundaries = [];
     $matchCount = preg_match_all('/boundary="([^"]+)"/', $normalized, $matches);
-    if (is_int($matchCount) && $matchCount > 0 && is_array($matches[1] ?? null)) {
+    if (is_int($matchCount) && $matchCount > 0) {
         /** @var list<string> $values */
         $values = array_values(array_unique($matches[1]));
         foreach ($values as $index => $value) {
@@ -156,7 +157,7 @@ it('folds long recipient headers safely', function (): void {
 
 it('streams attachment encoding and keeps external streams open', function (): void {
     $stream = fopen('php://temp', 'w+b');
-    expect($stream)->not->toBeFalse();
+    Assert::assertIsResource($stream);
     fwrite($stream, str_repeat('A', 1024));
     rewind($stream);
 

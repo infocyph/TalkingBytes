@@ -19,6 +19,7 @@ use Infocyph\TalkingBytes\Email\Result\EmailSendResult;
 use Infocyph\TalkingBytes\Email\Transport\MailFunctionTransport;
 use Infocyph\TalkingBytes\Email\Transport\SendmailTransport;
 use Infocyph\TalkingBytes\Email\Transport\SpoolEmailTransport;
+use PHPUnit\Framework\Assert;
 
 function sendmailRunwireContext(): RuntimeContext
 {
@@ -147,7 +148,7 @@ it('streams large attachment payload to sendmail stdin path', function (): void 
     $transport = new SendmailTransport(new SendmailConfig($script, ['ok'], 2));
 
     $stream = fopen('php://temp', 'w+b');
-    expect($stream)->not->toBeFalse();
+    Assert::assertIsResource($stream);
     fwrite($stream, str_repeat('A', 1024 * 1024));
     rewind($stream);
 
@@ -166,7 +167,7 @@ it('streams large attachment payload to spool temp file path', function (): void
     $transport = new SpoolEmailTransport(new SpoolConfig($directory));
 
     $stream = fopen('php://temp', 'w+b');
-    expect($stream)->not->toBeFalse();
+    Assert::assertIsResource($stream);
     fwrite($stream, str_repeat('B', 1024 * 1024));
     rewind($stream);
 

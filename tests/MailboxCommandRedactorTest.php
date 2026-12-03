@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Infocyph\TalkingBytes\Core\Event\CommunicationEventBus as EmailEventBus;
 use Infocyph\TalkingBytes\Email\Mailbox\MailboxCommandRedactor;
+use PHPUnit\Framework\Assert;
 
 it('redacts sensitive imap login and authenticate commands', function (): void {
     expect(MailboxCommandRedactor::redact('imap', 'LOGIN "user" "secret"'))
@@ -34,7 +35,9 @@ it('dispatches redacted IMAP command payloads in start and finish events', funct
     $events = [];
     EmailEventBus::listen(static function (string $event, array $payload) use (&$events): void {
         if (str_starts_with($event, 'mailbox.command.')) {
-            $events[] = ['event' => $event, 'command' => (string) ($payload['command'] ?? '')];
+            $command = $payload['command'] ?? null;
+            Assert::assertIsString($command);
+            $events[] = ['event' => $event, 'command' => $command];
         }
     });
     $redacted = MailboxCommandRedactor::redact('imap', 'LOGIN "user" "password"');
@@ -52,7 +55,9 @@ it('dispatches redacted IMAP AUTHENTICATE payloads in mailbox events', function 
     $events = [];
     EmailEventBus::listen(static function (string $event, array $payload) use (&$events): void {
         if (str_starts_with($event, 'mailbox.command.')) {
-            $events[] = ['event' => $event, 'command' => (string) ($payload['command'] ?? '')];
+            $command = $payload['command'] ?? null;
+            Assert::assertIsString($command);
+            $events[] = ['event' => $event, 'command' => $command];
         }
     });
 
@@ -69,7 +74,9 @@ it('dispatches redacted POP3 command payloads in start and finish events', funct
     $events = [];
     EmailEventBus::listen(static function (string $event, array $payload) use (&$events): void {
         if (str_starts_with($event, 'mailbox.command.')) {
-            $events[] = ['event' => $event, 'command' => (string) ($payload['command'] ?? '')];
+            $command = $payload['command'] ?? null;
+            Assert::assertIsString($command);
+            $events[] = ['event' => $event, 'command' => $command];
         }
     });
 

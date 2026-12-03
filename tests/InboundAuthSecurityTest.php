@@ -10,7 +10,9 @@ use Infocyph\TalkingBytes\Email\EmailMessage;
 use Infocyph\TalkingBytes\Email\Parser\AuthenticationResultsParser;
 use Infocyph\TalkingBytes\Email\Parser\RawEmailParser;
 use Infocyph\TalkingBytes\Email\System\RawEmailBuilder;
+use PHPUnit\Framework\Assert;
 
+/** @return array{string, string} */
 function inboundAuthBuildKeyPair(): array
 {
     $configPath = sys_get_temp_dir().'/tb-openssl-inbound-'.bin2hex(random_bytes(6)).'.cnf';
@@ -46,6 +48,8 @@ function inboundAuthBuildKeyPair(): array
     }
 
     unlink($configPath);
+
+    Assert::assertIsString($privateKey);
 
     return [$privateKey, $details['key']];
 }
