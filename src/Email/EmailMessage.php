@@ -30,6 +30,7 @@ final readonly class EmailMessage
         private array $metadata,
     ) {}
 
+    /** @throws InvalidArgumentException */
     public static function new(): self
     {
         return new self(new EmailEnvelope(), new EmailHeaders(), '', '', [], []);
@@ -46,7 +47,11 @@ final readonly class EmailMessage
         }
     }
 
-    /** @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException */
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
+     *
+     * @throws InvalidArgumentException
+     */
     public function attach(string $filePath, ?string $filename = null, int $maxSizeBytes = 26214400): self
     {
         $attachments = $this->attachments;
@@ -68,7 +73,11 @@ final readonly class EmailMessage
         return new self($this->envelope, $this->headers, $this->htmlBody, $this->textBody, $attachments, $this->metadata);
     }
 
-    /** @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException */
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
+     *
+     * @throws InvalidArgumentException
+     */
     public function attachInline(string $filePath, string $contentId, ?string $filename = null, int $maxSizeBytes = 26214400): self
     {
         $attachments = $this->attachments;
@@ -234,6 +243,8 @@ final readonly class EmailMessage
 
     /**
      * @return array{0:self,1:string}
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
      */
     public function embed(
         string $filePath,
@@ -275,6 +286,8 @@ final readonly class EmailMessage
 
     /**
      * @param string|list<string> $value
+     *
+     * @throws InvalidArgumentException
      */
     public function header(string $name, string|array $value): self
     {
@@ -290,6 +303,8 @@ final readonly class EmailMessage
 
     /**
      * @param array<string, string|list<string>> $headers
+     *
+     * @throws InvalidArgumentException
      */
     public function headers(array $headers): self
     {
@@ -558,6 +573,8 @@ final readonly class EmailMessage
 
     /**
      * @param array<string, string|list<string>> $headers
+     *
+     * @throws InvalidArgumentException
      */
     public function withHeaders(array $headers): self
     {

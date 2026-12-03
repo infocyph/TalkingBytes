@@ -117,3 +117,6 @@ Run 47127601765 completed: native ext-grpc 1.86.0 built with Clang; job 14432839
 
 ### B04I
 Run 47130344757 PHP 8.5 confirmed PHPStan zero and Psalm 1007. B06B run 47130894509 PHP 8.5 reported 1 new PHPStan return-shape finding, Psalm 953 (net -54). Align fixture glob's declaration with the analyzer's list<string> contract while retaining its runtime assertion. Fix B04H Pint findings in EmailBench and sustained-performance; use direct typed return and compact empty constructor. No benchmark workload changes. Hosted verification pending.
+
+### B05M
+Targeted 55 exact MissingThrowsDocblock findings from run 47130894509 (PHP 8.5) across 47 methods in request/header/message construction and webhook delivery. Preserve existing exception propagation and public behavior; no generic Throwable annotations or analyzer suppression. Hosted verification pending.

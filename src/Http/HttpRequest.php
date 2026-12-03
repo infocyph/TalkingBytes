@@ -46,41 +46,49 @@ final readonly class HttpRequest
         $this->assertValidUrl($this->url);
     }
 
+    /** @throws InvalidArgumentException */
     public static function delete(string $url): self
     {
         return new self(HttpMethod::Delete, $url);
     }
 
+    /** @throws InvalidArgumentException */
     public static function get(string $url): self
     {
         return new self(HttpMethod::Get, $url);
     }
 
+    /** @throws InvalidArgumentException */
     public static function head(string $url): self
     {
         return new self(HttpMethod::Head, $url);
     }
 
+    /** @throws InvalidArgumentException */
     public static function options(string $url): self
     {
         return new self(HttpMethod::Options, $url);
     }
 
+    /** @throws InvalidArgumentException */
     public static function patch(string $url): self
     {
         return new self(HttpMethod::Patch, $url);
     }
 
+    /** @throws InvalidArgumentException */
     public static function post(string $url): self
     {
         return new self(HttpMethod::Post, $url);
     }
 
+    /** @throws InvalidArgumentException */
     public static function put(string $url): self
     {
         return new self(HttpMethod::Put, $url);
     }
 
+    /** @throws InvalidArgumentException */
     public function acceptJson(): self
     {
         return $this->header('Accept', 'application/json');
@@ -183,6 +191,7 @@ final readonly class HttpRequest
         ]);
     }
 
+    /** @throws InvalidArgumentException */
     public function body(HttpBody $body): self
     {
         return new self(
@@ -237,6 +246,7 @@ final readonly class HttpRequest
         return $this->withOptions($this->options->withConnectTimeoutSeconds($seconds));
     }
 
+    /** @throws InvalidArgumentException */
     public function contentType(string $contentType): self
     {
         return $this->header('Content-Type', $contentType);
@@ -297,6 +307,8 @@ final readonly class HttpRequest
 
     /**
      * @param array<string, string|list<string>> $headers
+     *
+     * @throws InvalidArgumentException
      */
     public function headers(array $headers): self
     {
@@ -381,6 +393,8 @@ final readonly class HttpRequest
 
     /**
      * @param array<string, mixed> $metadata
+     *
+     * @throws InvalidArgumentException
      */
     public function metadata(array $metadata): self
     {
@@ -456,6 +470,8 @@ final readonly class HttpRequest
 
     /**
      * @param array<string, scalar|list<scalar>|null> $values
+     *
+     * @throws InvalidArgumentException
      */
     public function queries(array $values): self
     {
@@ -496,6 +512,7 @@ final readonly class HttpRequest
         return $this->body(new RawBody($content, $contentType));
     }
 
+    /** @throws InvalidArgumentException */
     public function redirectedTo(string $url, int $statusCode, bool $preserveAuthentication): self
     {
         $headers = $this->headers;
@@ -651,6 +668,7 @@ final readonly class HttpRequest
         return $this->withApiKey($key, $value, true);
     }
 
+    /** @throws InvalidArgumentException */
     public function withAuthenticator(AuthenticatorInterface $authenticator): self
     {
         $authenticators = $this->authenticators;
@@ -694,6 +712,7 @@ final readonly class HttpRequest
         ]);
     }
 
+    /** @throws InvalidArgumentException */
     public function withoutHeader(string $name): self
     {
         return new self(
@@ -708,6 +727,7 @@ final readonly class HttpRequest
         );
     }
 
+    /** @throws InvalidArgumentException */
     public function withoutQuery(string $name): self
     {
         return new self(
@@ -855,6 +875,7 @@ final readonly class HttpRequest
         return $this->withAuthenticator(new ApiKeyAuth(key: $key, value: $value, inQuery: $query));
     }
 
+    /** @throws InvalidArgumentException */
     private function withOptions(CurlOptions $options): self
     {
         return new self(

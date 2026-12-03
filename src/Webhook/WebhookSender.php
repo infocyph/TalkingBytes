@@ -36,6 +36,7 @@ final readonly class WebhookSender
 
     private Sleeper $sleeper;
 
+    /** @throws InvalidArgumentException */
     public function __construct(
         private HttpClient $httpClient,
         #[\SensitiveParameter]
@@ -179,6 +180,7 @@ final readonly class WebhookSender
         return new WebhookDelivery($webhook, $result, $delivery);
     }
 
+    /** @throws InvalidArgumentException */
     public function signingSecret(#[\SensitiveParameter] string $secret): self
     {
         if ($secret === '') {
@@ -239,6 +241,7 @@ final readonly class WebhookSender
         );
     }
 
+    /** @throws InvalidArgumentException */
     private function deliveryRequest(WebhookMessage $webhook, string $url, string $payload, int $attempt): HttpRequest
     {
         $timestamp = (int) floor($this->clock->timestamp());
@@ -259,6 +262,7 @@ final readonly class WebhookSender
         return $request;
     }
 
+    /** @throws LogicException */
     private function signature(string $payload, int $timestamp): string
     {
         if ($this->signingSecret === null) {

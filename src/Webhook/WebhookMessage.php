@@ -53,6 +53,7 @@ final readonly class WebhookMessage
         return new self($this->event, $this->url, $this->payload, $this->headers, $deliveryId, $this->metadata);
     }
 
+    /** @throws LogicException */
     public function deliveryUrl(): string
     {
         if ($this->url === null || $this->url === '') {
@@ -114,6 +115,11 @@ final readonly class WebhookMessage
         return new self($this->event, $this->url, $payload, $this->headers, $this->deliveryId, $this->metadata);
     }
 
+    /**
+     * @throws LogicException
+     *
+     * @throws InvalidArgumentException
+     */
     public function payloadForDelivery(int $maxBytes = 1_048_576): string
     {
         if ($this->url === null || $this->url === '') {
@@ -188,6 +194,7 @@ final readonly class WebhookMessage
         return new self($this->event, $this->url, $normalized, $this->headers, $this->deliveryId, $this->metadata);
     }
 
+    /** @throws InvalidArgumentException */
     private static function assertAllowedHeaderName(string $name): void
     {
         if (WebhookHeaders::isReserved($name)) {

@@ -96,6 +96,7 @@ final readonly class EmailHeaders
         return $this->copy(['customHeaders' => $current]);
     }
 
+    /** @throws InvalidArgumentException */
     public function withDeliveryNotification(
         bool $success = false,
         bool $failure = true,
@@ -112,16 +113,19 @@ final readonly class EmailHeaders
         ]);
     }
 
+    /** @throws InvalidArgumentException */
     public function withDsnEnvelopeId(?string $envelopeId): self
     {
         return $this->copy(['dsnEnvelopeId' => $envelopeId]);
     }
 
+    /** @throws InvalidArgumentException */
     public function withGeneralHeaders(string $language = '', ?Priority $priority = null, string $mailer = ''): self
     {
         return $this->copy(['language' => $language, 'priority' => $priority, 'mailer' => $mailer]);
     }
 
+    /** @throws InvalidArgumentException */
     public function withListHeaders(
         ?string $listId = null,
         ?string $unsubscribe = null,
@@ -140,12 +144,15 @@ final readonly class EmailHeaders
 
     /**
      * @param list<string> $references
+     *
+     * @throws InvalidArgumentException
      */
     public function withMessageDetails(?string $messageId = null, ?string $inReplyTo = null, array $references = []): self
     {
         return $this->copy(['messageId' => $messageId, 'inReplyTo' => $inReplyTo, 'references' => $references]);
     }
 
+    /** @throws InvalidArgumentException */
     public function withMiscHeaders(
         ?bool $confirmedOptIn = null,
         ?string $spamStatus = null,
@@ -160,6 +167,7 @@ final readonly class EmailHeaders
         ]);
     }
 
+    /** @throws InvalidArgumentException */
     public function withOneClickUnsubscribe(string $url): self
     {
         return $this->copy([
@@ -168,6 +176,7 @@ final readonly class EmailHeaders
         ]);
     }
 
+    /** @throws InvalidArgumentException */
     public function withoutCustomHeader(string $name): self
     {
         $headers = $this->customHeaders;
@@ -176,6 +185,7 @@ final readonly class EmailHeaders
         return $this->copy(['customHeaders' => $headers]);
     }
 
+    /** @throws InvalidArgumentException */
     public function withoutListHeaders(): self
     {
         return $this->copy([
@@ -187,31 +197,37 @@ final readonly class EmailHeaders
         ]);
     }
 
+    /** @throws InvalidArgumentException */
     public function withoutReplyTo(): self
     {
         return $this->copy(['replyTo' => null]);
     }
 
+    /** @throws InvalidArgumentException */
     public function withoutSender(): self
     {
         return $this->copy(['sender' => null]);
     }
 
+    /** @throws InvalidArgumentException */
     public function withReadReceiptTo(?EmailAddress $dispositionNotificationTo): self
     {
         return $this->copy(['dispositionNotificationTo' => $dispositionNotificationTo]);
     }
 
+    /** @throws InvalidArgumentException */
     public function withReplyTo(?EmailAddress $replyTo): self
     {
         return $this->copy(['replyTo' => $replyTo]);
     }
 
+    /** @throws InvalidArgumentException */
     public function withSender(?EmailAddress $sender): self
     {
         return $this->copy(['sender' => $sender]);
     }
 
+    /** @throws InvalidArgumentException */
     public function withSubject(string $subject): self
     {
         return $this->copy(['subject' => $subject]);
