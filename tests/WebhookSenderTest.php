@@ -186,8 +186,8 @@ it('accepts only valid json in raw payload helper', function (): void {
 
     expect($message->payload)->toBe('{"ok":true}');
     $raw = " {\n  \"ok\": true, \"count\": 0\n} ";
-    expect(WebhookMessage::new('order.created')->rawPayload($raw)->payloadForDelivery(1024))->toBe($raw);
-    expect(WebhookMessage::new('order.created')->rawPayload('0')->payloadForDelivery(1024))->toBe('0');
+    expect(WebhookMessage::new('order.created')->url('https://example.com/webhook')->rawPayload($raw)->payloadForDelivery(1024))->toBe($raw);
+    expect(WebhookMessage::new('order.created')->url('https://example.com/webhook')->rawPayload('0')->payloadForDelivery(1024))->toBe('0');
     expect(fn() => WebhookMessage::new('order.created')->rawPayload('{'))
         ->toThrow(JsonException::class);
 });

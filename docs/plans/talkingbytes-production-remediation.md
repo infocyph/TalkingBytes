@@ -12,11 +12,11 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 | Batch | Scope | Status |
 | --- | --- | --- |
 | B01 | Latest dependencies, runtime/tool versions, secure gRPC | Implemented; hosted verification pending |
-| B02 | Rector and QA | Six QA lanes green at 18286f0 |
+| B02 | Rector and QA | Regression fixes implemented; hosted verification pending |
 | B03 | MSG-001 IMAP authenticated capabilities, safe MOVE | Source fix and scripted regression implemented; hosted and independent Dovecot verification pending |
-| B04 | PHPStan | Active: gRPC fixture contracts |
-| B05 | Psalm throws and overrides | Active: override contracts |
-| B06 | Psalm types and control flow | Pending |
+| B04 | PHPStan | Two current findings share missing import; fix implemented, hosted verification pending |
+| B05 | Psalm throws and overrides | Override queue previously zero; exception contracts active |
+| B06 | Psalm types and control flow | Active; latest measured Psalm 510 on PHP 8.5 |
 | B07 | Psalm taint and security boundaries | Pending |
 | B08 | MSG-TB-002 mailbox and SMTP wire tests | Pending |
 | B09 | MIME, DKIM, spool | Pending |
@@ -171,3 +171,6 @@ Targeted 50 concrete exception diagnostics across 23 gRPC, webhook, auth, core t
 
 ### B06H
 Run 47142318059 at af19796: PHPStan zero, Psalm 528, six QA and three benchmark lanes green. Targeted remaining non-throws safety and fixture issues in 17 PHP files. Preserve mixed-input stream validation; fix CIDR shape/prefix handling, validate raw webhook JSON without decoding (preserving exact bytes and JsonException semantics), eliminate unused initialization, narrow owned resources in tests and make socket bind failures fail explicitly instead of using internal PHPUnit skip exceptions. Added raw JSON byte preservation and scalar regression coverage. This smaller coherent source/fixture batch avoids unrelated contract churn. Hosted verification pending.
+
+### B02R / B04L
+Run 47143306323 PHP 8.5: PHPStan 2, Psalm 510; six QA lanes failed; representative QA 508 passed, 2 failed. Restore the missing CommunicationResult import and supply the required destination in raw webhook delivery fixtures. Both PHPStan findings and reference integrity share the import root. Preserve production URL validation and byte/scalar assertions. FLOW-02/TYPE-01: source fixes without exemptions; hosted verification pending. Native gRPC previously passed at 3441649; fresh qualification remains pending.
