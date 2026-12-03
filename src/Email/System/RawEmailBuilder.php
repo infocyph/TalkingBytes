@@ -13,7 +13,11 @@ final readonly class RawEmailBuilder
         private EmailHeaderBuilder $headerBuilder = new EmailHeaderBuilder(),
     ) {}
 
-    /** @throws \LogicException */
+    /**
+     * @throws \LogicException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
+     */
     public function build(EmailMessage $message, bool $includeSubject = true): RawEmailMessage
     {
         $message = $message->prepare();

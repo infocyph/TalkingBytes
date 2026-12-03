@@ -485,6 +485,8 @@ final readonly class SmtpTransport implements EmailTransport
      * @param resource $connection
      *
      * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
      */
     private function readResponseLine($connection, OperationDeadline $deadline): string
     {

@@ -104,6 +104,7 @@ it('grpc client supports middleware extension', function (): void {
         static fn(GrpcRequest $request): GrpcResponse => new GrpcResponse(GrpcStatus::Ok, $request->message),
     )
         ->withMiddleware(new class implements GrpcMiddleware {
+            /** @throws \InvalidArgumentException */
             #[\Override]
             public function handle(GrpcRequest $request, Closure $next): CommunicationResult
             {
@@ -116,6 +117,7 @@ it('grpc client supports middleware extension', function (): void {
             /** @param Closure(?string): void $record */
             public function __construct(private Closure $record) {}
 
+            /** @throws \InvalidArgumentException */
             #[\Override]
             public function handle(GrpcRequest $request, Closure $next): CommunicationResult
             {

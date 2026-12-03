@@ -105,6 +105,7 @@ final class GrpcBench
         );
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(500)]
     public function benchGeneratedStubInvocation(): void
@@ -112,6 +113,7 @@ final class GrpcBench
         $this->generatedClient->send($this->request);
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchHostAcceptedExchangeBridge(): void
@@ -142,6 +144,7 @@ final class GrpcBench
         );
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchRetryMiddlewareSuccessPath(): void
@@ -149,6 +152,7 @@ final class GrpcBench
         $this->retryClient->send($this->request);
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchUnaryDispatch(): void

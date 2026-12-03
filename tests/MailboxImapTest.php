@@ -38,6 +38,8 @@ final class FakeImapServerProcess
 
     /**
      * @param  array<string, mixed>  $scenario
+     *
+     * @throws \RuntimeException
      */
     public static function start(array $scenario): self
     {
@@ -254,6 +256,7 @@ PHP;
     }
 }
 
+/** @throws \InvalidArgumentException */
 function imapRunwireContext(): RuntimeContext
 {
     return RuntimeContext::fromCapabilities(

@@ -102,6 +102,8 @@ final readonly class SustainedHttpPerformance
 
     /**
      * @param array<array-key, mixed> $usage
+     *
+     * @throws \RuntimeException
      */
     private static function cpuSeconds(array $usage): float
     {
@@ -148,6 +150,8 @@ final readonly class SustainedHttpPerformance
      * @return TrialResult
      *
      * @throws \RuntimeException
+     *
+     * @throws \InvalidArgumentException
      */
     private function executePoolTrial(RequestPool $pool, int $port, int $concurrency): array
     {
@@ -201,6 +205,8 @@ final readonly class SustainedHttpPerformance
      * @throws \OverflowException
      *
      * @throws \Infocyph\Runwire\Coroutine\Exception\CoroutineDeadlockException
+     *
+     * @throws \RuntimeException
      */
     private function executeTrial(int $port, int $concurrency): array
     {
@@ -343,7 +349,21 @@ final readonly class SustainedHttpPerformance
         ];
     }
 
-    /** @return TrialResult */
+    /**
+     * @return TrialResult
+     *
+     * @throws \RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \LogicException
+     *
+     * @throws \Infocyph\Runwire\Coroutine\Exception\CoroutineOverflowException
+     *
+     * @throws \OverflowException
+     *
+     * @throws \Infocyph\Runwire\Coroutine\Exception\CoroutineDeadlockException
+     */
     private function runTrial(int $trial, int $concurrency): array
     {
         [$process, $pipes, $port, $readyPath] = $this->startServer($trial, $concurrency);

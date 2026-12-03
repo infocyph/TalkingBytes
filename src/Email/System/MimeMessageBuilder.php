@@ -16,6 +16,8 @@ final readonly class MimeMessageBuilder
      * @throws \LogicException
      *
      * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
+     *
+     * @throws \RuntimeException
      */
     public function build(EmailMessage $message): MimeMessage
     {

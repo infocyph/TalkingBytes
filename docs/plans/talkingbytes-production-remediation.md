@@ -213,3 +213,6 @@ Run 47150983551 at 342cf1f: PHPStan zero and Psalm 259 on PHP 8.5 (net -39 from 
 
 ### B10A
 SEC-01/REQUEST/PERF: strict cURL admission previously resolved the host through assertAllowed and then again to generate the pin. Share host-policy admission and strict-address validation; resolve once per pinnedResolution call, validate every returned address and pin precisely that set. Public IP literals remain unpinned; unresolved names still fail closed at connection admission; non-strict requests avoid DNS. Preserve redirect prechecks and post-transfer checks for separate peer-identity qualification. Added no-network regression coverage for literals, localhost, blocklist, proxy and non-strict mode. DNS snapshot call count established by source structure; independent DNS-rebinding/connected-peer and hosted performance qualification remain pending.
+
+### B05AI
+Run 47151727190 at ac916d5: PHPStan zero and Psalm 218 on PHP 8.5; all six QA and three benchmark lanes passed. Targeted 65 concrete MissingThrowsDocblock findings across 42 methods in 23 PHP files: mailbox address construction, MIME/SMTP, gRPC benchmarks, performance harness and test fixtures. Default-only expressions, destructor and generic rethrows excluded. No runtime, scope or gate changes. FLOW-02/TYPE-01; hosted verification pending.

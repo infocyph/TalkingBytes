@@ -24,6 +24,7 @@ function talkingBytesOptionalColdnessEnabled(): bool
     return getenv('TALKINGBYTES_OPTIONAL_COLDNESS') === '1';
 }
 
+/** @throws \RuntimeException */
 function talkingBytesColdnessRsaPrivateKey(): string
 {
     $key = openssl_pkey_new([

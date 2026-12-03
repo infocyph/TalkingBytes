@@ -162,6 +162,7 @@ it('fails closed when the replay backend cannot claim a verified delivery', func
     );
 
     $store = new class implements WebhookReplayStore {
+        /** @throws \RuntimeException */
         #[\Override]
         public function claim(string $namespace, string $deliveryId, int $ttlSeconds): never
         {

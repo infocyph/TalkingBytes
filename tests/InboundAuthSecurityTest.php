@@ -12,7 +12,11 @@ use Infocyph\TalkingBytes\Email\Parser\RawEmailParser;
 use Infocyph\TalkingBytes\Email\System\RawEmailBuilder;
 use PHPUnit\Framework\Assert;
 
-/** @return array{string, string} */
+/**
+ * @return array{string, string}
+ *
+ * @throws \RuntimeException
+ */
 function inboundAuthBuildKeyPair(): array
 {
     $configPath = sys_get_temp_dir().'/tb-openssl-inbound-'.bin2hex(random_bytes(6)).'.cnf';

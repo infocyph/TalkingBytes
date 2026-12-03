@@ -119,6 +119,7 @@ it('signs after middleware has completed request mutation', function (): void {
         }
     };
     $middleware = new class implements HttpMiddleware {
+        /** @throws \InvalidArgumentException */
         #[\Override]
         public function handle(HttpRequest $request, Closure $next): CommunicationResult
         {

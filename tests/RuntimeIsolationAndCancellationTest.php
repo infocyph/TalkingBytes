@@ -13,6 +13,7 @@ use Infocyph\TalkingBytes\Email\Parser\BounceParser;
 use Infocyph\TalkingBytes\Email\Parser\RawEmailParser;
 use Infocyph\TalkingBytes\Retry\FixedDelayRetryPolicy;
 
+/** @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException */
 function runtimeIsolationBounceEmail(): \Infocyph\TalkingBytes\Email\ValueObject\ParsedEmail
 {
     $raw = implode("\r\n", [

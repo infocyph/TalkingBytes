@@ -9,6 +9,8 @@ require_once __DIR__ . '/Fixtures/filesystem.php';
 /**
  * @param resource $process
  * @param array<int, resource|null> $pipes
+ *
+ * @throws \RuntimeException
  */
 function waitForHttpProxyProbePort(mixed $process, array $pipes, string $ready): int
 {

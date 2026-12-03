@@ -5,6 +5,8 @@ declare(strict_types=1);
 /**
  * @param resource $process
  * @param array<int, resource|null> $pipes
+ *
+ * @throws \RuntimeException
  */
 function talkingBytesWaitForMailReadyPort(string $readyPath, mixed $process, array $pipes, string $protocol): int
 {
@@ -33,6 +35,8 @@ function talkingBytesWaitForMailReadyPort(string $readyPath, mixed $process, arr
 /**
  * @param resource $process
  * @param array<int, resource|null> $pipes
+ *
+ * @throws \RuntimeException
  */
 function talkingBytesAssertMailServerRunning(mixed $process, array $pipes, string $readyPath, string $protocol): void
 {

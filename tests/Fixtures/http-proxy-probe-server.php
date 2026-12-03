@@ -2,7 +2,11 @@
 
 declare(strict_types=1);
 
-/** @param array<string, int> $state */
+/**
+ * @param array<string, int> $state
+ *
+ * @throws \RuntimeException
+ */
 function publishProxyProbeState(string $path, array $state): void
 {
     $payload = json_encode($state, JSON_THROW_ON_ERROR);

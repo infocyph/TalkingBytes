@@ -41,6 +41,8 @@ final class FakePop3ServerProcess
 
     /**
      * @param array<string, mixed> $scenario
+     *
+     * @throws \RuntimeException
      */
     public static function start(array $scenario): self
     {
@@ -246,6 +248,7 @@ PHP;
 
 }
 
+/** @throws \InvalidArgumentException */
 function pop3RunwireContext(): RuntimeContext
 {
     return RuntimeContext::fromCapabilities(

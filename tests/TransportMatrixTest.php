@@ -22,6 +22,11 @@ use PHPUnit\Framework\Assert;
 
 require_once __DIR__ . '/Fixtures/filesystem.php';
 
+/**
+ * @throws \InvalidArgumentException
+ *
+ * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+ */
 function baselineEmail(): EmailMessage
 {
     return EmailMessage::new()

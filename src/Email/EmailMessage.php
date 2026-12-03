@@ -176,7 +176,11 @@ final readonly class EmailMessage
         return new self($this->envelope, $this->headers, $this->htmlBody, $this->textBody, $attachments, $this->metadata);
     }
 
-    /** @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException */
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function bcc(string ...$mailboxes): self
     {
         $bcc = array_merge($this->envelope->bcc, $this->parseMailboxes(...$mailboxes));
@@ -191,13 +195,21 @@ final readonly class EmailMessage
         );
     }
 
-    /** @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException */
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function bounceTo(string $mailbox): self
     {
         return $this->returnPath($mailbox);
     }
 
-    /** @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException */
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function cc(string ...$mailboxes): self
     {
         $cc = array_merge($this->envelope->cc, $this->parseMailboxes(...$mailboxes));
@@ -474,13 +486,21 @@ final readonly class EmailMessage
         return is_string($value) ? $value : null;
     }
 
-    /** @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException */
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function readReceiptTo(string $mailbox): self
     {
         return $this->withMailboxAddressHeader($mailbox, static fn(EmailHeaders $headers, EmailAddress $address): EmailHeaders => $headers->withReadReceiptTo($address));
     }
 
-    /** @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException */
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function replyTo(string $mailbox): self
     {
         return $this->withMailboxAddressHeader($mailbox, static fn(EmailHeaders $headers, EmailAddress $address): EmailHeaders => $headers->withReplyTo($address));
@@ -503,7 +523,11 @@ final readonly class EmailMessage
         );
     }
 
-    /** @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException */
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function sender(string $mailbox): self
     {
         return $this->withMailboxAddressHeader($mailbox, static fn(EmailHeaders $headers, EmailAddress $address): EmailHeaders => $headers->withSender($address));
@@ -551,7 +575,11 @@ final readonly class EmailMessage
         return $this->textBody;
     }
 
-    /** @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException */
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function to(string ...$mailboxes): self
     {
         $to = array_merge($this->envelope->to, $this->parseMailboxes(...$mailboxes));
@@ -566,7 +594,11 @@ final readonly class EmailMessage
         );
     }
 
-    /** @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException */
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function withBcc(string ...$mailboxes): self
     {
         return new self(
@@ -579,7 +611,11 @@ final readonly class EmailMessage
         );
     }
 
-    /** @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException */
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function withCc(string ...$mailboxes): self
     {
         return new self(
@@ -732,7 +768,11 @@ final readonly class EmailMessage
         );
     }
 
-    /** @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException */
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function withTo(string ...$mailboxes): self
     {
         return new self(

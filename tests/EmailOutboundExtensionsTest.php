@@ -173,6 +173,7 @@ it('logging email transport logs finish event when inner transport throws', func
 
     $transport = new class implements EmailTransport
     {
+        /** @throws \RuntimeException */
         #[\Override]
         public function send(EmailMessage $message): never
         {
