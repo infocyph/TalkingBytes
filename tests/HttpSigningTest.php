@@ -112,12 +112,14 @@ it('signs after middleware has completed request mutation', function (): void {
         static fn(): string => 'nonce-final',
     );
     $transport = new class implements HttpTransport {
+        #[\Override]
         public function send(HttpRequest $request): CommunicationResult
         {
             return CommunicationResult::success(response: $request);
         }
     };
     $middleware = new class implements HttpMiddleware {
+        #[\Override]
         public function handle(HttpRequest $request, Closure $next): CommunicationResult
         {
             return $next($request->query('final', 'yes'));

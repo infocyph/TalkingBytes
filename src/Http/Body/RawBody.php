@@ -11,11 +11,13 @@ final readonly class RawBody implements HttpBody
         private string $type = 'text/plain',
     ) {}
 
+    #[\Override]
     public function contentType(): string
     {
         return $this->type;
     }
 
+    #[\Override]
     public function toCurlPayload(): string
     {
         return $this->content;

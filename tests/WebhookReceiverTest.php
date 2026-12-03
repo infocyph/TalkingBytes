@@ -132,6 +132,7 @@ it('verifies webhook signatures before touching replay state', function (): void
     $store = new class implements WebhookReplayStore {
         public int $claims = 0;
 
+        #[\Override]
         public function claim(string $namespace, string $deliveryId, int $ttlSeconds): bool
         {
             unset($namespace, $deliveryId, $ttlSeconds);
@@ -160,6 +161,7 @@ it('fails closed when the replay backend cannot claim a verified delivery', func
     );
 
     $store = new class implements WebhookReplayStore {
+        #[\Override]
         public function claim(string $namespace, string $deliveryId, int $ttlSeconds): bool
         {
             unset($namespace, $deliveryId, $ttlSeconds);

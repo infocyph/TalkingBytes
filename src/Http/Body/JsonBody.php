@@ -19,11 +19,13 @@ final readonly class JsonBody implements HttpBody
         }
     }
 
+    #[\Override]
     public function contentType(): string
     {
         return 'application/json';
     }
 
+    #[\Override]
     public function toCurlPayload(): string
     {
         return $this->payload;

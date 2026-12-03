@@ -110,6 +110,7 @@ final readonly class MultipartBody implements HttpBody
         ]);
     }
 
+    #[\Override]
     public function contentType(): string
     {
         return 'multipart/form-data';
@@ -147,6 +148,7 @@ final readonly class MultipartBody implements HttpBody
      *
      * @throws InvalidArgumentException
      */
+    #[\Override]
     public function toCurlPayload(): array
     {
         if (array_any($this->parts, static fn(array $part): bool => $part['type'] === 'stream')) {

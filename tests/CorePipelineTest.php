@@ -13,6 +13,7 @@ it('runs the typed HTTP middleware pipeline in order', function (): void {
     $transport = new class($events) implements HttpTransport {
         /** @param list<string> $events */
         public function __construct(private array &$events) {}
+        #[\Override]
         public function send(HttpRequest $request): CommunicationResult
         {
             $this->events[] = 'transport';
@@ -24,6 +25,7 @@ it('runs the typed HTTP middleware pipeline in order', function (): void {
         return new class($name, $events) implements HttpMiddleware {
             /** @param list<string> $events */
             public function __construct(private string $name, private array &$events) {}
+            #[\Override]
             public function handle(HttpRequest $request, Closure $next): CommunicationResult
             {
                 $this->events[] = $this->name . '.before';

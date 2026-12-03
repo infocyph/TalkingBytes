@@ -44,12 +44,14 @@ final class HttpBench
     public function setUp(): void
     {
         $middleware = new class implements HttpMiddleware {
+            #[\Override]
             public function handle(HttpRequest $request, Closure $next): CommunicationResult
             {
                 return $next($request);
             }
         };
         $transport = new class implements HttpTransport {
+            #[\Override]
             public function send(HttpRequest $request): CommunicationResult
             {
                 return CommunicationResult::success(response: $request);

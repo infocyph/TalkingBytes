@@ -104,6 +104,7 @@ it('grpc client supports middleware extension', function (): void {
         static fn(GrpcRequest $request): GrpcResponse => new GrpcResponse(GrpcStatus::Ok, $request->message),
     )
         ->withMiddleware(new class implements GrpcMiddleware {
+            #[\Override]
             public function handle(GrpcRequest $request, Closure $next): CommunicationResult
             {
                 return $next($request->withHeaders($request->headers->withValue('x-trace', '1')));
@@ -112,6 +113,7 @@ it('grpc client supports middleware extension', function (): void {
         ->withMiddleware(new class ($headerSeen) implements GrpcMiddleware {
             public function __construct(private ?string &$headerSeen) {}
 
+            #[\Override]
             public function handle(GrpcRequest $request, Closure $next): CommunicationResult
             {
                 $this->headerSeen = $request->headers->first('x-trace');

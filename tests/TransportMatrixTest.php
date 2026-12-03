@@ -130,6 +130,7 @@ it('retries failed transport result and succeeds on later attempt', function ():
     {
         public function __construct(private int &$attempts) {}
 
+        #[\Override]
         public function send(EmailMessage $message): CommunicationResult
         {
             unset($message);
@@ -153,6 +154,7 @@ it('retries failed transport result and succeeds on later attempt', function ():
 it('uses fallback transport and records attempted transports metadata', function (): void {
     $primary = new class implements EmailTransport
     {
+        #[\Override]
         public function send(EmailMessage $message): CommunicationResult
         {
             unset($message);
@@ -163,6 +165,7 @@ it('uses fallback transport and records attempted transports metadata', function
 
     $fallback = new class implements EmailTransport
     {
+        #[\Override]
         public function send(EmailMessage $message): CommunicationResult
         {
             unset($message);
@@ -181,6 +184,7 @@ it('uses fallback transport and records attempted transports metadata', function
 it('blocks when rate limited transport exceeds quota', function (): void {
     $inner = new class implements EmailTransport
     {
+        #[\Override]
         public function send(EmailMessage $message): CommunicationResult
         {
             unset($message);
@@ -204,6 +208,7 @@ it('does not enter an email fallback after cancellation is requested', function 
     {
         public function __construct(private object $state) {}
 
+        #[\Override]
         public function send(EmailMessage $message): CommunicationResult
         {
             unset($message);
@@ -217,6 +222,7 @@ it('does not enter an email fallback after cancellation is requested', function 
     {
         public function __construct(private object $state) {}
 
+        #[\Override]
         public function send(EmailMessage $message): CommunicationResult
         {
             unset($message);
@@ -250,6 +256,7 @@ it('treats cancellation and deadline results as terminal for email fallbacks', f
             /** @param array<string, bool> $metadata */
             public function __construct(private array $metadata) {}
 
+            #[\Override]
             public function send(EmailMessage $message): CommunicationResult
             {
                 unset($message);
@@ -262,6 +269,7 @@ it('treats cancellation and deadline results as terminal for email fallbacks', f
         {
             public function __construct(private int &$calls) {}
 
+            #[\Override]
             public function send(EmailMessage $message): CommunicationResult
             {
                 unset($message);

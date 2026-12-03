@@ -189,6 +189,7 @@ it('moves unreadable spool files to failed directory', function (): void {
         new SpoolConfig($directory),
         parser: new class implements EmailParser
         {
+            #[\Override]
             public function parse(string $rawEmail, array $metadata = []): ParsedEmail
             {
                 unset($rawEmail, $metadata);
@@ -612,6 +613,7 @@ it('prevents overlapping spool consumers from returning the same message', funct
 
         public function __construct(private string $directory) {}
 
+        #[\Override]
         public function parse(string $rawEmail, array $metadata = []): ParsedEmail
         {
             $this->nested = (new SpoolEmailReceiver(
@@ -859,6 +861,7 @@ it('keeps spool peek non-destructive across oversized unreadable and parser fail
         file_put_contents($rejected, "From: sender@example.com\r\nTo: a@example.com\r\nSubject: Rejected\r\n\r\nBody");
         $rejectingParser = new class implements EmailParser
         {
+            #[\Override]
             public function parse(string $rawEmail, array $metadata = []): ParsedEmail
             {
                 unset($rawEmail, $metadata);

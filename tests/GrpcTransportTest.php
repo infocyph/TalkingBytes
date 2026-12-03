@@ -116,6 +116,7 @@ it('maps native grpc invoker contract and propagates deadline and metadata', fun
         /** @var array{method: string, message: mixed, headers: array<string, list<string>>, deadline: float|null}|null */
         public ?array $captured = null;
 
+        #[\Override]
         public function invoke(
             string $method,
             mixed $message,
@@ -158,6 +159,7 @@ it('maps native grpc invoker contract and propagates deadline and metadata', fun
 
 it('supports native grpc streaming for server/client/bidi calls', function (): void {
     $invoker = new class implements NativeGrpcInvoker, NativeGrpcStreamingInvoker {
+        #[\Override]
         public function bidiStream(
             string $method,
             iterable $messages,
@@ -178,6 +180,7 @@ it('supports native grpc streaming for server/client/bidi calls', function (): v
             return new NativeGrpcResult(GrpcStatus::Ok->value, ['done' => true]);
         }
 
+        #[\Override]
         public function clientStream(
             string $method,
             iterable $messages,
@@ -197,6 +200,7 @@ it('supports native grpc streaming for server/client/bidi calls', function (): v
             ]);
         }
 
+        #[\Override]
         public function invoke(
             string $method,
             mixed $message,
@@ -212,6 +216,7 @@ it('supports native grpc streaming for server/client/bidi calls', function (): v
             ]);
         }
 
+        #[\Override]
         public function serverStream(
             string $method,
             mixed $message,

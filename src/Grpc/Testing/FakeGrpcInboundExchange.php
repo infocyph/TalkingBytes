@@ -17,6 +17,7 @@ final class FakeGrpcInboundExchange implements GrpcInboundExchange
 
     public function __construct(private readonly GrpcInboundRequest $inboundRequest) {}
 
+    #[\Override]
     public function complete(GrpcInboundResponse $response): void
     {
         if ($this->completed) {
@@ -32,6 +33,7 @@ final class FakeGrpcInboundExchange implements GrpcInboundExchange
         return $this->completed;
     }
 
+    #[\Override]
     public function request(): GrpcInboundRequest
     {
         return $this->inboundRequest;

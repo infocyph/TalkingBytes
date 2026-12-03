@@ -26,6 +26,7 @@ final readonly class EmailAddressList implements Countable, IteratorAggregate
         return $this->addresses;
     }
 
+    #[\Override]
     public function count(): int
     {
         return count($this->addresses);
@@ -39,6 +40,7 @@ final readonly class EmailAddressList implements Countable, IteratorAggregate
     /**
      * @return Traversable<int, InboundEmailAddress>
      */
+    #[\Override]
     public function getIterator(): Traversable
     {
         yield from $this->addresses;

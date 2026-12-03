@@ -55,6 +55,7 @@ it('returns unimplemented for unknown inbound grpc methods', function (): void {
 it('supports class-based inbound grpc handlers', function (): void {
     $handler = new class implements GrpcInboundHandlerInterface
     {
+        #[\Override]
         public function handle(GrpcInboundRequest $request): GrpcInboundResponse
         {
             return new GrpcInboundResponse(
@@ -158,6 +159,7 @@ it('completes an already accepted grpc exchange as cancelled when host cancellat
     $source = new class($exchange) implements GrpcInboundSource {
         public function __construct(private readonly GrpcInboundExchange $exchange) {}
 
+        #[\Override]
         public function accept(?CancellationSignal $cancellation = null): GrpcInboundExchange
         {
             unset($cancellation);

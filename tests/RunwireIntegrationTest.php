@@ -285,6 +285,7 @@ it('keeps explicitly shared resilience state across independent request bindings
 
     $breaker = new CircuitBreaker(1, 60);
     $failingTransport = new class implements HttpTransport {
+        #[\Override]
         public function send(HttpRequest $request): CommunicationResult
         {
             unset($request);
@@ -511,6 +512,7 @@ it('uses a borrowed Runwire scope for retry waits without closing or driving it'
                     private int &$attempts,
                 ) {}
 
+                #[\Override]
                 public function send(HttpRequest $request): CommunicationResult
                 {
                     unset($request);
@@ -568,6 +570,7 @@ it('maps host cancellation during cooperative backoff to the normal cancellation
             $transport = new class($attempts) implements HttpTransport {
                 public function __construct(private int &$attempts) {}
 
+                #[\Override]
                 public function send(HttpRequest $httpRequest): CommunicationResult
                 {
                     unset($httpRequest);
@@ -626,6 +629,7 @@ it('preserves host cancellation through later pool grpc and email composition', 
     {
         public function __construct(private int &$calls) {}
 
+        #[\Override]
         public function send(EmailMessage $message): CommunicationResult
         {
             unset($message);

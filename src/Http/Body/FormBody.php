@@ -16,11 +16,13 @@ final readonly class FormBody implements HttpBody
         $this->payload = http_build_query($fields);
     }
 
+    #[\Override]
     public function contentType(): string
     {
         return 'application/x-www-form-urlencoded';
     }
 
+    #[\Override]
     public function toCurlPayload(): string
     {
         return $this->payload;

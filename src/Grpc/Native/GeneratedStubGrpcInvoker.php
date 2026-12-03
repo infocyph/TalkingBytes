@@ -52,6 +52,7 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
     }
 
     /** @throws RuntimeException */
+    #[\Override]
     public function bidiStream(
         string $method,
         iterable $messages,
@@ -78,6 +79,7 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
     }
 
     /** @throws RuntimeException */
+    #[\Override]
     public function clientStream(
         string $method,
         iterable $messages,
@@ -102,6 +104,7 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
     }
 
     /** @throws RuntimeException */
+    #[\Override]
     public function invoke(
         string $method,
         mixed $message,
@@ -132,6 +135,7 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
     }
 
     /** @throws RuntimeException */
+    #[\Override]
     public function serverStream(
         string $method,
         mixed $message,

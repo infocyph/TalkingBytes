@@ -93,3 +93,6 @@ Targeted 54 direct and propagated exception findings with 34 precise method cont
 
 ### B04E
 Targeted 52 PHPStan diagnostics in mailbox and HTTP process fixtures. Reuse existing SMTP readiness logic across SMTP/IMAP/POP3, validate resources/decoded responses, split parity readiness loop, retain existing unavailable socket handling and behavioral tests. Hosted verification pending.
+
+### B05K
+Run 47124281802: PHPStan 128 (-51), Psalm 1187 (-14), all six QA and three benchmark lanes plus sustained HTTP, Runwire, Mailpit and docs green. Exception propagation produced new caller findings; prioritize independent override/type queues for net reduction. Added 56 analyzer-mapped Override attributes across 20 files with multiple override diagnostics. Each method declaration checked before insertion. Hosted verification pending.
