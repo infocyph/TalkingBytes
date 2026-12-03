@@ -20,7 +20,7 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 | B07 | Psalm taint and security boundaries | Pending |
 | B08 | MSG-TB-002 mailbox and SMTP wire tests | Pending |
 | B09 | MIME, DKIM, spool | Pending |
-| B10 | MSG-TB-003 HTTP peer binding and redirects | Pending |
+| B10 | MSG-TB-003 HTTP peer binding and redirects | Active: single DNS snapshot for strict pinning; connected-peer qualification pending |
 | B11 | Retry, resilience, deadlines, cancellation | Pending |
 | B12 | Runwire 4 integration present/absent | Pending |
 | B13 | MSG-TB-004 native gRPC and inbound dispatch | Active: native extension build and shutdown |
@@ -210,3 +210,6 @@ Targeted 53 concrete MissingThrowsDocblock diagnostics from run 47150150013 acro
 
 ### B05AH
 Run 47150983551 at 342cf1f: PHPStan zero and Psalm 259 on PHP 8.5 (net -39 from 298); 148 MissingThrowsDocblock findings. Targeted 58 concrete diagnostics across 34 methods in 19 PHP files: SMTP and mailbox protocol boundaries, MIME, deadlines, retries and resilience, gRPC and webhook verification. Destructor, default-only expressions and generic rethrows excluded. No runtime behavior or gate changes; FLOW-02/TYPE-01. Hosted verification pending.
+
+### B10A
+SEC-01/REQUEST/PERF: strict cURL admission previously resolved the host through assertAllowed and then again to generate the pin. Share host-policy admission and strict-address validation; resolve once per pinnedResolution call, validate every returned address and pin precisely that set. Public IP literals remain unpinned; unresolved names still fail closed at connection admission; non-strict requests avoid DNS. Preserve redirect prechecks and post-transfer checks for separate peer-identity qualification. Added no-network regression coverage for literals, localhost, blocklist, proxy and non-strict mode. DNS snapshot call count established by source structure; independent DNS-rebinding/connected-peer and hosted performance qualification remain pending.

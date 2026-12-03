@@ -355,3 +355,23 @@ it('rejects hexadecimal IPv4-mapped private IPv6 literals', function (): void {
         HttpRequest::get('http://[::ffff:7f00:1]/')->blockPrivateNetworks(),
     ))->toThrow(InvalidArgumentException::class, 'private or reserved');
 });
+
+it('applies strict admission to the same destination used for cURL pinning', function (): void {
+    foreach (['http://127.0.0.1/', 'http://localhost/', 'http://[::ffff:7f00:1]/'] as $url) {
+        $request = HttpRequest::get($url)->blockPrivateNetworks();
+        expect(fn() => RequestSecurityGuard::pinnedResolution($request, $url))
+            ->toThrow(InvalidArgumentException::class, 'private or reserved');
+    }
+
+    $url = 'https://8.8.8.8/';
+    $request = HttpRequest::get($url)->blockPrivateNetworks();
+    expect(RequestSecurityGuard::pinnedResolution($request, $url))->toBeNull();
+
+    expect(fn() => RequestSecurityGuard::pinnedResolution($request->blockHosts(['8.8.8.8']), $url))
+        ->toThrow(InvalidArgumentException::class, 'blocked');
+    expect(fn() => RequestSecurityGuard::pinnedResolution($request->proxy('http://127.0.0.1:8080'), $url))
+        ->toThrow(InvalidArgumentException::class, 'cannot be combined with a remote proxy');
+
+    $url = 'https://example.test/';
+    expect(RequestSecurityGuard::pinnedResolution(HttpRequest::get($url), $url))->toBeNull();
+});
