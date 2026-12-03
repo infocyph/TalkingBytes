@@ -58,6 +58,8 @@ final class EmailBench
      * @throws \LogicException
      *
      * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
+     *
+     * @throws \RuntimeException
      */
     #[Iterations(5)]
     #[Revs(50)]
@@ -69,6 +71,8 @@ final class EmailBench
     /**
      * @throws \LogicException
      * @throws \RuntimeException
+     *
+     * @throws \Throwable
      */
     #[Iterations(5)]
     #[Revs(50)]

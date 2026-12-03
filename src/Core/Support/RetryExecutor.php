@@ -15,6 +15,8 @@ final class RetryExecutor
      * @param callable():CommunicationResult $attempt
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     public static function run(
         RetryPolicy $policy,

@@ -90,6 +90,8 @@ final readonly class SendmailTransport implements EmailTransport
      * @throws RuntimeException
      *
      * @throws \LogicException
+     *
+     * @throws \Throwable
      */
     private function executeSendmail(EmailMessage $message): int
     {

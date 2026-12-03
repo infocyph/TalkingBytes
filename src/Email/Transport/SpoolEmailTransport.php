@@ -167,6 +167,8 @@ final class SpoolEmailTransport extends AbstractRawEmailTransport implements Ema
      * @throws RuntimeException
      *
      * @throws \LogicException
+     *
+     * @throws \Throwable
      */
     private function writeTempFile(string $tempPath, EmailMessage $message): int
     {

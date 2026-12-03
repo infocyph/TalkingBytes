@@ -37,7 +37,11 @@ final readonly class CurlTransport implements HttpTransport
         $this->clock = $clock ?? Clock::system();
     }
 
-    /** @throws \InvalidArgumentException */
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
     #[\Override]
     public function send(HttpRequest $request): CommunicationResult
     {
@@ -98,6 +102,7 @@ final readonly class CurlTransport implements HttpTransport
         );
     }
 
+    /** @throws \Throwable */
     private function advanceRedirect(
         HttpRequest $request,
         string $url,
@@ -225,6 +230,8 @@ final readonly class CurlTransport implements HttpTransport
      * @return array{request: HttpRequest, headerCollector: ResponseHeaderCollector, bodyCollector: ResponseBodyCollector}|CommunicationResult
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function configureHandle(
         \CurlHandle $handle,

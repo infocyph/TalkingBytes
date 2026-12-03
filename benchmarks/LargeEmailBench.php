@@ -100,6 +100,8 @@ final class LargeEmailBench
     /**
      * @throws \LogicException
      * @throws \RuntimeException
+     *
+     * @throws \Throwable
      */
     private function buildToStream(EmailMessage $message): void
     {

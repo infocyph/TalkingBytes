@@ -80,7 +80,21 @@ final readonly class SustainedHttpPerformance
 
     public function __construct(private string $mode, private string $revision) {}
 
-    /** @return PerformanceReport */
+    /**
+     * @return PerformanceReport
+     *
+     * @throws \RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \LogicException
+     *
+     * @throws \Infocyph\Runwire\Coroutine\Exception\CoroutineOverflowException
+     *
+     * @throws \OverflowException
+     *
+     * @throws \Infocyph\Runwire\Coroutine\Exception\CoroutineDeadlockException
+     */
     public function run(): array
     {
         /** @var list<LevelResult> $levels */
@@ -377,6 +391,8 @@ final readonly class SustainedHttpPerformance
      * @throws \OverflowException
      *
      * @throws \Infocyph\Runwire\Coroutine\Exception\CoroutineDeadlockException
+     *
+     * @throws \Throwable
      */
     private function runTrial(int $concurrency): array
     {

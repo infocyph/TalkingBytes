@@ -542,6 +542,8 @@ final readonly class CurlMultiTransport
      * @return array{handle:\CurlHandle, request:HttpRequest, headerCollector:ResponseHeaderCollector, bodyCollector:ResponseBodyCollector}|null
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function prepareContext(
         \CurlMultiHandle $multiHandle,

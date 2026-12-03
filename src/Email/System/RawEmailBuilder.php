@@ -86,6 +86,8 @@ final readonly class RawEmailBuilder
      * @throws \LogicException
      *
      * @throws \RuntimeException
+     *
+     * @throws \Throwable
      */
     public function inspect(EmailMessage $message, bool $includeSubject = true): array
     {

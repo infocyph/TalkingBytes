@@ -91,6 +91,8 @@ final class LogEmailTransport extends AbstractRawEmailTransport implements Email
      * @throws RuntimeException
      *
      * @throws \LogicException
+     *
+     * @throws \Throwable
      */
     private function writeLog(string $path, EmailMessage $message): int
     {

@@ -46,7 +46,11 @@ final readonly class SmtpTransport implements EmailTransport
         $this->io = new SmtpIoRuntime($cancellation, $operationDeadline, $streamWaiter);
     }
 
-    /** @throws \LogicException */
+    /**
+     * @throws \LogicException
+     *
+     * @throws \Throwable
+     */
     #[\Override]
     public function send(EmailMessage $message): CommunicationResult
     {

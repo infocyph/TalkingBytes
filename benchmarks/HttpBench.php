@@ -172,7 +172,11 @@ final class HttpBench
         new QueryParams(['a' => [1, 2], 'active' => true]);
     }
 
-    /** @throws \InvalidArgumentException */
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchPrepareRequest(): void

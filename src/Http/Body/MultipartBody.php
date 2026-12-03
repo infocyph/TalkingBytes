@@ -151,6 +151,8 @@ final readonly class MultipartBody implements HttpBody
      * @return array<string, string|CURLFile|CURLStringFile>
      *
      * @throws InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     #[\Override]
     public function toCurlPayload(): array
@@ -242,6 +244,8 @@ final readonly class MultipartBody implements HttpBody
      * @param list<string> $temporaryPaths
      *
      * @throws InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function preparedPart(
         array $part,

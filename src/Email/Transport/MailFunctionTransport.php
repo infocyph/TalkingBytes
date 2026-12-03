@@ -28,6 +28,8 @@ final readonly class MailFunctionTransport implements EmailTransport
      * @throws \LogicException
      *
      * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
+     *
+     * @throws \RuntimeException
      */
     #[\Override]
     public function send(EmailMessage $message): CommunicationResult
