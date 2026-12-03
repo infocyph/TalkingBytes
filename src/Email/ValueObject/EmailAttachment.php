@@ -27,7 +27,11 @@ final readonly class EmailAttachment
         public ?int $streamOffset = null,
     ) {}
 
-    /** @throws AttachmentException */
+    /**
+     * @throws AttachmentException
+     *
+     * @throws \InvalidArgumentException
+     */
     public static function fromData(
         string $content,
         string $name,

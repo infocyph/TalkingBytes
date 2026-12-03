@@ -87,7 +87,11 @@ final class LogEmailTransport extends AbstractRawEmailTransport implements Email
         }
     }
 
-    /** @throws RuntimeException */
+    /**
+     * @throws RuntimeException
+     *
+     * @throws \LogicException
+     */
     private function writeLog(string $path, EmailMessage $message): int
     {
         $stream = fopen($path, 'ab');

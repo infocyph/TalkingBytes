@@ -529,6 +529,7 @@ final readonly class EmailHeaders
         return $value;
     }
 
+    /** @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException */
     private function validateCommonHeaderValues(): void
     {
         foreach ([
@@ -585,6 +586,7 @@ final readonly class EmailHeaders
         }
     }
 
+    /** @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException */
     private function validateReferences(): void
     {
         foreach ($this->references as $reference) {

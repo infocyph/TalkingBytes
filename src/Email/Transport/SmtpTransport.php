@@ -220,6 +220,8 @@ final readonly class SmtpTransport implements EmailTransport
      * @param array<string, mixed> $metadata
      * @param list<string> $transcript
      * @return array<string, mixed>
+     *
+     * @throws \InvalidArgumentException
      */
     private function buildRuntimeMetadata(
         ?string $messageId,
@@ -249,6 +251,7 @@ final readonly class SmtpTransport implements EmailTransport
         return array_merge($base, $metadata);
     }
 
+    /** @throws \InvalidArgumentException */
     private function commandDeadline(): OperationDeadline
     {
         $deadline = OperationDeadline::after((float) $this->config->timeoutSeconds, $this->clock);
@@ -853,6 +856,8 @@ final readonly class SmtpTransport implements EmailTransport
      * @param resource $connection
      * @param resource $messageStream
      * @param list<string> $transcript
+     *
+     * @throws \RuntimeException
      */
     private function writeDataPayloadFromStream($connection, $messageStream, int $messageSizeBytes, array &$transcript): void
     {

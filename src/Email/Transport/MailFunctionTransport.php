@@ -13,6 +13,7 @@ use Infocyph\TalkingBytes\Email\ValueObject\EmailAddress;
 
 final readonly class MailFunctionTransport implements EmailTransport
 {
+    /** @throws \InvalidArgumentException */
     public function __construct(
         private RawEmailBuilder $rawEmailBuilder = new RawEmailBuilder(),
         private AddressFormatter $addressFormatter = new AddressFormatter(),
@@ -23,6 +24,7 @@ final readonly class MailFunctionTransport implements EmailTransport
         }
     }
 
+    /** @throws \LogicException */
     #[\Override]
     public function send(EmailMessage $message): CommunicationResult
     {

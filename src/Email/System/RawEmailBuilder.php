@@ -76,6 +76,8 @@ final readonly class RawEmailBuilder
      * @return array{sizeBytes:int,containsNonAscii:bool,messageId:?string}
      *
      * @throws \LogicException
+     *
+     * @throws \RuntimeException
      */
     public function inspect(EmailMessage $message, bool $includeSubject = true): array
     {
@@ -111,6 +113,10 @@ final readonly class RawEmailBuilder
      * @param resource $bodyStream
      *
      * @throws \RuntimeException
+     *
+     * @throws \LogicException
+     *
+     * @throws \InvalidArgumentException
      */
     private function writeNormalizedMimeBody(EmailMessage $message, mixed $bodyStream, bool $includeSubject): string
     {

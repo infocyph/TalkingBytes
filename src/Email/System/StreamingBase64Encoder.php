@@ -9,6 +9,8 @@ final class StreamingBase64Encoder
     /**
      * @param resource $input
      * @param callable(string):void $write
+     *
+     * @throws \RuntimeException
      */
     public function encode($input, callable $write, ?int $maxInputBytes = null): int
     {

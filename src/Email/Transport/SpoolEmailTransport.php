@@ -25,6 +25,11 @@ final class SpoolEmailTransport extends AbstractRawEmailTransport implements Ema
         );
     }
 
+    /**
+     * @throws \LogicException
+     *
+     * @throws \InvalidArgumentException
+     */
     #[\Override]
     public function send(EmailMessage $message): CommunicationResult
     {
@@ -162,7 +167,11 @@ final class SpoolEmailTransport extends AbstractRawEmailTransport implements Ema
         }
     }
 
-    /** @throws RuntimeException */
+    /**
+     * @throws RuntimeException
+     *
+     * @throws \LogicException
+     */
     private function writeTempFile(string $tempPath, EmailMessage $message): int
     {
         $stream = fopen($tempPath, 'w+b');

@@ -15,7 +15,11 @@ final readonly class SmtpMessageStreamPreparer
         private ?int $maxMessageBytes,
     ) {}
 
-    /** @return array{stream:resource,sizeBytes:int,containsNonAscii:bool} */
+    /**
+     * @return array{stream:resource,sizeBytes:int,containsNonAscii:bool}
+     *
+     * @throws \RuntimeException
+     */
     public function prepare(EmailMessage $message): array
     {
         $stream = fopen('php://temp/maxmemory:2097152', 'w+b');
@@ -52,7 +56,11 @@ final readonly class SmtpMessageStreamPreparer
         }
     }
 
-    /** @param resource $stream */
+    /**
+     * @param resource $stream
+     *
+     * @throws \RuntimeException
+     */
     private static function writeChunk($stream, string $chunk): void
     {
         $offset = 0;

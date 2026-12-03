@@ -18,6 +18,7 @@ final readonly class InMemoryAttachmentContentResolver implements AttachmentCont
         return $this->contents;
     }
 
+    /** @throws \RuntimeException */
     #[\Override]
     public function streamTo(mixed $stream): void
     {

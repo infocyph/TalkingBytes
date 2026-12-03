@@ -16,6 +16,11 @@ final readonly class EmailAddress
 
     public string $email;
 
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function __construct(
         string $email,
         public ?string $name = null,
@@ -28,6 +33,7 @@ final readonly class EmailAddress
         }
     }
 
+    /** @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException */
     public static function fromMailbox(string $mailbox): self
     {
         HeaderValueGuard::assertNoCrlf($mailbox, 'Mailbox');

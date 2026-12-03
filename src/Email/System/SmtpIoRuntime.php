@@ -112,6 +112,8 @@ final readonly class SmtpIoRuntime
      * @param resource $connection
      *
      * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
      */
     private function prepareWrite(mixed $connection, OperationDeadline $deadline): OperationDeadline
     {

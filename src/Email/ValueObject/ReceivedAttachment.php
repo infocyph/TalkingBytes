@@ -18,6 +18,7 @@ final readonly class ReceivedAttachment
         private AttachmentContentResolver $contentResolver,
     ) {}
 
+    /** @throws \InvalidArgumentException */
     public function contentHash(string $algorithm = 'sha256'): string
     {
         if (!in_array($algorithm, hash_algos(), true)) {
@@ -65,6 +66,7 @@ final readonly class ReceivedAttachment
         return $safe;
     }
 
+    /** @throws \RuntimeException */
     public function saveTo(string $path): void
     {
         if (file_put_contents($path, $this->contents(), LOCK_EX) === false) {

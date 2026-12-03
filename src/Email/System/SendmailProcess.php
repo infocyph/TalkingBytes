@@ -55,6 +55,8 @@ final class SendmailProcess
      * @param list<string> $command
      *
      * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
      */
     public static function start(
         array $command,
@@ -126,7 +128,11 @@ final class SendmailProcess
         $this->process = null;
     }
 
-    /** @throws RuntimeException */
+    /**
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function finish(): SendmailProcessResult
     {
         $this->closeStdin();
@@ -156,7 +162,11 @@ final class SendmailProcess
         }
     }
 
-    /** @throws RuntimeException */
+    /**
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function write(string $chunk): void
     {
         if ($chunk === '') {
@@ -342,6 +352,7 @@ final class SendmailProcess
         }
     }
 
+    /** @throws \InvalidArgumentException */
     private function terminate(): void
     {
         if (!is_resource($this->process)) {

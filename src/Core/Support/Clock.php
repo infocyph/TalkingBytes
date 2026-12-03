@@ -49,6 +49,7 @@ final readonly class Clock
         return $value;
     }
 
+    /** @throws \InvalidArgumentException */
     public function now(): DateTimeImmutable
     {
         $timestamp = $this->timestamp();

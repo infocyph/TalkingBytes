@@ -189,3 +189,6 @@ Run 47146883133 at ba8cda1: PHPStan zero on PHP 8.5, Psalm 471, all six QA and t
 
 ### B05AA
 Targeted 56 concrete MissingThrowsDocblock diagnostics (including two default expressions on methods independently requiring the same exception) from run 47146883133 across 42 methods in gRPC, cURL options and HTTP test assertions. Default-only diagnostics and generic rethrows excluded. No runtime behavior or gate changes. FLOW-02/TYPE-01; hosted verification pending.
+
+### B05AB
+Targeted 50 concrete MissingThrowsDocblock diagnostics from run 47146883133 across 40 methods in 24 PHP files: email transport, MIME building, SMTP, Sendmail, attachment and address validation, core clocks/deadline/retry. Default-only diagnostics and generic rethrows excluded. Source documentation only; no runtime changes, assertions or gates weakened. FLOW-02/TYPE-01; hosted verification pending.

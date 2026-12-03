@@ -83,6 +83,8 @@ final readonly class EmailHeaderBuilder
     /**
      * @param list<string> $headerLines
      * @return list<string>
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
      */
     private function addGeneralHeaders(EmailMessage $message, array $headerLines): array
     {

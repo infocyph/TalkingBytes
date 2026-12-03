@@ -28,6 +28,7 @@ final class FakeEmailTransport implements EmailTransport
         return $this;
     }
 
+    /** @throws \LogicException */
     #[\Override]
     public function send(EmailMessage $message): CommunicationResult
     {

@@ -13,6 +13,11 @@ final readonly class NullEmailTransport implements EmailTransport
 {
     public function __construct(private EmailHeaderBuilder $headerBuilder = new EmailHeaderBuilder()) {}
 
+    /**
+     * @throws \LogicException
+     *
+     * @throws \InvalidArgumentException
+     */
     #[\Override]
     public function send(EmailMessage $message): CommunicationResult
     {

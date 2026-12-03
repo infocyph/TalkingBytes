@@ -60,7 +60,11 @@ final readonly class OperationDeadline
         return $this->remainingUnits(1_000);
     }
 
-    /** @phpstan-impure */
+    /**
+     * @phpstan-impure
+     *
+     * @throws \InvalidArgumentException
+     */
     public function remainingSeconds(): float
     {
         return max(0.0, $this->deadlineAt - $this->clock->monotonic());
