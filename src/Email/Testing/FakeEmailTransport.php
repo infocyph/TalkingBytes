@@ -28,6 +28,7 @@ final class FakeEmailTransport implements EmailTransport
         return $this;
     }
 
+    #[\Override]
     public function send(EmailMessage $message): CommunicationResult
     {
         $message->assertReadyToSend();

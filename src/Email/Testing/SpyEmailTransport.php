@@ -17,6 +17,7 @@ final class SpyEmailTransport implements EmailTransport
 
     public function __construct(private readonly EmailTransport $innerTransport) {}
 
+    #[\Override]
     public function send(EmailMessage $message): CommunicationResult
     {
         $this->sentMessages[] = $message;

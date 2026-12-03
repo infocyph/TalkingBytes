@@ -96,3 +96,6 @@ Targeted 52 PHPStan diagnostics in mailbox and HTTP process fixtures. Reuse exis
 
 ### B05K
 Run 47124281802: PHPStan 128 (-51), Psalm 1187 (-14), all six QA and three benchmark lanes plus sustained HTTP, Runwire, Mailpit and docs green. Exception propagation produced new caller findings; prioritize independent override/type queues for net reduction. Added 56 analyzer-mapped Override attributes across 20 files with multiple override diagnostics. Each method declaration checked before insertion. Hosted verification pending.
+
+### B05L
+Targeted remaining 61 MissingOverrideAttribute findings from run 47124281802 across authentication, event, email, gRPC, HTTP, retry, webhook and test implementations. All 117 previously reported override findings now addressed in B05K/B05L; hosted verification pending. No behavioral changes.

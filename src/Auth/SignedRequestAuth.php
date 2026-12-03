@@ -31,6 +31,7 @@ final readonly class SignedRequestAuth implements AuthenticatorInterface
     }
 
     /** @throws InvalidArgumentException */
+    #[\Override]
     public function apply(HttpRequest $request): HttpRequest
     {
         $timestampValue = ($this->clock ?? time(...))();

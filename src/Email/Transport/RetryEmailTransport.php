@@ -22,6 +22,7 @@ final readonly class RetryEmailTransport implements EmailTransport
         private ?OperationDeadline $deadline = null,
     ) {}
 
+    #[\Override]
     public function send(EmailMessage $message): CommunicationResult
     {
         return RetryExecutor::run(

@@ -19,6 +19,7 @@ final readonly class DkimSigningTransport implements EmailTransport
         private DkimSigner $signer = new DkimSigner(),
     ) {}
 
+    #[\Override]
     public function send(EmailMessage $message): CommunicationResult
     {
         $message = $message->prepare();

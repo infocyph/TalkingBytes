@@ -20,6 +20,7 @@ final class LogEmailTransport extends AbstractRawEmailTransport implements Email
     }
 
     /** @throws \LogicException */
+    #[\Override]
     public function send(EmailMessage $message): CommunicationResult
     {
         $message = $message->prepare();

@@ -35,6 +35,7 @@ final readonly class SendmailTransport implements EmailTransport
         $this->sleeper = $sleeper ?? Sleeper::system();
     }
 
+    #[\Override]
     public function send(EmailMessage $message): CommunicationResult
     {
         $message = $message->prepare();

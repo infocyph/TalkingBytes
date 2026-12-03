@@ -15,6 +15,7 @@ final readonly class RateLimitedEmailTransport implements EmailTransport
         private RateLimiter $rateLimiter,
     ) {}
 
+    #[\Override]
     public function send(EmailMessage $message): CommunicationResult
     {
         $this->rateLimiter->assertCanProceed();

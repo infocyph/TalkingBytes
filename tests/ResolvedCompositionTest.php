@@ -382,6 +382,7 @@ it('propagates injected sleepers through resolved http email and grpc retries', 
     $emailTransport = new class($emailAttempts) implements EmailTransport {
         public function __construct(private int &$attempts) {}
 
+        #[\Override]
         public function send(EmailMessage $message): CommunicationResult
         {
             unset($message);

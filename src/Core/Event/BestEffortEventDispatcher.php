@@ -18,6 +18,7 @@ final readonly class BestEffortEventDispatcher implements EventDispatcher
     }
 
     /** @param array<string, mixed> $payload */
+    #[\Override]
     public function dispatch(string $event, array $payload = []): void
     {
         try {

@@ -29,6 +29,7 @@ final class CachedDkimPublicKeyResolver implements DkimPublicKeyResolver
         $this->clock = $clock ?? Clock::system();
     }
 
+    #[\Override]
     public function resolve(string $domain, string $selector): ?string
     {
         $key = strtolower(sprintf('%s._domainkey.%s', trim($selector), trim($domain)));

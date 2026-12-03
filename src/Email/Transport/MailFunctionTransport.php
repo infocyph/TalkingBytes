@@ -23,6 +23,7 @@ final readonly class MailFunctionTransport implements EmailTransport
         }
     }
 
+    #[\Override]
     public function send(EmailMessage $message): CommunicationResult
     {
         $message = $message->prepare();

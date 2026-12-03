@@ -16,6 +16,7 @@ final readonly class LoggingMiddleware implements HttpMiddleware
     /** @param Closure(string, array<string, mixed>): void $logger */
     public function __construct(private Closure $logger) {}
 
+    #[\Override]
     public function handle(HttpRequest $request, Closure $next): CommunicationResult
     {
         $this->log('http.request.start', [

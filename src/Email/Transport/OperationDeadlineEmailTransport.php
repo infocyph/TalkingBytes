@@ -15,6 +15,7 @@ final readonly class OperationDeadlineEmailTransport implements EmailTransport
         private OperationDeadline $deadline,
     ) {}
 
+    #[\Override]
     public function send(EmailMessage $message): CommunicationResult
     {
         if ($this->deadline->expired()) {

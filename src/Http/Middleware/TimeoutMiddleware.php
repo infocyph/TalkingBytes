@@ -19,6 +19,7 @@ final readonly class TimeoutMiddleware implements HttpMiddleware
         }
     }
 
+    #[\Override]
     public function handle(HttpRequest $request, Closure $next): CommunicationResult
     {
         return $next($request->timeout($this->timeoutSeconds));

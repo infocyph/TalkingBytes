@@ -29,6 +29,7 @@ final readonly class ApiKeyAuth implements AuthenticatorInterface
         }
     }
 
+    #[\Override]
     public function apply(HttpRequest $request): HttpRequest
     {
         if ($this->inQuery) {

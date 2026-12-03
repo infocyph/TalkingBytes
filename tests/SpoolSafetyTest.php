@@ -40,6 +40,7 @@ it('does not overwrite a freshly arrived spool file while restoring a claimed me
     $parser = new class($root, $replacement) implements EmailParser {
         public function __construct(private string $root, private string $replacement) {}
 
+        #[\Override]
         public function parse(string $rawEmail, array $metadata = []): ParsedEmail
         {
             file_put_contents($this->root.'/queued.eml', $this->replacement);

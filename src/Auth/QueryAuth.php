@@ -23,6 +23,7 @@ final readonly class QueryAuth implements AuthenticatorInterface
         }
     }
 
+    #[\Override]
     public function apply(HttpRequest $request): HttpRequest
     {
         return $request->markSensitiveQuery($this->key)->query($this->key, $this->value);

@@ -27,6 +27,7 @@ final readonly class OperationDeadlineMiddleware implements HttpMiddleware
         $this->clock = $clock ?? Clock::system();
     }
 
+    #[\Override]
     public function handle(HttpRequest $request, Closure $next): CommunicationResult
     {
         $candidate = $this->timeout instanceof OperationDeadline

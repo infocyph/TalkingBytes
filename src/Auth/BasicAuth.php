@@ -24,6 +24,7 @@ final readonly class BasicAuth implements AuthenticatorInterface
         }
     }
 
+    #[\Override]
     public function apply(HttpRequest $request): HttpRequest
     {
         $token = base64_encode($this->username . ':' . $this->password);

@@ -75,6 +75,7 @@ it('keeps email events and logging decorators free of subject and raw errors', f
         $events[] = [$event, $payload];
     });
     $transport = new class implements EmailTransport {
+        #[\Override]
         public function send(EmailMessage $message): CommunicationResult
         {
             unset($message);

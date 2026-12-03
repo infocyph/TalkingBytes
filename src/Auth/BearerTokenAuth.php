@@ -16,6 +16,7 @@ final readonly class BearerTokenAuth implements AuthenticatorInterface
         }
     }
 
+    #[\Override]
     public function apply(HttpRequest $request): HttpRequest
     {
         return $request->markSensitiveHeader('Authorization')->header('Authorization', 'Bearer ' . $this->token);

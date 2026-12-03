@@ -24,6 +24,7 @@ function recordingHttpTransport(Closure $send): HttpTransport
 {
     return new class($send) implements HttpTransport {
         public function __construct(private Closure $send) {}
+        #[\Override]
         public function send(HttpRequest $request): CommunicationResult
         {
             return ($this->send)($request);

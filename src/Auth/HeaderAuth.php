@@ -26,6 +26,7 @@ final readonly class HeaderAuth implements AuthenticatorInterface
         }
     }
 
+    #[\Override]
     public function apply(HttpRequest $request): HttpRequest
     {
         return $request->markSensitiveHeader($this->header)->header($this->header, $this->value);

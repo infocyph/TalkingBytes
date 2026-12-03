@@ -47,6 +47,7 @@ final readonly class SmtpTransport implements EmailTransport
     }
 
     /** @throws \LogicException */
+    #[\Override]
     public function send(EmailMessage $message): CommunicationResult
     {
         $message = $message->prepare();

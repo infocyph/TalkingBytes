@@ -30,6 +30,7 @@ final readonly class FallbackEmailTransport implements EmailTransport
         );
     }
 
+    #[\Override]
     public function send(EmailMessage $message): CommunicationResult
     {
         return $this->composite->send($message);

@@ -21,6 +21,7 @@ final readonly class CompositeEmailTransport implements EmailTransport
         private ?OperationDeadline $deadline = null,
     ) {}
 
+    #[\Override]
     public function send(EmailMessage $message): CommunicationResult
     {
         $attemptedTransports = [];

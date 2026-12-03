@@ -15,6 +15,7 @@ final readonly class HmacSha256Signer implements RequestSigner
         }
     }
 
+    #[\Override]
     public function sign(string $payload): string
     {
         return hash_hmac('sha256', $payload, $this->secret);

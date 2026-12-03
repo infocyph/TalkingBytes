@@ -14,6 +14,7 @@ final readonly class CallableEventDispatcher implements EventDispatcher
     /**
      * @param array<string, mixed> $payload
      */
+    #[\Override]
     public function dispatch(string $event, array $payload = []): void
     {
         $listener = $this->listener;

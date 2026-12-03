@@ -31,6 +31,7 @@ final readonly class RawEmailParser implements EmailParser
      *
      * @throws EmailParseException
      */
+    #[\Override]
     public function parse(string $rawEmail, array $metadata = []): ParsedEmail
     {
         if (strlen($rawEmail) > $this->limits->maxMessageBytes) {

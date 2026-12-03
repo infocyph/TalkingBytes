@@ -25,6 +25,7 @@ final class SpoolEmailTransport extends AbstractRawEmailTransport implements Ema
         );
     }
 
+    #[\Override]
     public function send(EmailMessage $message): CommunicationResult
     {
         $message = $message->prepare();

@@ -11,6 +11,7 @@ final readonly class StaticDkimPublicKeyResolver implements DkimPublicKeyResolve
      */
     public function __construct(private array $records) {}
 
+    #[\Override]
     public function resolve(string $domain, string $selector): ?string
     {
         $recordName = strtolower(sprintf('%s._domainkey.%s', trim($selector), trim($domain)));

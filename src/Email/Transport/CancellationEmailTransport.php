@@ -15,6 +15,7 @@ final readonly class CancellationEmailTransport implements EmailTransport
         private CancellationSignal $cancellation,
     ) {}
 
+    #[\Override]
     public function send(EmailMessage $message): CommunicationResult
     {
         if ($this->cancellation->isRequested()) {

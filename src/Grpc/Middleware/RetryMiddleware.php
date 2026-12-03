@@ -31,6 +31,7 @@ final readonly class RetryMiddleware implements GrpcMiddleware
         $this->sleeper = $sleeper ?? Sleeper::system();
     }
 
+    #[\Override]
     public function handle(GrpcRequest $request, Closure $next): CommunicationResult
     {
         if (!$request->retrySafe()) {

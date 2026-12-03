@@ -32,6 +32,7 @@ final class InMemoryWebhookReplayStore implements WebhookReplayStore
         $this->clock = $clock ?? Clock::system();
     }
 
+    #[\Override]
     public function claim(string $namespace, string $deliveryId, int $ttlSeconds): bool
     {
         WebhookNameGuard::assertNamespace($namespace);

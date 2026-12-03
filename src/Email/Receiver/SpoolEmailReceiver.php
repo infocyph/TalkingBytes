@@ -58,6 +58,7 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
         return $this->readNext(consume: false);
     }
 
+    #[\Override]
     public function receive(): ?ParsedEmail
     {
         return $this->receiveParsed();

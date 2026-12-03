@@ -59,6 +59,7 @@ final readonly class HttpRetryPolicy implements RetryPolicy
         );
     }
 
+    #[\Override]
     public function decide(RetryContext $context): RetryDecision
     {
         if ($context->attempt >= $this->maxAttempts) {

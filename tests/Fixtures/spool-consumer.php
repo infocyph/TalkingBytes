@@ -23,6 +23,7 @@ $parser = new class($mode, $marker) implements EmailParser
         private string $marker,
     ) {}
 
+    #[\Override]
     public function parse(string $rawEmail, array $metadata = []): ParsedEmail
     {
         if ($this->marker !== '') {

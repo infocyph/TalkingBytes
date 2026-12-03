@@ -37,6 +37,7 @@ final readonly class CurlTransport implements HttpTransport
         $this->clock = $clock ?? Clock::system();
     }
 
+    #[\Override]
     public function send(HttpRequest $request): CommunicationResult
     {
         $request = $this->prepareCookieContext($request);

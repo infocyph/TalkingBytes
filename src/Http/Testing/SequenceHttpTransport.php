@@ -28,6 +28,7 @@ final class SequenceHttpTransport implements HttpTransport
         return $this;
     }
 
+    #[\Override]
     public function send(HttpRequest $request): CommunicationResult
     {
         $this->sentRequests[] = $request;

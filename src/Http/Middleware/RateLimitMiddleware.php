@@ -14,6 +14,7 @@ final readonly class RateLimitMiddleware implements HttpMiddleware
 {
     public function __construct(private RateLimiter $rateLimiter) {}
 
+    #[\Override]
     public function handle(HttpRequest $request, Closure $next): CommunicationResult
     {
         $this->rateLimiter->assertCanProceed();
