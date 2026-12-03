@@ -8,6 +8,7 @@ use InvalidArgumentException;
 
 final class MailboxFlagGuard
 {
+    /** @throws InvalidArgumentException */
     public static function assertValid(string $flag): void
     {
         if (preg_match('/[\x00-\x1F\x7F]/', $flag) === 1) {

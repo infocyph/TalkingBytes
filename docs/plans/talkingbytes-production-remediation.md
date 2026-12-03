@@ -75,3 +75,6 @@ Targeted 55 PHPStan diagnostics in DKIM, MIME parser, spool, message and SMTP fi
 
 ### B05F
 Run 47121917746: PHPStan 229 (-127 since prior measurement), Psalm 1295 (-96), six QA lanes green. Targeted 75 direct and propagated exception diagnostics in configuration, attachment, signing, spool and webhook boundaries with 31 precise method annotations. Hosted verification pending.
+
+### B05G
+Targeted 71 current mailbox, header and attachment direct/propagated exception diagnostics with 38 exact method contracts. No broad Throwable annotation or runtime change. Hosted verification pending.

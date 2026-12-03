@@ -66,6 +66,7 @@ final class Pop3SocketTransport implements Pop3Transport
         return $this->capabilities;
     }
 
+    /** @throws MailboxConnectionException */
     #[\Override]
     public function connect(): void
     {
@@ -251,6 +252,8 @@ final class Pop3SocketTransport implements Pop3Transport
     /**
      * @param callable(string):void $onEvent
      * @param null|callable():bool $shouldStop
+     *
+     * @throws MailboxProtocolException
      */
     #[\Override]
     public function watch(callable $onEvent, int $timeoutSeconds = 30, ?callable $shouldStop = null): void
@@ -355,6 +358,7 @@ final class Pop3SocketTransport implements Pop3Transport
         }
     }
 
+    /** @throws MailboxConnectionException */
     private function negotiateStartTls(): void
     {
         $mustUseTls = match ($this->config->security) {
@@ -383,6 +387,7 @@ final class Pop3SocketTransport implements Pop3Transport
         $this->refreshCapabilities();
     }
 
+    /** @throws MailboxConnectionException */
     private function readLine(): string
     {
         return $this->readLineUntil($this->commandDeadline());
@@ -413,6 +418,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @return list<string>
      *
      * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
      */
     private function readMultilineResponse(?OperationDeadline $deadline = null): array
     {
@@ -446,6 +453,10 @@ final class Pop3SocketTransport implements Pop3Transport
         }
     }
 
+    /**
+     * @throws MailboxConnectionException
+     * @throws MailboxProtocolException
+     */
     private function refreshCapabilities(): void
     {
         $deadline = $this->commandDeadline();
@@ -503,6 +514,8 @@ final class Pop3SocketTransport implements Pop3Transport
 
     /**
      * @return list<string>
+     *
+     * @throws MailboxProtocolException
      */
     private function runMultilineCommand(string $command, string $stage): array
     {
@@ -518,6 +531,7 @@ final class Pop3SocketTransport implements Pop3Transport
         }
     }
 
+    /** @throws MailboxConnectionException */
     private function runSingleCommand(string $command, ?OperationDeadline $deadline = null): string
     {
         $this->assertExecutionAllowed();

@@ -52,6 +52,7 @@ final readonly class EmailHeaders
         $this->validateCustomHeaders();
     }
 
+    /** @throws MissingMessageDataException */
     public function assertCanSend(): void
     {
         if (trim($this->subject) === '') {
@@ -210,6 +211,7 @@ final readonly class EmailHeaders
         return $this->copy(['subject' => $subject]);
     }
 
+    /** @throws InvalidArgumentException */
     private function assertNotStructuralHeader(string $name): void
     {
         if (in_array(strtolower(trim($name)), self::STRUCTURAL_HEADERS, true)) {
@@ -266,6 +268,8 @@ final readonly class EmailHeaders
 
     /**
      * @return string|list<string>
+     *
+     * @throws InvalidArgumentException
      */
     private function normalizeCustomHeaderValue(mixed $value, string $key): string|array
     {
@@ -302,6 +306,8 @@ final readonly class EmailHeaders
     /**
      * @param array<mixed> $values
      * @return list<string>
+     *
+     * @throws InvalidArgumentException
      */
     private function normalizeStringList(array $values, string $key): array
     {
@@ -339,6 +345,8 @@ final readonly class EmailHeaders
      * @param array<string, mixed> $overrides
      * @param array<string, string|list<string>> $current
      * @return array<string, string|list<string>>
+     *
+     * @throws InvalidArgumentException
      */
     private function overrideCustomHeaders(array $overrides, string $key, array $current): array
     {
@@ -461,6 +469,8 @@ final readonly class EmailHeaders
 
     /**
      * @param array<string, mixed> $overrides
+     *
+     * @throws InvalidArgumentException
      */
     private function overrideValue(
         array $overrides,
@@ -524,6 +534,7 @@ final readonly class EmailHeaders
         }
     }
 
+    /** @throws InvalidArgumentException */
     private function validateDsnEnvelopeId(): void
     {
         if ($this->dsnEnvelopeId === null || $this->dsnEnvelopeId === '') {

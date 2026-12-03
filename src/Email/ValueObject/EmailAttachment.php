@@ -57,7 +57,11 @@ final readonly class EmailAttachment
         );
     }
 
-    /** @throws AttachmentException */
+    /**
+     * @throws AttachmentException
+     *
+     * @throws InvalidArgumentException
+     */
     public static function fromPath(
         string $path,
         ?string $name = null,
@@ -202,6 +206,7 @@ final readonly class EmailAttachment
         throw new AttachmentException(sprintf('Attachment source unavailable: %s', $this->name));
     }
 
+    /** @throws InvalidArgumentException */
     private static function assertCommonFields(
         string $name,
         string $mimeType,

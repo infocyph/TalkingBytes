@@ -67,6 +67,7 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         return sprintf('("CONTENT-TYPE" "%s" "CONTENT-DISPOSITION" "%s")', $contentType, $normalizedDisposition);
     }
 
+    /** @throws MailboxProtocolException */
     #[\Override]
     public function close(string $folder): void
     {
@@ -232,6 +233,7 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         );
     }
 
+    /** @throws MailboxProtocolException */
     #[\Override]
     public function renameFolder(string $folder, string $targetFolder): void
     {
@@ -297,6 +299,7 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         return new MailboxStatus($messages, 0, $unseen);
     }
 
+    /** @throws MailboxProtocolException */
     #[\Override]
     public function subscribeFolder(string $folder): void
     {
@@ -305,6 +308,7 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         }
     }
 
+    /** @throws MailboxProtocolException */
     #[\Override]
     public function unsubscribeFolder(string $folder): void
     {
@@ -316,6 +320,8 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
     /**
      * @param callable(string):void $onEvent
      * @param null|callable():bool $shouldStop
+     *
+     * @throws MailboxProtocolException
      */
     #[\Override]
     public function watch(string $folder, callable $onEvent, int $timeoutSeconds = 30, ?callable $shouldStop = null): void
@@ -354,6 +360,7 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         $this->flags[$folder][$uid] ??= [];
     }
 
+    /** @throws MailboxProtocolException */
     private function ensureMessageExists(string $folder, int $uid): void
     {
         if (array_key_exists($folder, $this->messages) && array_key_exists($uid, $this->messages[$folder])) {
