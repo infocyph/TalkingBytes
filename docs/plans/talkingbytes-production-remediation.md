@@ -63,3 +63,6 @@ Run 47119946422: PHPStan 356 (down 81), Psalm 1391 (down 76), all six QA lanes g
 
 ### B05D
 Targeted 66 direct attachment, DKIM and SMTP exception findings using 34 method-level throws contracts. Existing security and input guards remain intact; hosted verification pending.
+
+### B05E
+Targeted 69 direct gRPC metadata/invocation, configuration, upload/curl and sendmail exception findings with 43 exact method-level throws contracts. Reflection and generic rethrows remain for separate call-graph review. Hosted verification pending.

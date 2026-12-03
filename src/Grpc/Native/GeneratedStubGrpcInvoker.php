@@ -166,6 +166,7 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         };
     }
 
+    /** @throws RuntimeException */
     private function assertNotCancelled(): void
     {
         if ($this->cancellation?->isRequested() === true) {
@@ -186,6 +187,7 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         }
     }
 
+    /** @throws RuntimeException */
     private function drainInboundStream(mixed $call, callable $onMessage): void
     {
         if (!is_object($call)) {
@@ -324,6 +326,7 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         return $metadata;
     }
 
+    /** @throws RuntimeException */
     private function finalizeCall(mixed $call): NativeGrpcResult
     {
         if (!is_object($call) || !method_exists($call, 'wait')) {
@@ -355,6 +358,7 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         );
     }
 
+    /** @throws RuntimeException */
     private function finalizeStreamingCall(mixed $call): NativeGrpcResult
     {
         if (!is_object($call) || !method_exists($call, 'getStatus')) {
@@ -371,6 +375,7 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         );
     }
 
+    /** @throws RuntimeException */
     private function finishClientWrites(mixed $call): void
     {
         if (!is_object($call)) {
@@ -388,6 +393,7 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         }
     }
 
+    /** @throws RuntimeException */
     private function invokeStreamOpen(string $method, GrpcMetadata $headers, ?float $deadlineSeconds): mixed
     {
         $methodName = $this->resolveMethodName($method);
@@ -410,6 +416,8 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
 
     /**
      * @param list<mixed> $args
+     *
+     * @throws RuntimeException
      */
     private function invokeStubMethod(string $methodName, array $args): mixed
     {
@@ -427,6 +435,8 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
     /**
      * @param array<array-key, mixed> $methodMap
      * @return array<string, string>
+     *
+     * @throws InvalidArgumentException
      */
     private function normalizeMethodMap(ReflectionObject $reflection, array $methodMap): array
     {
@@ -494,6 +504,8 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
 
     /**
      * @param iterable<mixed> $messages
+     *
+     * @throws RuntimeException
      */
     private function writeMessages(mixed $call, iterable $messages): void
     {

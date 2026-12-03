@@ -56,6 +56,7 @@ final class UploadHandleManager
         return $metadata;
     }
 
+    /** @throws InvalidArgumentException */
     public static function prepareSignedSnapshot(HttpRequest $request): HttpRequest
     {
         $metadata = $request->metadata;
@@ -119,6 +120,8 @@ final class UploadHandleManager
     /**
      * @param resource $source
      * @param resource $snapshot
+     *
+     * @throws InvalidArgumentException
      */
     private static function copyUploadBytes(mixed $source, mixed $snapshot, int $size): void
     {
@@ -139,6 +142,8 @@ final class UploadHandleManager
     /**
      * @param resource $snapshot
      * @param resource|null $uploadStream
+     *
+     * @throws InvalidArgumentException
      */
     private static function copyUploadToSnapshot(
         HttpRequest $request,
@@ -167,6 +172,8 @@ final class UploadHandleManager
     /**
      * @param resource|null $uploadStream
      * @return array{0: resource, 1: bool, 2: int}
+     *
+     * @throws InvalidArgumentException
      */
     private static function openUploadSource(HttpRequest $request, ?string $uploadPath, mixed $uploadStream): array
     {
@@ -193,6 +200,8 @@ final class UploadHandleManager
 
     /**
      * @param resource $source
+     *
+     * @throws InvalidArgumentException
      */
     private static function restoreUploadSource(mixed $source, bool $closeSource, int $originalOffset): void
     {

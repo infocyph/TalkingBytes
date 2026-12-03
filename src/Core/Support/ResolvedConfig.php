@@ -10,6 +10,8 @@ final class ResolvedConfig
 {
     /**
      * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
      */
     public static function bool(array $config, string $key, bool $default, string $context): bool
     {
@@ -42,6 +44,8 @@ final class ResolvedConfig
 
     /**
      * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
      */
     public static function float(array $config, string $key, float $default, string $context): float
     {
@@ -59,6 +63,8 @@ final class ResolvedConfig
 
     /**
      * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
      */
     public static function int(array $config, string $key, int $default, string $context): int
     {
@@ -81,6 +87,7 @@ final class ResolvedConfig
         ));
     }
 
+    /** @throws InvalidArgumentException */
     public static function nullableInt(mixed $value, string $key, string $context): ?int
     {
         if ($value === null || $value === '') {
@@ -108,6 +115,8 @@ final class ResolvedConfig
     /**
      * @param array<string, mixed> $config
      * @return array<string, mixed>
+     *
+     * @throws InvalidArgumentException
      */
     public static function section(
         array $config,
@@ -149,6 +158,8 @@ final class ResolvedConfig
     /**
      * @param array<string, mixed> $config
      * @return list<array<string, mixed>>
+     *
+     * @throws InvalidArgumentException
      */
     public static function sections(array $config, string $key, string $context): array
     {
@@ -185,6 +196,8 @@ final class ResolvedConfig
 
     /**
      * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
      */
     public static function string(
         array $config,

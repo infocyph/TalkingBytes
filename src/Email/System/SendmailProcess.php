@@ -53,6 +53,8 @@ final class SendmailProcess
 
     /**
      * @param list<string> $command
+     *
+     * @throws RuntimeException
      */
     public static function start(
         array $command,
@@ -153,6 +155,7 @@ final class SendmailProcess
         }
     }
 
+    /** @throws RuntimeException */
     public function write(string $chunk): void
     {
         if ($chunk === '') {
@@ -250,6 +253,7 @@ final class SendmailProcess
         return $buffer . substr($chunk, 0, self::MAX_DIAGNOSTIC_BYTES - strlen($buffer));
     }
 
+    /** @throws RuntimeException */
     private function assertActive(): void
     {
         if ($this->cancellation?->isRequested() === true) {
@@ -293,6 +297,8 @@ final class SendmailProcess
 
     /**
      * @return resource
+     *
+     * @throws RuntimeException
      */
     private function pipe(int $index): mixed
     {
@@ -306,6 +312,8 @@ final class SendmailProcess
 
     /**
      * @return resource
+     *
+     * @throws RuntimeException
      */
     private function requireProcess(): mixed
     {

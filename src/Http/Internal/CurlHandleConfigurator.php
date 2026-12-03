@@ -112,6 +112,7 @@ final class CurlHandleConfigurator
         return $seconds * 1000;
     }
 
+    /** @throws InvalidArgumentException */
     private function applyBodyAndContentType(HttpRequest $request, \CurlHandle $handle): HttpRequest
     {
         if (isset($request->metadata['upload_file_path']) || isset($request->metadata['upload_stream'])) {
@@ -161,6 +162,7 @@ final class CurlHandleConfigurator
         ]);
     }
 
+    /** @throws InvalidArgumentException */
     private function applyTimeouts(\CurlHandle $handle, HttpRequest $request): void
     {
         $deadline = $request->operationDeadline();
@@ -182,6 +184,7 @@ final class CurlHandleConfigurator
         $this->setOption($handle, CURLOPT_CONNECTTIMEOUT_MS, $connectTimeoutMs, 'Unable to configure cURL connection timeout.');
     }
 
+    /** @throws InvalidArgumentException */
     private function applyUpload(HttpRequest $request, \CurlHandle $handle): HttpRequest
     {
         $uploadPath = $request->metadata['upload_file_path'] ?? null;
@@ -230,7 +233,11 @@ final class CurlHandleConfigurator
         ]);
     }
 
-    /** @return resource */
+    /**
+     * @return resource
+     *
+     * @throws InvalidArgumentException
+     */
     private function openUploadResource(HttpRequest $request, mixed $uploadPath, mixed $uploadStream): mixed
     {
         if (is_string($uploadPath)) {
@@ -252,6 +259,8 @@ final class CurlHandleConfigurator
     /**
      * @param resource $resource
      * @return resource
+     *
+     * @throws InvalidArgumentException
      */
     private function rewindUploadResource(HttpRequest $request, mixed $resource): mixed
     {
@@ -263,6 +272,7 @@ final class CurlHandleConfigurator
         return $resource;
     }
 
+    /** @throws InvalidArgumentException */
     private function setOption(\CurlHandle $handle, int $option, mixed $value, string $error): void
     {
         if (!curl_setopt($handle, $option, $value)) {
@@ -279,6 +289,7 @@ final class CurlHandleConfigurator
         $this->setOption($handle, $option, $value, 'Unable to configure an optional cURL string option.');
     }
 
+    /** @throws InvalidArgumentException */
     private function setRequiredStringOption(\CurlHandle $handle, int $option, string $value, string $error): void
     {
         if ($value === '') {

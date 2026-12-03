@@ -21,6 +21,8 @@ final readonly class GrpcMetadata
 
     /**
      * @param array<array-key, mixed> $headers
+     *
+     * @throws InvalidArgumentException
      */
     public function __construct(array $headers = [])
     {
@@ -49,6 +51,8 @@ final readonly class GrpcMetadata
 
     /**
      * @return list<string>
+     *
+     * @throws InvalidArgumentException
      */
     public function binaryValues(string $name): array
     {
@@ -87,6 +91,8 @@ final readonly class GrpcMetadata
 
     /**
      * @return list<string>
+     *
+     * @throws InvalidArgumentException
      */
     public function values(string $name): array
     {
@@ -106,6 +112,8 @@ final readonly class GrpcMetadata
 
     /**
      * @param list<string> $values
+     *
+     * @throws InvalidArgumentException
      */
     public function with(string $name, array $values): self
     {
@@ -129,6 +137,8 @@ final readonly class GrpcMetadata
 
     /**
      * @param list<string> $values
+     *
+     * @throws InvalidArgumentException
      */
     public function withBinary(string $name, array $values): self
     {
@@ -146,6 +156,7 @@ final readonly class GrpcMetadata
         return new self($headers);
     }
 
+    /** @throws InvalidArgumentException */
     public function withBinaryValue(string $name, string $value): self
     {
         $normalizedName = self::normalizeHeaderName($name);
@@ -159,6 +170,7 @@ final readonly class GrpcMetadata
         return $this->appendValue($normalizedName, $value);
     }
 
+    /** @throws InvalidArgumentException */
     public function withValue(string $name, string $value): self
     {
         $normalizedName = self::normalizeHeaderName($name);
@@ -174,6 +186,7 @@ final readonly class GrpcMetadata
         return $this->appendValue($normalizedName, $value);
     }
 
+    /** @throws InvalidArgumentException */
     private static function assertHeaderValue(string $value, string $name): void
     {
         if (strlen($value) > self::MAX_VALUE_BYTES) {
@@ -197,6 +210,7 @@ final readonly class GrpcMetadata
         return str_ends_with($name, '-bin');
     }
 
+    /** @throws InvalidArgumentException */
     private static function normalizeHeaderName(string $name): string
     {
         $normalized = strtolower($name);
@@ -222,6 +236,8 @@ final readonly class GrpcMetadata
     /**
      * @param list<mixed> $values
      * @return list<string>
+     *
+     * @throws InvalidArgumentException
      */
     private static function validatedValues(array $values, string $normalizedName, int &$totalBytes): array
     {
