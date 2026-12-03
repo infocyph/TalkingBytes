@@ -35,7 +35,7 @@ final class TalkingBytesNativeIntegrationStub
     private object $stub;
 
     /** @throws \RuntimeException */
-    public function __construct(string $target)
+    public function __construct(string $target, bool $tls = false, ?string $rootCertificate = null)
     {
         $credentials = 'Grpc\\ChannelCredentials';
 
@@ -45,7 +45,7 @@ final class TalkingBytesNativeIntegrationStub
 
         $this->stub = (new ReflectionClass(talkingBytesNativeDependency('Grpc\\BaseStub')))->newInstance(
             $target,
-            ['credentials' => $credentials::createInsecure()],
+            ['credentials' => $tls ? $credentials::createSsl($rootCertificate) : $credentials::createInsecure()],
         );
     }
 
@@ -133,6 +133,23 @@ final class TalkingBytesNativeIntegrationStub
     }
 
     /**
+     * @param array<string, list<string>> $metadata
+     * @param array<string, mixed> $options
+     *
+     * @throws RuntimeException
+     */
+    public function Unimplemented(mixed $argument, array $metadata = [], array $options = []): object
+    {
+        return $this->invokeBase('_simpleRequest', [
+            '/talkingbytes.Integration/Unimplemented',
+            $argument,
+            ['Google\\Protobuf\\GPBEmpty', 'decode'],
+            $metadata,
+            $options,
+        ]);
+    }
+
+    /**
      * @param list<mixed> $arguments
      *
      * @throws \RuntimeException
@@ -156,6 +173,7 @@ final class TalkingBytesNativeGrpcServer
         private array $pipes,
         private string $directory,
         public readonly int $port,
+        private readonly bool $tls,
     ) {}
 
     public function __destruct()
@@ -170,18 +188,21 @@ final class TalkingBytesNativeGrpcServer
      *
      * @throws \RuntimeException
      */
-    public function client(?CancellationSignal $cancellation = null): GrpcClient
-    {
+    public function client(
+        ?CancellationSignal $cancellation = null,
+        ?string $rootCertificate = null,
+        string $host = '127.0.0.1',
+    ): GrpcClient {
         return GrpcClient::usingGeneratedStub(
-            $this->stub(),
+            $this->stub($rootCertificate, $host),
             cancellation: $cancellation,
         );
     }
 
     /** @throws RuntimeException */
-    public function stub(): TalkingBytesNativeIntegrationStub
+    public function stub(?string $rootCertificate = null, string $host = '127.0.0.1'): TalkingBytesNativeIntegrationStub
     {
-        return new TalkingBytesNativeIntegrationStub('127.0.0.1:' . $this->port);
+        return new TalkingBytesNativeIntegrationStub($host . ':' . $this->port, $this->tls, $rootCertificate);
     }
 
     /**
@@ -189,7 +210,7 @@ final class TalkingBytesNativeGrpcServer
      *
      * @throws \Throwable
      */
-    public static function start(): self
+    public static function start(bool $tls = false): self
     {
         $directory = sys_get_temp_dir() . '/tb-grpc-native-' . bin2hex(random_bytes(6));
         if (!mkdir($directory, 0700, true) && !is_dir($directory)) {
@@ -204,7 +225,7 @@ final class TalkingBytesNativeGrpcServer
             default => throw new InvalidArgumentException('Native integration requires python or python3 on PATH.'),
         };
         $process = proc_open(
-            [$python, __DIR__ . '/Fixtures/grpc-native-server.py', $ready],
+            [$python, __DIR__ . '/Fixtures/grpc-native-server.py', $ready, $tls ? 'tls' : 'cleartext'],
             [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
             $pipes,
         );
@@ -227,7 +248,7 @@ final class TalkingBytesNativeGrpcServer
             throw $exception;
         }
 
-        return new self($process, $pipes, $directory, $port);
+        return new self($process, $pipes, $directory, $port, $tls);
     }
 
     /**
@@ -424,6 +445,36 @@ it('propagates real native grpc deadlines and cancellation cleanup', function ()
         expect($cancelResult->successful)->toBeFalse();
         expect($cancelResult->error)->toContain('cancelled');
         expect($messages)->toBe(1);
+    } finally {
+        $server->stop();
+    }
+});
+
+it('qualifies native grpc TLS trust hostname and unimplemented status', function (): void {
+    $root = file_get_contents(__DIR__ . '/../build/grpc-native-tls/ca.pem');
+    Assert::assertIsString($root);
+    $server = TalkingBytesNativeGrpcServer::start(tls: true);
+
+    try {
+        $request = new GrpcRequest('Integration/Unary', talkingBytesNativeEmptyMessage(), deadlineSeconds: 2.0);
+        $trusted = $server->client(rootCertificate: $root, host: 'localhost')->send($request);
+        expect($trusted->successful)->toBeTrue();
+        Assert::assertInstanceOf(GrpcResponse::class, $trusted->response);
+        expect($trusted->response->trailers->first('x-trailer'))->toBe('unary-end');
+
+        $untrusted = $server->client(host: 'localhost')->send($request);
+        expect($untrusted->successful)->toBeFalse()
+            ->and($untrusted->statusCode)->toBe(14);
+
+        $wrongHost = $server->client(rootCertificate: $root)->send($request);
+        expect($wrongHost->successful)->toBeFalse()
+            ->and($wrongHost->statusCode)->toBe(14);
+
+        $unimplemented = $server->client(rootCertificate: $root, host: 'localhost')->send(
+            new GrpcRequest('Integration/Unimplemented', talkingBytesNativeEmptyMessage(), deadlineSeconds: 2.0),
+        );
+        expect($unimplemented->successful)->toBeFalse()
+            ->and($unimplemented->statusCode)->toBe(12);
     } finally {
         $server->stop();
     }

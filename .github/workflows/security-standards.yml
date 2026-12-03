@@ -398,6 +398,24 @@ jobs:
           }
           '
 
+      - name: Create ephemeral native gRPC TLS fixture
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p build/grpc-native-tls
+          cd build/grpc-native-tls
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 \
+            -subj '/CN=TalkingBytes Integration CA' \
+            -addext 'basicConstraints=critical,CA:TRUE' \
+            -addext 'keyUsage=critical,keyCertSign,cRLSign' \
+            -keyout ca.key -out ca.pem
+          openssl req -new -newkey rsa:2048 -nodes \
+            -subj '/CN=localhost' -keyout server.key -out server.csr
+          printf '%s\n' 'subjectAltName=DNS:localhost' 'extendedKeyUsage=serverAuth' > server.ext
+          openssl x509 -req -in server.csr -CA ca.pem -CAkey ca.key \
+            -CAcreateserial -days 1 -extfile server.ext -out server.pem
+          openssl verify -CAfile ca.pem server.pem
+
       - name: Run native gRPC interoperability tests
         env:
           RUN_GRPC_NATIVE_INTEGRATION: "1"
