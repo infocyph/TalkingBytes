@@ -37,14 +37,13 @@ final class TalkingBytesNativeIntegrationStub
     /** @throws \RuntimeException */
     public function __construct(string $target)
     {
-        $baseStub = 'Grpc\\BaseStub';
         $credentials = 'Grpc\\ChannelCredentials';
 
-        if (!class_exists($baseStub) || !class_exists($credentials)) {
+        if (!class_exists($credentials)) {
             throw new RuntimeException('Native gRPC dependencies are unavailable.');
         }
 
-        $this->stub = (new ReflectionClass(talkingBytesNativeDependency($baseStub)))->newInstance(
+        $this->stub = (new ReflectionClass(talkingBytesNativeDependency('Grpc\\BaseStub')))->newInstance(
             $target,
             ['credentials' => $credentials::createInsecure()],
         );
@@ -174,9 +173,15 @@ final class TalkingBytesNativeGrpcServer
     public function client(?CancellationSignal $cancellation = null): GrpcClient
     {
         return GrpcClient::usingGeneratedStub(
-            new TalkingBytesNativeIntegrationStub('127.0.0.1:' . $this->port),
+            $this->stub(),
             cancellation: $cancellation,
         );
+    }
+
+    /** @throws RuntimeException */
+    public function stub(): TalkingBytesNativeIntegrationStub
+    {
+        return new TalkingBytesNativeIntegrationStub('127.0.0.1:' . $this->port);
     }
 
     /**
@@ -331,6 +336,11 @@ it('interoperates with real grpc php call objects for all four call shapes', fun
     try {
         $client = $server->client();
         $empty = talkingBytesNativeEmptyMessage();
+
+        $directCall = $server->stub()->Unary($empty, options: ['timeout' => 2_000_000]);
+        $directResult = (new ReflectionMethod($directCall, 'wait'))->invoke($directCall);
+        Assert::assertIsArray($directResult);
+        expect($directResult[0] ?? null)->toBeInstanceOf($empty::class);
 
         $unary = $client->send(new GrpcRequest(
             method: 'Integration/Unary',

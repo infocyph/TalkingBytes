@@ -8,6 +8,7 @@ use Infocyph\Runwire\Runtime\Enum\RuntimeDriver;
 use Infocyph\Runwire\RuntimeCapabilities;
 use Infocyph\Runwire\RuntimeContext;
 use Infocyph\TalkingBytes\Core\Event\CallableEventDispatcher;
+use Infocyph\TalkingBytes\Core\Support\Sleeper;
 use Infocyph\TalkingBytes\Email\Config\Pop3Config;
 use Infocyph\TalkingBytes\Email\EmailMailboxFactory;
 use Infocyph\TalkingBytes\Email\Enum\Pop3Security;
@@ -16,6 +17,7 @@ use Infocyph\TalkingBytes\Email\Exception\MailboxConnectionException;
 use Infocyph\TalkingBytes\Email\Exception\MailboxProtocolException;
 use Infocyph\TalkingBytes\Email\Mailbox\MailboxSearch;
 use Infocyph\TalkingBytes\Email\Mailbox\Pop3Mailbox;
+use Infocyph\TalkingBytes\Email\Mailbox\Pop3SocketTransport;
 use Infocyph\TalkingBytes\Email\Mailbox\Pop3Transport;
 use PHPUnit\Framework\SkippedWithMessageException;
 
@@ -648,4 +650,42 @@ it('lists message refs without uidl when server does not advertise capability', 
     expect($refs)->toHaveCount(1);
     expect($refs[0]->uid)->toBe(1);
     expect($refs[0]->externalId)->toBeNull();
+});
+
+it('polls POP3 using the injected wait and stops after the observed status', function (): void {
+    $server = FakePop3ServerProcess::start([
+        'expect' => [
+            ['regex' => '/^CAPA$/', 'multiline' => ['UIDL']],
+            ['regex' => '/^USER user$/'],
+            ['regex' => '/^PASS pass$/'],
+            ['regex' => '/^STAT$/', 'text' => '2 456'],
+            ['regex' => '/^QUIT$/'],
+        ],
+    ]);
+    $state = new class
+    {
+        /** @var list<string> */
+        public array $events = [];
+
+        /** @var list<int> */
+        public array $waits = [];
+    };
+    $transport = new Pop3SocketTransport(
+        new Pop3Config('127.0.0.1', port: $server->port, security: Pop3Security::None, username: 'user', password: 'pass'),
+        sleeper: new Sleeper(static function (int $microseconds) use ($state): void {
+            $state->waits[] = $microseconds;
+        }),
+    );
+
+    try {
+        $transport->watch(static function (string $line) use ($state): void {
+            $state->events[] = $line;
+        }, 2, static fn(): bool => $state->events !== []);
+        $transport->logout();
+        expect($state->events)->toBe(['+OK 2 messages'])
+            ->and($state->waits)->toBe([250000])
+            ->and($server->transcript()['mismatches'])->toBe([]);
+    } finally {
+        $server->stop();
+    }
 });

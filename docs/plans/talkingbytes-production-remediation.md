@@ -285,3 +285,6 @@ Extend the independently verified Dovecot lane with a fresh TLS-only peer, local
 
 ### B05AL / B04Q
 Run 47162230351 at 19b2022: six QA, three benchmarks, Dovecot including TLS and IDLE (job 144452920328), Mailpit, Runwire, docs and coldness passed; PHPStan 3 (test-only), Psalm 56. Map 21 actual arbitrary-collaborator exception propagation sites to existing method contracts. Keep the IDLE arrival assertion and use explicit mutable callback state; remove redundant type assertions on already typed request queue elements. Hosted verification pending.
+
+### B15B / B08C / B13C
+Exercise representative PHPBench subjects in QA and real POP3 watch polling with injected wait, event and stop assertions. Direct native gRPC unary call provides an independent positive control for the generated-stub adapter. Keep public legacy exception and body-type compatibility declarations explicitly documented as API rather than deleting or finalizing extension types solely for unused-code diagnostics. Hosted verification pending.
