@@ -321,7 +321,7 @@ final readonly class EmailHeaders
         $normalized = [];
 
         foreach ($value as $item) {
-            $normalized[] = (string) $item;
+            $normalized[] = $item;
         }
 
         return $normalized;

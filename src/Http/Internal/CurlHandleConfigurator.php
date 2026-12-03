@@ -34,9 +34,7 @@ final class CurlHandleConfigurator
             $this->applyTimeouts($handle, $resolvedRequest);
             $this->setOption($handle, CURLOPT_SSL_VERIFYPEER, $resolvedRequest->options->verifyPeer, 'Unable to configure cURL TLS peer verification.');
             $this->setOption($handle, CURLOPT_SSL_VERIFYHOST, $resolvedRequest->options->verifyHost ? 2 : 0, 'Unable to configure cURL TLS host verification.');
-            if ($pinnedResolution !== null) {
-                $this->setOption($handle, CURLOPT_RESOLVE, [$pinnedResolution], 'Unable to pin the validated cURL DNS resolution.');
-            }
+            $this->applyPinnedResolution($handle, $pinnedResolution);
 
             if (($resolvedRequest->metadata['security_block_private_networks'] ?? false) === true) {
                 $this->setOption($handle, CURLOPT_PROXY, '', 'Unable to disable inherited cURL proxy.');
@@ -165,6 +163,14 @@ final class CurlHandleConfigurator
             ...$resolvedRequest->metadata,
             '_multipart_temp_paths' => $temporaryPaths,
         ]);
+    }
+
+    /** @throws InvalidArgumentException */
+    private function applyPinnedResolution(\CurlHandle $handle, ?string $pinnedResolution): void
+    {
+        if ($pinnedResolution !== null && !curl_setopt($handle, CURLOPT_RESOLVE, [$pinnedResolution])) {
+            throw new InvalidArgumentException('Unable to pin the validated cURL DNS resolution.');
+        }
     }
 
     /** @throws InvalidArgumentException */

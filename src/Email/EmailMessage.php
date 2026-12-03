@@ -797,7 +797,7 @@ final readonly class EmailMessage
 
         $normalized = [];
         foreach ($value as $item) {
-            $normalized[] = (string) $item;
+            $normalized[] = $item;
         }
 
         return $normalized;

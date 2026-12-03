@@ -392,7 +392,9 @@ final readonly class GrpcClient
                     method: $request->method,
                     messages: $request->messages,
                     headers: $request->headers,
-                    onMessage: $onMessage ?? static function (mixed $message): void {},
+                    onMessage: $onMessage ?? static function (mixed $message): void {
+                        unset($message);
+                    },
                     deadlineSeconds: $request->deadlineSeconds,
                 ),
                 'client' => $invoker->clientStream(

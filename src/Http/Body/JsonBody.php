@@ -14,10 +14,14 @@ final readonly class JsonBody implements HttpBody
     public function __construct(mixed $value, int $flags = 0)
     {
         try {
-            $this->payload = json_encode($value, JSON_THROW_ON_ERROR | $flags);
+            $payload = json_encode($value, JSON_THROW_ON_ERROR | $flags);
         } catch (JsonException $exception) {
             throw new \InvalidArgumentException('Failed to encode JSON request body.', previous: $exception);
         }
+        if (!is_string($payload)) {
+            throw new \InvalidArgumentException('Failed to encode JSON request body.');
+        }
+        $this->payload = $payload;
     }
 
     #[\Override]

@@ -48,7 +48,11 @@ final class SendmailProcess
 
     public function __destruct()
     {
-        $this->close();
+        try {
+            $this->close();
+        } catch (Throwable) {
+            // Explicit close reports failures; destruction cannot propagate them.
+        }
     }
 
     /**
@@ -121,12 +125,14 @@ final class SendmailProcess
 
         $process = $this->process;
         $status = proc_get_status($process);
-        if ($status['running']) {
-            $this->terminate();
+        try {
+            if ($status['running']) {
+                $this->terminate();
+            }
+        } finally {
+            proc_close($process);
+            $this->process = null;
         }
-
-        proc_close($process);
-        $this->process = null;
     }
 
     /**
@@ -371,11 +377,13 @@ final class SendmailProcess
         }
 
         $this->signal(self::GRACEFUL_SIGNAL);
-        $this->sleeper->milliseconds(self::TERMINATION_GRACE_MS);
-
-        $status = proc_get_status($process);
-        if ($status['running']) {
-            $this->signal(self::FORCE_SIGNAL);
+        try {
+            $this->sleeper->milliseconds(self::TERMINATION_GRACE_MS);
+        } finally {
+            $status = proc_get_status($process);
+            if ($status['running']) {
+                $this->signal(self::FORCE_SIGNAL);
+            }
         }
     }
 }
