@@ -87,8 +87,8 @@ it('surfaces closed borrowed Runwire coroutine scopes instead of silently blocki
     $binding = new RunwireBinding($runtime, scope: $closedScope);
     $sleeper = $binding->sleeper();
 
-    expect($sleeper)->not->toBeNull();
-    expect(fn() => $sleeper?->milliseconds(1))
+    \PHPUnit\Framework\Assert::assertNotNull($sleeper);
+    expect(fn() => $sleeper->milliseconds(1))
         ->toThrow(LogicException::class, 'Coroutine scope is already closed.');
 });
 
@@ -143,7 +143,7 @@ it('bounds borrowed Runwire stream readiness without owning the scope', function
         $read = (new CoroutineRuntime())->run(
             static function (CoroutineScope $scope) use ($runtime, $pair, &$events): string {
                 $waiter = (new RunwireBinding($runtime, scope: $scope))->streamWaiter();
-                expect($waiter)->not->toBeNull();
+                \PHPUnit\Framework\Assert::assertNotNull($waiter);
 
                 $scope->spawn(static function () use ($scope, $pair, &$events): void {
                     $scope->sleep(0.02);
@@ -151,7 +151,7 @@ it('bounds borrowed Runwire stream readiness without owning the scope', function
                     $events[] = 'writer';
                 });
 
-                $ready = $waiter?->waitReadable($pair[0], OperationDeadline::after(0.2));
+                $ready = $waiter->waitReadable($pair[0], OperationDeadline::after(0.2));
                 expect($ready)->toBeTrue();
                 $events[] = 'reader';
 

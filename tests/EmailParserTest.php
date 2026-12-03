@@ -375,12 +375,12 @@ it('exposes received attachment helper methods', function (): void {
 
     expect($parsed->hasAttachments())->toBeTrue();
     expect($parsed->attachmentCount())->toBe(1);
-    expect($attachment)->not->toBeNull();
-    expect($attachment?->extension())->toBe('png');
-    expect($attachment?->isImage())->toBeTrue();
-    expect($attachment?->isInline())->toBeTrue();
-    expect($attachment?->safeFilename())->toBe('logo_bad__2x.png');
-    expect($attachment?->contentHash())->toBe(hash('sha256', 'png-bytes'));
+    Assert::assertNotNull($attachment);
+    expect($attachment->extension())->toBe('png');
+    expect($attachment->isImage())->toBeTrue();
+    expect($attachment->isInline())->toBeTrue();
+    expect($attachment->safeFilename())->toBe('logo_bad__2x.png');
+    expect($attachment->contentHash())->toBe(hash('sha256', 'png-bytes'));
 });
 
 it('normalizes unsafe attachment filenames for filesystem use', function (): void {
@@ -407,8 +407,8 @@ it('normalizes unsafe attachment filenames for filesystem use', function (): voi
     $parsed = (new RawEmailParser)->parse($raw);
     $attachment = $parsed->firstAttachment();
 
-    expect($attachment)->not->toBeNull();
-    expect($attachment?->safeFilename())->toBe('passwd');
+    Assert::assertNotNull($attachment);
+    expect($attachment->safeFilename())->toBe('passwd');
 });
 
 it('sanitizes unsafe attachment filenames with control and traversal characters', function (): void {
@@ -442,10 +442,10 @@ it('supports processing directory flow and metadata on spool receive', function 
 
     $email = $receiver->receiveParsed();
 
-    expect($email)->not->toBeNull();
-    expect($email?->metadata['source'] ?? null)->toBe('spool');
-    expect($email?->metadata['original_path'] ?? null)->toContain('.eml');
-    expect($email?->metadata['processing_path'] ?? null)->toContain('/processing/');
+    Assert::assertNotNull($email);
+    expect($email->metadata['source'] ?? null)->toBe('spool');
+    expect($email->metadata['original_path'] ?? null)->toContain('.eml');
+    expect($email->metadata['processing_path'] ?? null)->toContain('/processing/');
     expect(talkingBytesFixtureGlob($baseDirectory.'/*.eml'))->toHaveCount(0);
     expect(talkingBytesFixtureGlob($processingDirectory.'/*.eml'))->toHaveCount(0);
     expect(talkingBytesFixtureGlob($processedDirectory.'/*.eml'))->toHaveCount(1);

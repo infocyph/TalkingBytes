@@ -107,9 +107,9 @@ it('receives queued .eml files from spool receiver', function (): void {
     $receiver = new SpoolEmailReceiver(new SpoolConfig($directory), deleteAfterRead: true);
     $received = $receiver->receive();
 
-    expect($received)->not->toBeNull();
-    expect($received?->subject)->toBe('Spool Test');
-    expect($received?->textBody)->toContain('Queued body');
+    \PHPUnit\Framework\Assert::assertNotNull($received);
+    expect($received->subject)->toBe('Spool Test');
+    expect($received->textBody)->toContain('Queued body');
 
     array_map(static fn ($path): bool => unlink($path), talkingBytesFixtureGlob($directory.'/*'));
     if (is_dir($directory)) {

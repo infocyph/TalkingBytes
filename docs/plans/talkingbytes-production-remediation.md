@@ -123,3 +123,6 @@ Targeted 55 exact MissingThrowsDocblock findings from run 47130894509 (PHP 8.5) 
 
 ### B05N
 Targeted 50 precise exception diagnostics from run 47130894509 across 45 methods in mailbox transport, folder, configuration and MIME/header parsing. No generic Throwable annotations or behavior changes. Hosted verification pending.
+
+### B06C
+Targeted 58 paired and redundant nullsafe diagnostics across 31 expression sites in bounce, attachment, spool, concurrent HTTP, authentication and Runwire tests. Explicit PHPUnit non-null/type assertions precede direct access; all behavior assertions retained. No production changes. Hosted verification pending.

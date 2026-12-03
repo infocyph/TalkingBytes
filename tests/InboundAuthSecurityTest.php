@@ -74,9 +74,9 @@ it('parses authentication-results and exposes trust helpers', function (): void 
     expect($results->isAuthenticated())->toBeTrue();
 
     $dkim = $results->check('dkim');
-    expect($dkim)->not->toBeNull();
-    expect($dkim?->domain)->toBe('example.com');
-    expect($dkim?->selector)->toBe('s1');
+    Assert::assertNotNull($dkim);
+    expect($dkim->domain)->toBe('example.com');
+    expect($dkim->selector)->toBe('s1');
 });
 
 it('verifies inbound dkim signatures using resolver abstraction', function (): void {

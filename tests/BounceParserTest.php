@@ -37,12 +37,12 @@ it('parses standard dsn bounce report with delivery status fields', function ():
     $email = (new RawEmailParser)->parse($raw);
     $report = (new BounceParser)->parse($email);
 
-    expect($report)->not->toBeNull();
-    expect($report?->type)->toBe(BounceType::UserUnknown);
-    expect($report?->recipient)->toBe('user@example.com');
-    expect($report?->status)->toBe('5.1.1');
-    expect($report?->diagnosticCode)->toContain('550 5.1.1 User unknown');
-    expect($report?->metadata['source'] ?? null)->toBe('delivery-status');
+    \PHPUnit\Framework\Assert::assertNotNull($report);
+    expect($report->type)->toBe(BounceType::UserUnknown);
+    expect($report->recipient)->toBe('user@example.com');
+    expect($report->status)->toBe('5.1.1');
+    expect($report->diagnosticCode)->toContain('550 5.1.1 User unknown');
+    expect($report->metadata['source'] ?? null)->toBe('delivery-status');
 });
 
 it('classifies plain text heuristic bounce when dsn part is missing', function (): void {
@@ -59,10 +59,10 @@ it('classifies plain text heuristic bounce when dsn part is missing', function (
     $email = (new RawEmailParser)->parse($raw);
     $report = (new BounceParser)->parse($email);
 
-    expect($report)->not->toBeNull();
-    expect($report?->type)->toBe(BounceType::MailboxFull);
-    expect($report?->recipient)->toBe('fullbox@example.com');
-    expect($report?->status)->toBe('5.2.2');
+    \PHPUnit\Framework\Assert::assertNotNull($report);
+    expect($report->type)->toBe(BounceType::MailboxFull);
+    expect($report->recipient)->toBe('fullbox@example.com');
+    expect($report->status)->toBe('5.2.2');
 });
 
 it('returns null for non-bounce emails', function (): void {
@@ -97,7 +97,7 @@ it('dispatches bounce.detected event when bounce is parsed', function (): void {
     });
     $report = (new BounceParser(events: $dispatcher))->parse($email);
 
-    expect($report)->not->toBeNull();
+    \PHPUnit\Framework\Assert::assertNotNull($report);
     expect($events)->not->toBeEmpty();
     expect($events[0]['event'])->toBe('bounce.detected');
     expect($events[0]['payload']['type'])->toBe(BounceType::MailboxFull->value);
@@ -221,7 +221,7 @@ it('classifies status-code specific bounce categories', function (): void {
         ]);
 
         $report = $parser->parse((new RawEmailParser)->parse($raw));
-        expect($report)->not->toBeNull();
-        expect($report?->type)->toBe($case['expected']);
+        \PHPUnit\Framework\Assert::assertNotNull($report);
+        expect($report->type)->toBe($case['expected']);
     }
 });

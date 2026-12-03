@@ -229,10 +229,10 @@ it('uses the same request configuration path in single and multi transports', fu
     }
 
     expect($singleResult->successful)->toBeFalse();
-    expect($multiResult)->toBeInstanceOf(CommunicationResult::class);
-    expect($multiResult?->successful)->toBeFalse();
+    \PHPUnit\Framework\Assert::assertInstanceOf(CommunicationResult::class, $multiResult);
+    expect($multiResult->successful)->toBeFalse();
     expect($singleResult->error)->toContain('cannot combine uploadFromFile/uploadFromStream');
-    expect($multiResult?->error)->toContain('cannot combine uploadFromFile/uploadFromStream');
+    expect($multiResult->error)->toContain('cannot combine uploadFromFile/uploadFromStream');
 });
 
 
@@ -313,10 +313,10 @@ it('cancels active curl handles cooperatively', function (): void {
         ]);
 
         $cancelled = $result->get('slow');
-        expect($cancelled)->toBeInstanceOf(CommunicationResult::class);
-        expect($cancelled?->successful)->toBeFalse();
-        expect($cancelled?->metadata['cancelled'] ?? null)->toBeTrue();
-        expect($cancelled?->metadata['started'] ?? null)->toBeTrue();
+        \PHPUnit\Framework\Assert::assertInstanceOf(CommunicationResult::class, $cancelled);
+        expect($cancelled->successful)->toBeFalse();
+        expect($cancelled->metadata['cancelled'] ?? null)->toBeTrue();
+        expect($cancelled->metadata['started'] ?? null)->toBeTrue();
         expect($result->metadata['cancelled'] ?? null)->toBeTrue();
     } finally {
         $server->stop();
@@ -391,9 +391,9 @@ it('stops a concurrent pool at the bound Runwire request deadline', function ():
         $elapsed = microtime(true) - $startedAt;
 
         $slow = $result->get('slow');
-        expect($slow)->toBeInstanceOf(CommunicationResult::class)
-            ->and($slow?->successful)->toBeFalse()
-            ->and($slow?->metadata['deadline_exceeded'] ?? false)->toBeTrue()
+        \PHPUnit\Framework\Assert::assertInstanceOf(CommunicationResult::class, $slow);
+        expect($slow->successful)->toBeFalse()
+            ->and($slow->metadata['deadline_exceeded'] ?? false)->toBeTrue()
             ->and($result->metadata['deadline_exceeded'] ?? false)->toBeTrue()
             ->and($elapsed)->toBeLessThan(0.4);
     } finally {
