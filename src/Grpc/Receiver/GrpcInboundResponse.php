@@ -11,8 +11,6 @@ final readonly class GrpcInboundResponse
 {
     /**
      * @param array<string, mixed> $metadata
-     *
-     * @throws \InvalidArgumentException
      */
     public function __construct(
         public GrpcStatus $status,
@@ -32,7 +30,6 @@ final readonly class GrpcInboundResponse
         return new self(GrpcStatus::Internal, $message);
     }
 
-    /** @throws \InvalidArgumentException */
     public static function ok(
         mixed $message = null,
         GrpcMetadata $headers = new GrpcMetadata(),

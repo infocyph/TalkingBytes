@@ -47,8 +47,6 @@ final readonly class HttpClient
      * @param list<HttpMiddleware> $middlewares
      * @param array<string, string|list<string>> $defaultHeaders
      * @param list<AuthenticatorInterface> $authenticators
-     *
-     * @throws \InvalidArgumentException
      */
     private function __construct(
         private HttpTransport $transport,

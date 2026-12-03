@@ -12,7 +12,6 @@ final readonly class MimeParser
 {
     private MimePartParser $partParser;
 
-    /** @throws \InvalidArgumentException */
     public function __construct(?MimePartParser $partParser = null, EmailLimits $limits = new EmailLimits())
     {
         $this->partParser = $partParser ?? new MimePartParser(limits: $limits);

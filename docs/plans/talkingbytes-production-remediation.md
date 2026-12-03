@@ -231,3 +231,6 @@ SEC/DATA/MEM: validate configured and direct publication paths before any filesy
 
 ### B09B
 MEM/DATA: exclusive staging admission must not remove a preexisting path after fopen fails. Move failed-write cleanup into the owned stream lifecycle, after successful exclusive creation; retain cleanup for all failures including builder exceptions. Scope warning handling to exclusive admission and assert a preexisting writer payload stays intact. No changes to success-path publication semantics. Hosted verification pending.
+
+### B04M
+Run 47154015147 at 0e5b7d5: PHP 8.4 reported seven throws.unusedType errors for valid default-object initializers (Psalm 171). Remove B05AJ conservative default-only annotations, including dependent factory contracts, to preserve actual exception semantics and public defaults. Keep actual callback/rethrow contracts. Psalm may continue reporting default-only diagnostics; do not invent exceptions, widen public signatures solely for analysis or introduce suppression. FLOW-02/COMPAT/TYPE. Hosted verification pending.

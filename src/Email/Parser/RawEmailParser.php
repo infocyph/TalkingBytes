@@ -16,11 +16,6 @@ final readonly class RawEmailParser implements EmailParser
 {
     private MimeParser $mimeParser;
 
-    /**
-     * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
-     *
-     * @throws \InvalidArgumentException
-     */
     public function __construct(
         private HeaderParser $headerParser = new HeaderParser(),
         private AddressParser $addressParser = new AddressParser(),
