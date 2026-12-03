@@ -96,6 +96,8 @@ final readonly class HttpRequest
 
     /**
      * @param list<string> $hosts
+     *
+     * @throws InvalidArgumentException
      */
     public function allowHosts(array $hosts): self
     {
@@ -105,6 +107,7 @@ final readonly class HttpRequest
         ]);
     }
 
+    /** @throws InvalidArgumentException */
     public function allowHttpsDowngradeRedirect(bool $enabled = true): self
     {
         return $this->metadata([
@@ -113,6 +116,7 @@ final readonly class HttpRequest
         ]);
     }
 
+    /** @throws InvalidArgumentException */
     public function allowUnsafeMethodRetry(bool $enabled = true): self
     {
         return $this->metadata([
@@ -174,6 +178,8 @@ final readonly class HttpRequest
 
     /**
      * @param list<string> $hosts
+     *
+     * @throws InvalidArgumentException
      */
     public function blockHosts(array $hosts): self
     {
@@ -183,6 +189,7 @@ final readonly class HttpRequest
         ]);
     }
 
+    /** @throws InvalidArgumentException */
     public function blockPrivateNetworks(bool $enabled = true): self
     {
         return $this->metadata([
@@ -229,6 +236,7 @@ final readonly class HttpRequest
         return $base;
     }
 
+    /** @throws InvalidArgumentException */
     public function caBundle(string $path): self
     {
         return $this->withOptions($this->options->withCaBundle($path));
@@ -241,6 +249,7 @@ final readonly class HttpRequest
         return $cancellation instanceof CancellationSignal ? $cancellation : null;
     }
 
+    /** @throws InvalidArgumentException */
     public function connectTimeout(int $seconds): self
     {
         return $this->withOptions($this->options->withConnectTimeoutSeconds($seconds));
@@ -252,11 +261,13 @@ final readonly class HttpRequest
         return $this->header('Content-Type', $contentType);
     }
 
+    /** @throws InvalidArgumentException */
     public function downloadTo(string $path): self
     {
         return $this->withOptions($this->options->withDownloadPath($path)->withStreamDownloadPath(null));
     }
 
+    /** @throws InvalidArgumentException */
     public function followRedirects(bool $enabled = true, ?int $max = null): self
     {
         return $this->withOptions($this->options->withFollowRedirects($enabled, $max));
@@ -264,6 +275,8 @@ final readonly class HttpRequest
 
     /**
      * @param array<string, scalar|list<scalar>> $data
+     *
+     * @throws InvalidArgumentException
      */
     public function form(array $data): self
     {
@@ -329,11 +342,13 @@ final readonly class HttpRequest
         );
     }
 
+    /** @throws InvalidArgumentException */
     public function json(mixed $value): self
     {
         return $this->body(new JsonBody($value))->acceptJson();
     }
 
+    /** @throws InvalidArgumentException */
     public function jsonWithFlags(mixed $value, int $flags): self
     {
         return $this->body(new JsonBody($value, $flags))->acceptJson();
@@ -361,31 +376,37 @@ final readonly class HttpRequest
         return $this->withSensitiveName('_sensitive_query_keys', strtolower($name));
     }
 
+    /** @throws InvalidArgumentException */
     public function maxDownloadBytes(int $bytes): self
     {
         return $this->withOptions($this->options->withMaxDownloadBytes($bytes));
     }
 
+    /** @throws InvalidArgumentException */
     public function maxRedirects(int $maxRedirects): self
     {
         return $this->withOptions($this->options->withMaxRedirects($maxRedirects));
     }
 
+    /** @throws InvalidArgumentException */
     public function maxResponseBytes(int $bytes): self
     {
         return $this->withOptions($this->options->withMaxResponseBytes($bytes));
     }
 
+    /** @throws InvalidArgumentException */
     public function maxResponseHeaderBytes(int $bytes): self
     {
         return $this->withOptions($this->options->withMaxResponseHeaderBytes($bytes));
     }
 
+    /** @throws InvalidArgumentException */
     public function maxResponseHeaderCount(int $count): self
     {
         return $this->withOptions($this->options->withMaxResponseHeaderCount($count));
     }
 
+    /** @throws InvalidArgumentException */
     public function maxUploadBytes(int $bytes): self
     {
         return $this->withOptions($this->options->withMaxUploadBytes($bytes));
@@ -410,11 +431,13 @@ final readonly class HttpRequest
         );
     }
 
+    /** @throws InvalidArgumentException */
     public function mtls(string $certificatePath, string $keyPath, #[\SensitiveParameter] ?string $passphrase = null): self
     {
         return $this->withOptions($this->options->withMtls($certificatePath, $keyPath, $passphrase));
     }
 
+    /** @throws InvalidArgumentException */
     public function multipart(?MultipartBody $multipartBody = null): self
     {
         return $this->body($multipartBody ?? MultipartBody::new());
@@ -451,6 +474,7 @@ final readonly class HttpRequest
         return $request->metadata([...$request->metadata, '_transport_prepared' => true]);
     }
 
+    /** @throws InvalidArgumentException */
     public function proxy(string $proxy): self
     {
         return $this->withOptions($this->options->withProxy($proxy));
@@ -507,6 +531,7 @@ final readonly class HttpRequest
         );
     }
 
+    /** @throws InvalidArgumentException */
     public function raw(string $content, string $contentType = 'text/plain'): self
     {
         return $this->body(new RawBody($content, $contentType));
@@ -586,11 +611,13 @@ final readonly class HttpRequest
         return $this->sensitiveNames('_sensitive_query_keys');
     }
 
+    /** @throws InvalidArgumentException */
     public function streamDownloadTo(string $path): self
     {
         return $this->withOptions($this->options->withStreamDownloadPath($path)->withDownloadPath(null));
     }
 
+    /** @throws InvalidArgumentException */
     public function timeout(int $seconds): self
     {
         return $this->withOptions($this->options->withTimeoutSeconds($seconds));
@@ -648,11 +675,13 @@ final readonly class HttpRequest
         ]);
     }
 
+    /** @throws InvalidArgumentException */
     public function userAgent(string $userAgent): self
     {
         return $this->withOptions($this->options->withUserAgent($userAgent));
     }
 
+    /** @throws InvalidArgumentException */
     public function verifyTls(bool $verifyPeer = true, bool $verifyHost = true): self
     {
         return $this->withOptions($this->options->withTlsVerification($verifyPeer, $verifyHost));
@@ -686,16 +715,19 @@ final readonly class HttpRequest
         );
     }
 
+    /** @throws InvalidArgumentException */
     public function withBasicAuth(#[\SensitiveParameter] string $username, #[\SensitiveParameter] string $password): self
     {
         return $this->withAuthenticator(new BasicAuth(username: $username, password: $password));
     }
 
+    /** @throws InvalidArgumentException */
     public function withBearerToken(#[\SensitiveParameter] string $token): self
     {
         return $this->withAuthenticator(new BearerTokenAuth(token: $token));
     }
 
+    /** @throws InvalidArgumentException */
     public function withCancellationSignal(CancellationSignal $cancellation): self
     {
         return $this->metadata([
@@ -704,6 +736,7 @@ final readonly class HttpRequest
         ]);
     }
 
+    /** @throws InvalidArgumentException */
     public function withOperationDeadline(OperationDeadline $deadline): self
     {
         return $this->metadata([
@@ -747,6 +780,7 @@ final readonly class HttpRequest
         return $this->verifyTls(false, false);
     }
 
+    /** @throws InvalidArgumentException */
     public function withSigner(RequestSigner $signer): self
     {
         return $this->withAuthenticator(new SignedRequestAuth($signer));
@@ -870,6 +904,7 @@ final readonly class HttpRequest
         return array_keys($names);
     }
 
+    /** @throws InvalidArgumentException */
     private function withApiKey(string $key, #[\SensitiveParameter] string $value, bool $query): self
     {
         return $this->withAuthenticator(new ApiKeyAuth(key: $key, value: $value, inQuery: $query));

@@ -141,3 +141,6 @@ Targeted 51 current non-throws diagnostics from run 47133406711: replace dynamic
 
 ### B06F
 Targeted 62 non-throws diagnostics from run 47134549764: explicit delimiter split shape, list normalization, DKIM validation and test narrowing, IMAP encoding fallback, cookie parsing, typed callback return and fixture directory/pipe ownership. Keep public DKIM helper and strict header/signature validation; no exclusions. Hosted verification pending.
+
+### B05Q
+Targeted 57 exception findings across 51 HTTP client/request methods from run 47134549764. Concrete validation exception propagation only; no broad Throwable contracts, no runtime changes. Default CurlOptions construction deferred for separate review. Hosted verification pending.
