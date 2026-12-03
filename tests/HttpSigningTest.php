@@ -10,6 +10,7 @@ use Infocyph\TalkingBytes\Http\HttpClient;
 use Infocyph\TalkingBytes\Http\HttpRequest;
 use Infocyph\TalkingBytes\Http\Internal\UploadHandleManager;
 use Infocyph\TalkingBytes\Http\Signing\HmacSha256Signer;
+use PHPUnit\Framework\Assert;
 
 it('applies deterministic signed request headers', function (): void {
     $signer = new HmacSha256Signer('secret-key');
@@ -145,7 +146,7 @@ it('signs after middleware has completed request mutation', function (): void {
 
 it('signs the exact bounded bytes of stream uploads and restores caller position', function (): void {
     $stream = fopen('php://temp', 'w+b');
-    expect($stream)->toBeResource();
+    Assert::assertIsResource($stream);
     fwrite($stream, 'prefix-first-suffix');
     fseek($stream, 7);
 
@@ -171,7 +172,7 @@ it('signs the exact bounded bytes of stream uploads and restores caller position
         ->and(ftell($stream))->toBe(7);
 
     $snapshot = $prepared->metadata['_upload_handle'] ?? null;
-    expect($snapshot)->toBeResource();
+    Assert::assertIsResource($snapshot);
     fwrite($stream, 'other');
     fseek($snapshot, 0);
     expect(stream_get_contents($snapshot))->toBe('first');
@@ -191,7 +192,7 @@ it('produces different signatures for different upload bytes', function (): void
     $signatures = [];
     foreach (['first', 'other'] as $payload) {
         $stream = fopen('php://temp', 'w+b');
-        expect($stream)->toBeResource();
+        Assert::assertIsResource($stream);
         fwrite($stream, $payload);
         rewind($stream);
 
@@ -226,7 +227,7 @@ it('keeps signed file upload bytes stable after the source path is replaced', fu
     file_put_contents($path, 'other');
 
     $snapshot = $prepared->metadata['_upload_handle'] ?? null;
-    expect($snapshot)->toBeResource();
+    Assert::assertIsResource($snapshot);
     fseek($snapshot, 0);
     expect(stream_get_contents($snapshot))->toBe('first');
 
@@ -245,7 +246,7 @@ it('keeps signed file upload bytes stable after the source path is replaced', fu
 
 it('fails closed when a signed upload ends before its declared size', function (): void {
     $stream = fopen('php://temp', 'w+b');
-    expect($stream)->toBeResource();
+    Assert::assertIsResource($stream);
     fwrite($stream, 'abc');
     rewind($stream);
 
@@ -260,7 +261,7 @@ it('fails closed when a signed upload ends before its declared size', function (
 
 it('preserves the signed stream source offset across 307 redirects', function (): void {
     $stream = fopen('php://temp', 'w+b');
-    expect($stream)->toBeResource();
+    Assert::assertIsResource($stream);
     fwrite($stream, 'SECRETPAYLOAD');
     fseek($stream, 6);
 
@@ -275,7 +276,7 @@ it('preserves the signed stream source offset across 307 redirects', function ()
         ->prepareForTransport();
 
     $snapshot = $prepared->metadata['_upload_handle'] ?? null;
-    expect($snapshot)->toBeResource();
+    Assert::assertIsResource($snapshot);
     fseek($snapshot, 0);
     expect(stream_get_contents($snapshot))->toBe('PAYLOAD');
     UploadHandleManager::cleanup($prepared);
@@ -285,7 +286,7 @@ it('preserves the signed stream source offset across 307 redirects', function ()
         ->prepareForTransport();
 
     $redirectSnapshot = $redirected->metadata['_upload_handle'] ?? null;
-    expect($redirectSnapshot)->toBeResource();
+    Assert::assertIsResource($redirectSnapshot);
     fseek($redirectSnapshot, 0);
 
     expect(stream_get_contents($redirectSnapshot))->toBe('PAYLOAD')

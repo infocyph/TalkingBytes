@@ -66,3 +66,6 @@ Targeted 66 direct attachment, DKIM and SMTP exception findings using 34 method-
 
 ### B05E
 Targeted 69 direct gRPC metadata/invocation, configuration, upload/curl and sendmail exception findings with 43 exact method-level throws contracts. Reflection and generic rethrows remain for separate call-graph review. Hosted verification pending.
+
+### B04B
+Targeted 73 PHPStan findings in cookie, signed-upload and streaming tests using runtime-checked string headers and PHPUnit resource assertions (PHPForge includes phpstan-phpunit). 25 fixture assertion/cast sites changed. Existing behavioral assertions retained; fail explicitly for invalid resource or cookie shape. Hosted verification pending.

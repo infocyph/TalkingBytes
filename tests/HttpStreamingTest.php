@@ -7,6 +7,7 @@ use Infocyph\TalkingBytes\Http\Body\MultipartBody;
 use Infocyph\TalkingBytes\Http\Internal\CurlHandleConfigurator;
 use Infocyph\TalkingBytes\Http\Internal\ResponseBodyCollector;
 use Infocyph\TalkingBytes\Http\Internal\ResponseHeaderCollector;
+use PHPUnit\Framework\Assert;
 
 it('streams download chunks to a temp file and finalizes atomically', function (): void {
     $target = sys_get_temp_dir() . '/tb-http-stream-' . bin2hex(random_bytes(6)) . '.txt';
@@ -113,6 +114,7 @@ it('configures upload from file and stream sources', function (): void {
     }
 
     $stream = fopen('php://temp', 'r+');
+    Assert::assertIsResource($stream);
     fwrite($stream, 'stream-payload');
     fseek($stream, 5);
 
@@ -189,6 +191,7 @@ it('enforces max upload bytes for file and stream uploads', function (): void {
     }
 
     $stream = fopen('php://temp', 'r+');
+    Assert::assertIsResource($stream);
     fwrite($stream, 'stream-data');
     rewind($stream);
 
@@ -214,7 +217,7 @@ it('enforces max upload bytes for file and stream uploads', function (): void {
 
 it('restores caller-owned multipart stream positions after spooling', function (): void {
     $stream = fopen('php://temp', 'w+b');
-    expect($stream)->toBeResource();
+    Assert::assertIsResource($stream);
     fwrite($stream, 'prefix-payload');
     fseek($stream, 7);
 
@@ -266,7 +269,7 @@ it('can abort a finalized stream without publishing or replacing the target', fu
 
 it('drops upload state when redirects convert requests to GET', function (): void {
     $stream = fopen('php://temp', 'w+b');
-    expect($stream)->toBeResource();
+    Assert::assertIsResource($stream);
     fwrite($stream, 'payload');
     rewind($stream);
 
@@ -299,7 +302,7 @@ it('drops upload state when redirects convert requests to GET', function (): voi
 
 it('preserves repeatable upload state for 307 and 308 redirects', function (): void {
     $stream = fopen('php://temp', 'w+b');
-    expect($stream)->toBeResource();
+    Assert::assertIsResource($stream);
     fwrite($stream, 'payload');
     rewind($stream);
 

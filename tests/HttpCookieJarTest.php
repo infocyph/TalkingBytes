@@ -8,6 +8,15 @@ use Infocyph\TalkingBytes\Http\HttpClient;
 use Infocyph\TalkingBytes\Http\HttpRequest;
 use Infocyph\TalkingBytes\Http\HttpResponse;
 use Infocyph\TalkingBytes\Http\Testing\FakeHttpTransport;
+use PHPUnit\Framework\Assert;
+
+function talkingBytesTestCookieHeader(HttpRequest $request): string
+{
+    $header = $request->headers->get('Cookie');
+    Assert::assertIsString($header);
+
+    return $header;
+}
 
 it('stores set-cookie headers and applies cookies to next matching request', function (): void {
     $transport = (new FakeHttpTransport)
@@ -27,8 +36,8 @@ it('stores set-cookie headers and applies cookies to next matching request', fun
     $sent = $transport->sentRequests();
 
     expect($sent)->toHaveCount(2);
-    expect((string) $sent[1]->headers->get('Cookie'))->toContain('session=abc123');
-    expect((string) $sent[1]->headers->get('Cookie'))->toContain('theme=dark');
+    expect(talkingBytesTestCookieHeader($sent[1]))->toContain('session=abc123');
+    expect(talkingBytesTestCookieHeader($sent[1]))->toContain('theme=dark');
 });
 
 it('respects secure and path cookie constraints', function (): void {
@@ -50,11 +59,11 @@ it('respects secure and path cookie constraints', function (): void {
 
     $sent = $transport->sentRequests();
 
-    expect((string) $sent[1]->headers->get('Cookie'))->toContain('public_cookie=1');
-    expect((string) $sent[1]->headers->get('Cookie'))->not->toContain('secure_cookie=1');
+    expect(talkingBytesTestCookieHeader($sent[1]))->toContain('public_cookie=1');
+    expect(talkingBytesTestCookieHeader($sent[1]))->not->toContain('secure_cookie=1');
 
-    expect((string) $sent[2]->headers->get('Cookie'))->toContain('public_cookie=1');
-    expect((string) $sent[2]->headers->get('Cookie'))->not->toContain('secure_cookie=1');
+    expect(talkingBytesTestCookieHeader($sent[2]))->toContain('public_cookie=1');
+    expect(talkingBytesTestCookieHeader($sent[2]))->not->toContain('secure_cookie=1');
 });
 
 it('does not override explicit request cookies', function (): void {
@@ -74,8 +83,8 @@ it('does not override explicit request cookies', function (): void {
 
     $sent = $transport->sentRequests();
 
-    expect((string) $sent[1]->headers->get('Cookie'))->toContain('session=explicit-value');
-    expect((string) $sent[1]->headers->get('Cookie'))->not->toContain('session=jar-value');
+    expect(talkingBytesTestCookieHeader($sent[1]))->toContain('session=explicit-value');
+    expect(talkingBytesTestCookieHeader($sent[1]))->not->toContain('session=jar-value');
 });
 
 it('rejects cookies scoped outside the response origin', function (): void {
@@ -116,7 +125,7 @@ it('accepts parent-domain cookies and applies rfc path boundaries', function ():
     $sent = $transport->sentRequests();
 
     expect($sent[1]->headers->get('Cookie'))->toBeNull();
-    expect((string) $sent[2]->headers->get('Cookie'))->toContain('session=shared');
+    expect(talkingBytesTestCookieHeader($sent[2]))->toContain('session=shared');
 });
 
 it('bounds cookie storage and ignores malformed response cookies', function (): void {
@@ -172,7 +181,7 @@ it('accepts only explicitly allowed domain-cookie scopes', function (): void {
     $jar->storeFromResponse($response, 'https://api.example.test/login');
     $request = $jar->applyToRequest(HttpRequest::get('https://www.example.test/orders'));
 
-    expect((string) $request->headers->get('Cookie'))->toContain('shared=1');
+    expect(talkingBytesTestCookieHeader($request))->toContain('shared=1');
 });
 
 
@@ -193,8 +202,8 @@ it('prevents insecure origins from overwriting or deleting secure cookies', func
     );
 
     $request = $jar->applyToRequest(HttpRequest::get('https://api.example.test/orders'));
-    expect((string) $request->headers->get('Cookie'))->toContain('session=secret')
-        ->and((string) $request->headers->get('Cookie'))->not->toContain('attacker');
+    expect(talkingBytesTestCookieHeader($request))->toContain('session=secret')
+        ->and(talkingBytesTestCookieHeader($request))->not->toContain('attacker');
 });
 
 it('rejects Secure cookies delivered by insecure origins', function (): void {
