@@ -246,7 +246,7 @@ it('does not truncate or remove another writer staging file when exclusive creat
         $transport = new SpoolEmailTransport(new SpoolConfig($root));
         $message = EmailMessage::new()->from('sender@example.test')->to('recipient@example.test')->subject('Test')->text('payload');
         $write = new ReflectionMethod($transport, 'writeTempFile');
-        expect(fn() => $write->invoke($transport, $path, $message))->toThrow(RuntimeException::class)
+        expect(fn(): mixed => $write->invoke($transport, $path, $message))->toThrow(RuntimeException::class)
             ->and(file_get_contents($path))->toBe('owned by another writer');
     } finally {
         spoolSafetyRemove($root);

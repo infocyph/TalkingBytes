@@ -14,14 +14,14 @@ if (getenv('RUN_MAILPIT_INTEGRATION') !== '1') {
     return;
 }
 
+/** @throws \InvalidArgumentException */
 function mailpitApiBase(): string
 {
-    $apiBase = getenv('MAILPIT_API_BASE');
-
-    return rtrim(match ($apiBase) {
-        false, '', '0' => 'http://127.0.0.1:8025',
-        default => $apiBase,
-    }, '/');
+    return match (getenv('MAILPIT_API_BASE')) {
+        false, '', '0', 'http://127.0.0.1:8025', 'http://127.0.0.1:8025/' => 'http://127.0.0.1:8025',
+        'http://localhost:8025', 'http://localhost:8025/' => 'http://localhost:8025',
+        default => throw new InvalidArgumentException('Mailpit integration requires its local test service.'),
+    };
 }
 
 /** @throws \InvalidArgumentException */
@@ -32,8 +32,9 @@ function mailpitEmailer(): Emailer
 
     return Email::sender()->usingSmtp(new SmtpConfig(
         host: match ($host) {
-            false, '', '0' => '127.0.0.1',
-            default => $host,
+            false, '', '0', '127.0.0.1' => '127.0.0.1',
+            'localhost' => 'localhost',
+            default => throw new InvalidArgumentException('SMTP integration requires its local test service.'),
         },
         port: match ($port) {
             false, '', '0' => 1025,

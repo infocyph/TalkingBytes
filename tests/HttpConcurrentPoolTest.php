@@ -49,7 +49,6 @@ final class ConcurrentHttpTestServer
 
         $scenarioPath = $workDir . '/scenario.json';
         $readyPath = $workDir . '/ready.json';
-        $reportPath = $workDir . '/report.json';
         file_put_contents($scenarioPath, json_encode($delays, JSON_THROW_ON_ERROR));
 
         $process = proc_open(

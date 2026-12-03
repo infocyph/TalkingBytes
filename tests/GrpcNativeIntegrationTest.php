@@ -194,8 +194,9 @@ final class TalkingBytesNativeGrpcServer
         $ready = $directory . '/ready.json';
         $python = getenv('GRPC_PYTHON_BINARY');
         $python = match ($python) {
-            false, '', '0' => 'python3',
-            default => $python,
+            false, '', '0', 'python3' => 'python3',
+            'python' => 'python',
+            default => throw new InvalidArgumentException('Native integration requires python or python3 on PATH.'),
         };
         $process = proc_open(
             [$python, __DIR__ . '/Fixtures/grpc-native-server.py', $ready],

@@ -243,3 +243,6 @@ Run 47154948506 at a66f769: all QA lanes fail solely Pint blank_line_before_stat
 
 ### B07C / B02U
 Run 47155541655 at 47f28fc: Psalm 133, PHPStan 3 (addressed in B04N), six QA failures including two legacy spool-worker cases and forbidden taint escapes. Remove both escapes entirely. Worker subprocesses now enter parent-created temporary working directories and use fixed validated filenames or finite mode/report tokens; preserve both legacy spool layouts, separate processing layout, concurrent HTTP and proxy assertions. No suppressions, scope changes or weakened checks. Hosted verification pending.
+
+### B07D / B02V
+Eliminate unrestricted Mailpit host/API environment values and native Python executable values from hosted integration fixtures; accept explicit local Mailpit endpoints and python/python3 only, fail on unexpected settings, preserve configured SMTP port and all integration assertions. Remove unused parent fixture path variables after B07C and correct reflection closure return type. Hosted verification pending.

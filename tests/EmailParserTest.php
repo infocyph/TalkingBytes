@@ -712,7 +712,6 @@ it('leaves a crash-time spool claim recoverable without duplicating consumption'
     $directory = sys_get_temp_dir().'/tb-spool-crash-'.bin2hex(random_bytes(6));
     mkdir($directory, 0775, true);
     $source = $directory.'/20260101_000001_a.eml';
-    $marker = $directory.'/claimed';
     file_put_contents($source, "From: sender@example.com\r\nTo: a@example.com\r\nSubject: Crash\r\n\r\nBody");
 
     $process = proc_open(
