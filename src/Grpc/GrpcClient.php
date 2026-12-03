@@ -125,6 +125,8 @@ final readonly class GrpcClient
     /**
      * @param iterable<mixed> $messages
      * @param array<string, mixed> $metadata
+     *
+     * @throws \InvalidArgumentException
      */
     public function bidiStream(
         string $method,
@@ -140,6 +142,8 @@ final readonly class GrpcClient
     /**
      * @param iterable<mixed> $messages
      * @param array<string, mixed> $metadata
+     *
+     * @throws \InvalidArgumentException
      */
     public function clientStream(
         string $method,
@@ -399,6 +403,8 @@ final readonly class GrpcClient
 
     /**
      * @param callable(NativeGrpcStreamingInvoker):NativeGrpcResult $execute
+     *
+     * @throws \InvalidArgumentException
      */
     private function runStream(string $streamType, string $method, callable $execute): CommunicationResult
     {

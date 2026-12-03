@@ -58,6 +58,7 @@ final readonly class GrpcRequest
         );
     }
 
+    /** @throws \InvalidArgumentException */
     public function withHeaders(GrpcMetadata $headers): self
     {
         return new self(
@@ -69,6 +70,7 @@ final readonly class GrpcRequest
         );
     }
 
+    /** @throws \InvalidArgumentException */
     public function withRetrySafety(bool $retrySafe = true): self
     {
         return new self(

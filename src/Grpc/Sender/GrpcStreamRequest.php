@@ -33,6 +33,7 @@ final readonly class GrpcStreamRequest
         }
     }
 
+    /** @throws \InvalidArgumentException */
     public function deadlineMicros(): ?int
     {
         if ($this->deadlineSeconds === null) {

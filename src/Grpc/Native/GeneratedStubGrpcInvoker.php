@@ -103,7 +103,11 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         }
     }
 
-    /** @throws RuntimeException */
+    /**
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     */
     #[\Override]
     public function invoke(
         string $method,
@@ -134,7 +138,11 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         }
     }
 
-    /** @throws RuntimeException */
+    /**
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     */
     #[\Override]
     public function serverStream(
         string $method,
@@ -415,7 +423,11 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         }
     }
 
-    /** @throws RuntimeException */
+    /**
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     */
     private function invokeStreamOpen(string $method, GrpcMetadata $headers, ?float $deadlineSeconds): mixed
     {
         $methodName = $this->resolveMethodName($method);

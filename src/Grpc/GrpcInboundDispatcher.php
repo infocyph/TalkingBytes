@@ -47,11 +47,13 @@ final class GrpcInboundDispatcher
         $this->events = BestEffortEventDispatcher::wrap($events);
     }
 
+    /** @throws \InvalidArgumentException */
     public static function new(): self
     {
         return new self();
     }
 
+    /** @throws \InvalidArgumentException */
     public function handle(GrpcInboundRequest $request): GrpcInboundResponse
     {
         $startedAt = $this->clock->monotonic();

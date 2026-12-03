@@ -35,6 +35,7 @@ final readonly class GrpcTransport
         $this->clock = $clock ?? Clock::system();
     }
 
+    /** @throws \InvalidArgumentException */
     public function send(GrpcRequest $grpcRequest): CommunicationResult
     {
         $startedAt = $this->clock->monotonic();
