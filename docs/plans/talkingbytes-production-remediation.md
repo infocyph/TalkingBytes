@@ -60,3 +60,6 @@ Run 47119525954 job 144299530090 reproduced GCC 15 build error; version guard co
 
 ### B05C
 Run 47119946422: PHPStan 356 (down 81), Psalm 1391 (down 76), all six QA lanes green. Targeted 59 direct HTTP request, multipart, curl configuration and request security exceptions with 26 method-level throws contracts. No generic Throwable declarations or runtime behavior changes. Hosted verification pending.
+
+### B05D
+Targeted 66 direct attachment, DKIM and SMTP exception findings using 34 method-level throws contracts. Existing security and input guards remain intact; hosted verification pending.

@@ -12,6 +12,8 @@ final readonly class DkimConfig
 {
     /**
      * @param list<string> $headersToSign
+     *
+     * @throws InvalidArgumentException
      */
     public function __construct(
         public string $domain,
@@ -55,6 +57,8 @@ final readonly class DkimConfig
 
     /**
      * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
      */
     public static function fromArray(array $config): self
     {
@@ -107,6 +111,8 @@ final readonly class DkimConfig
 
     /**
      * @param list<string> $headersToSign
+     *
+     * @throws InvalidArgumentException
      */
     public static function fromPrivateKeyPath(
         string $domain,
@@ -141,6 +147,7 @@ final readonly class DkimConfig
         return new self($domain, $selector, $privateKey, $headersToSign, $algorithm);
     }
 
+    /** @throws InvalidArgumentException */
     private static function assertDnsIdentifier(string $value, int $maximumBytes, string $label): void
     {
         if (strlen($value) > $maximumBytes) {
@@ -175,6 +182,10 @@ final readonly class DkimConfig
         return null;
     }
 
+    /**
+     * @throws RuntimeException
+     * @throws InvalidArgumentException
+     */
     private function assertPrivateKeyIsReadable(string $privateKey): void
     {
         if ($this->algorithm === DkimAlgorithm::Ed25519Sha256) {

@@ -145,6 +145,8 @@ final readonly class SmtpTransport implements EmailTransport
 
     /**
      * @param resource $connection
+     *
+     * @throws RuntimeException
      */
     private function applyReadDeadline(mixed $connection, OperationDeadline $deadline): void
     {
@@ -160,6 +162,7 @@ final readonly class SmtpTransport implements EmailTransport
         );
     }
 
+    /** @throws RuntimeException */
     private function assertSizeWithinLimit(SmtpCapabilities $capabilities, int $messageSizeBytes): ?int
     {
         $sizeLimit = $capabilities->sizeLimit();
@@ -251,6 +254,8 @@ final readonly class SmtpTransport implements EmailTransport
 
     /**
      * @param resource $connection
+     *
+     * @throws RuntimeException
      */
     private function enableTls(mixed $connection): void
     {
@@ -281,6 +286,8 @@ final readonly class SmtpTransport implements EmailTransport
      * @param list<int> $expectedCodes
      * @param list<string> $transcript
      * @return array{0:int,1:string,2:list<string>}
+     *
+     * @throws RuntimeException
      */
     private function expect($connection, array $expectedCodes, string $stage, array &$transcript = []): array
     {
@@ -318,6 +325,8 @@ final readonly class SmtpTransport implements EmailTransport
     /**
      * @param resource $connection
      * @param list<string> $transcript
+     *
+     * @throws RuntimeException
      */
     private function initializeSession($connection, array &$transcript): SmtpCapabilities
     {
@@ -355,6 +364,8 @@ final readonly class SmtpTransport implements EmailTransport
 
     /**
      * @return resource
+     *
+     * @throws RuntimeException
      */
     private function openConnection()
     {
@@ -408,6 +419,8 @@ final readonly class SmtpTransport implements EmailTransport
      * @param resource $connection
      * @param list<string> $transcript
      * @return array{0:int,1:string,2:list<string>}
+     *
+     * @throws RuntimeException
      */
     private function readResponse($connection, array &$transcript = []): array
     {
@@ -508,6 +521,7 @@ final readonly class SmtpTransport implements EmailTransport
         return $this->config->security === SmtpSecurity::StartTlsRequired;
     }
 
+    /** @throws RuntimeException */
     private function resolveAuthMechanism(SmtpCapabilities $capabilities): SmtpAuthMechanism
     {
         if ($this->config->authMechanism !== SmtpAuthMechanism::Auto) {
@@ -536,6 +550,8 @@ final readonly class SmtpTransport implements EmailTransport
      * @param resource $connection
      * @param resource $messageStream
      * @param list<string> $transcript
+     *
+     * @throws RuntimeException
      */
     private function sendEmailData(
         $connection,
@@ -674,6 +690,8 @@ final readonly class SmtpTransport implements EmailTransport
      * @param resource $connection
      * @param list<string> $transcript
      * @return array{accepted:list<string>,rejected:array<string,string>,results:list<EmailRecipientResult>}
+     *
+     * @throws RuntimeException
      */
     private function sendMailFromAndRecipientsPipelined(
         $connection,
