@@ -17,6 +17,8 @@ final readonly class RawEmailBuilder
      * @throws \LogicException
      *
      * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
+     *
+     * @throws \RuntimeException
      */
     public function build(EmailMessage $message, bool $includeSubject = true): RawEmailMessage
     {
@@ -34,6 +36,8 @@ final readonly class RawEmailBuilder
      *
      * @throws \LogicException
      * @throws \RuntimeException
+     *
+     * @throws \Throwable
      */
     public function buildToStream(
         EmailMessage $message,

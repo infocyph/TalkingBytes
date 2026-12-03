@@ -179,7 +179,11 @@ final class TalkingBytesNativeGrpcServer
         );
     }
 
-    /** @throws \RuntimeException */
+    /**
+     * @throws \RuntimeException
+     *
+     * @throws \Throwable
+     */
     public static function start(): self
     {
         $directory = sys_get_temp_dir() . '/tb-grpc-native-' . bin2hex(random_bytes(6));

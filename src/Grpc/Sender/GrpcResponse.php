@@ -11,6 +11,8 @@ final readonly class GrpcResponse
 {
     /**
      * @param array<string, mixed> $metadata
+     *
+     * @throws \InvalidArgumentException
      */
     public function __construct(
         public GrpcStatus $status,

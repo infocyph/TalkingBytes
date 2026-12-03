@@ -107,6 +107,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     #[\Override]
     public function connect(): void

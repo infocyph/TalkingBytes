@@ -166,6 +166,8 @@ final readonly class RunwireBinding
      * @throws LogicException
      * @throws \InvalidArgumentException
      * @throws \OverflowException
+     *
+     * @throws \Throwable
      */
     private static function waitForStream(
         CoroutineScope $scope,

@@ -207,6 +207,8 @@ final readonly class SustainedHttpPerformance
      * @throws \Infocyph\Runwire\Coroutine\Exception\CoroutineDeadlockException
      *
      * @throws \RuntimeException
+     *
+     * @throws \Throwable
      */
     private function executeTrial(int $port, int $concurrency): array
     {
@@ -307,7 +309,21 @@ final readonly class SustainedHttpPerformance
         ];
     }
 
-    /** @return LevelResult */
+    /**
+     * @return LevelResult
+     *
+     * @throws \RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \LogicException
+     *
+     * @throws \Infocyph\Runwire\Coroutine\Exception\CoroutineOverflowException
+     *
+     * @throws \OverflowException
+     *
+     * @throws \Infocyph\Runwire\Coroutine\Exception\CoroutineDeadlockException
+     */
     private function runConcurrency(int $concurrency): array
     {
         /** @var list<TrialResult> $trials */

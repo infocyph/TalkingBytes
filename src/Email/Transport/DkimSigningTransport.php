@@ -25,6 +25,8 @@ final readonly class DkimSigningTransport implements EmailTransport
      * @throws \Infocyph\TalkingBytes\Email\Exception\DkimException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
      */
     #[\Override]
     public function send(EmailMessage $message): CommunicationResult

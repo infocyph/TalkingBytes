@@ -74,6 +74,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     #[\Override]
     public function connect(): void

@@ -54,7 +54,11 @@ final class EmailBench
         $this->mailbox = (new FakeMailboxTransport())->withMessage('INBOX', 1, $this->rawMultipartEmail);
     }
 
-    /** @throws \LogicException */
+    /**
+     * @throws \LogicException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
+     */
     #[Iterations(5)]
     #[Revs(50)]
     public function benchBuildRawEmail(): void

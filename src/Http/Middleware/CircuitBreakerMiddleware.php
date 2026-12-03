@@ -19,6 +19,8 @@ final readonly class CircuitBreakerMiddleware implements HttpMiddleware
      * @throws \RuntimeException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     #[\Override]
     public function handle(HttpRequest $request, Closure $next): CommunicationResult

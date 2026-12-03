@@ -55,6 +55,8 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
      * @throws RuntimeException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     #[\Override]
     public function bidiStream(
@@ -86,6 +88,8 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
      * @throws RuntimeException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     #[\Override]
     public function clientStream(
@@ -115,6 +119,8 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
      * @throws RuntimeException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     #[\Override]
     public function invoke(
@@ -150,6 +156,8 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
      * @throws RuntimeException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     #[\Override]
     public function serverStream(

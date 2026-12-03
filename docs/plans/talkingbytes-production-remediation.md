@@ -12,11 +12,11 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 | Batch | Scope | Status |
 | --- | --- | --- |
 | B01 | Latest dependencies, runtime/tool versions, secure gRPC | Implemented; hosted verification pending |
-| B02 | Rector and QA | Six QA lanes green at 933dc8f |
+| B02 | Rector and QA | Six QA lanes green at fa55294 |
 | B03 | MSG-001 IMAP authenticated capabilities, safe MOVE | Source fix and scripted regression implemented; hosted and independent Dovecot verification pending |
 | B04 | PHPStan | Zero across PHP 8.4–8.6 at 8695837; final qualification pending |
 | B05 | Psalm throws and overrides | Override queue previously zero; exception contracts active |
-| B06 | Psalm types and control flow | Active; latest measured Psalm 259 on PHP 8.5 at 342cf1f |
+| B06 | Psalm types and control flow | Active; latest measured Psalm 164 on PHP 8.5 at fa55294 |
 | B07 | Psalm taint and security boundaries | Pending |
 | B08 | MSG-TB-002 mailbox and SMTP wire tests | Pending |
 | B09 | MIME, DKIM, spool | Pending |
@@ -219,3 +219,6 @@ Run 47151727190 at ac916d5: PHPStan zero and Psalm 218 on PHP 8.5; all six QA an
 
 ### B02S
 Run 47152064107 at bd5eb42: all six QA lanes failed solely on Pint ordered_class_elements for RequestSecurityGuard; Pest, Rector, syntax, references and other QA checks passed. Restore alphabetical private-static ordering per PHPForge Pint config; keep B10A implementation and tests unchanged. PHPStan zero and Psalm 218 on PHP 8.5. Hosted verification pending.
+
+### B05AJ
+Run 47152803822 at fa55294: PHPStan zero; Psalm 164 (53 throws, 60 taint, 51 other diagnostics). All six QA and three benchmark lanes, Runwire, Mailpit and docs passed. Targeted 52 current exception diagnostics across 39 methods in 30 files. Existing cleanup/rethrow boundaries and external callback/Runwire invocation explicitly retain Throwable propagation; default-object construction records the declared constructor exception contract conservatively, without changing defaults or signatures. Sendmail destructor lifetime handling remains separate. No runtime or gate changes. FLOW-02/TYPE-01; hosted verification pending.

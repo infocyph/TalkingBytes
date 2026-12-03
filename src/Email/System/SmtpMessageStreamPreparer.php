@@ -19,6 +19,8 @@ final readonly class SmtpMessageStreamPreparer
      * @return array{stream:resource,sizeBytes:int,containsNonAscii:bool}
      *
      * @throws \RuntimeException
+     *
+     * @throws \Throwable
      */
     public function prepare(EmailMessage $message): array
     {

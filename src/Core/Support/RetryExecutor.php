@@ -113,7 +113,11 @@ final class RetryExecutor
         );
     }
 
-    /** @throws \InvalidArgumentException */
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
     private static function handleRetryException(
         RetryPolicy $policy,
         Throwable $throwable,

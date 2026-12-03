@@ -450,7 +450,11 @@ final readonly class HttpRequest
         return $deadline instanceof OperationDeadline ? $deadline : null;
     }
 
-    /** @throws InvalidArgumentException */
+    /**
+     * @throws InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
     public function prepareForTransport(): self
     {
         if (($this->metadata['_transport_prepared'] ?? false) === true) {

@@ -12,6 +12,7 @@ use Throwable;
 
 final class CurlHandleConfigurator
 {
+    /** @throws \Throwable */
     public function configure(
         \CurlHandle $handle,
         HttpRequest $request,
@@ -112,7 +113,11 @@ final class CurlHandleConfigurator
         return $seconds * 1000;
     }
 
-    /** @throws InvalidArgumentException */
+    /**
+     * @throws InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
     private function applyBodyAndContentType(HttpRequest $request, \CurlHandle $handle): HttpRequest
     {
         if (isset($request->metadata['upload_file_path']) || isset($request->metadata['upload_stream'])) {
@@ -184,7 +189,11 @@ final class CurlHandleConfigurator
         $this->setOption($handle, CURLOPT_CONNECTTIMEOUT_MS, $connectTimeoutMs, 'Unable to configure cURL connection timeout.');
     }
 
-    /** @throws InvalidArgumentException */
+    /**
+     * @throws InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
     private function applyUpload(HttpRequest $request, \CurlHandle $handle): HttpRequest
     {
         $uploadPath = $request->metadata['upload_file_path'] ?? null;

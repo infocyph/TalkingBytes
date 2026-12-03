@@ -120,6 +120,8 @@ final readonly class MultipartBody implements HttpBody
 
     /**
      * @return array{payload: array<string, string|CURLFile|CURLStringFile>, temporaryPaths: list<string>}
+     *
+     * @throws \Throwable
      */
     public function prepareCurlPayload(?int $maxUploadBytes = null): array
     {
@@ -277,6 +279,8 @@ final readonly class MultipartBody implements HttpBody
      * @param array{name: string, type: 'field'|'file'|'data'|'stream', value?: string, path?: string, stream?: resource, offset?: int, knownSize?: ?int, filename?: string, mimeType?: string} $part
      *
      * @throws InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function spoolStreamPart(array $part, ?int $maxUploadBytes, int &$contentBytes): string
     {

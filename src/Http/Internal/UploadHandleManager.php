@@ -56,7 +56,11 @@ final class UploadHandleManager
         return $metadata;
     }
 
-    /** @throws InvalidArgumentException */
+    /**
+     * @throws InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
     public static function prepareSignedSnapshot(HttpRequest $request): HttpRequest
     {
         $metadata = $request->metadata;

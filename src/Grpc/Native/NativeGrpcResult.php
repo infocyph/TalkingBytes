@@ -10,6 +10,8 @@ final readonly class NativeGrpcResult
 {
     /**
      * @param array<string, mixed> $metadata
+     *
+     * @throws \InvalidArgumentException
      */
     public function __construct(
         public int $statusCode,

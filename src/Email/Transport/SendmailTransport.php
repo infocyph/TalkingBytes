@@ -22,6 +22,7 @@ final readonly class SendmailTransport implements EmailTransport
 
     private Sleeper $sleeper;
 
+    /** @throws \InvalidArgumentException */
     public function __construct(
         private SendmailConfig $config = new SendmailConfig(),
         private RawEmailBuilder $rawEmailBuilder = new RawEmailBuilder(),

@@ -24,6 +24,7 @@ final class ResponseBodyCollector
 
     private ?string $tempPath;
 
+    /** @throws \InvalidArgumentException */
     public function __construct(
         private readonly HttpRequest $request,
         private readonly ResponseHeaderCollector $headers = new ResponseHeaderCollector(),
