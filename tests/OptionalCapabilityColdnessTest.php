@@ -24,6 +24,8 @@ function talkingBytesOptionalColdnessEnabled(): bool
     return getenv('TALKINGBYTES_OPTIONAL_COLDNESS') === '1';
 }
 
+require_once __DIR__ . '/Fixtures/openssl.php';
+
 /** @throws \RuntimeException */
 function talkingBytesColdnessRsaPrivateKey(): string
 {
@@ -41,7 +43,7 @@ function talkingBytesColdnessRsaPrivateKey(): string
         throw new RuntimeException('Unable to export RSA key for optional-capability coldness test.');
     }
 
-    Assert::assertIsString($privateKey);
+    $privateKey = talkingBytesOpenSslOutput($privateKey);
 
     return $privateKey;
 }

@@ -338,7 +338,7 @@ it('resolves three argument stream open shape before invocation', function (): v
     expect($stub->captures)->toHaveCount(1);
     $capture = $stub->captures[0];
     Assert::assertArrayHasKey('message', $capture);
-    expect($capture['message'])->toBeNull();
+    expect($capture['message'] ?? null)->toBeNull();
     expect($stub->captures[0]['metadata']['x-upload'][0] ?? null)->toBe('yes');
     expect($stub->captures[0]['options']['timeout'] ?? null)->toBe(1_000_000);
 });

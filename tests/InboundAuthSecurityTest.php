@@ -12,6 +12,8 @@ use Infocyph\TalkingBytes\Email\Parser\RawEmailParser;
 use Infocyph\TalkingBytes\Email\System\RawEmailBuilder;
 use PHPUnit\Framework\Assert;
 
+require_once __DIR__ . '/Fixtures/openssl.php';
+
 /**
  * @return array{string, string}
  *
@@ -53,7 +55,7 @@ function inboundAuthBuildKeyPair(): array
 
     unlink($configPath);
 
-    Assert::assertIsString($privateKey);
+    $privateKey = talkingBytesOpenSslOutput($privateKey);
 
     return [$privateKey, $details['key']];
 }
@@ -206,7 +208,7 @@ it('verifies only the last dkim-signature header and fails on invalid trailing s
     $invalidLine = preg_replace('/\bb=[^;]*/', 'b=not-base64-***', $signatureLine, 1);
     expect($invalidLine)->toBeString();
 
-    $signedRaw = $signatureLine."\r\n".(string) $invalidLine."\r\n".$raw->headers."\r\n\r\n".$raw->body;
+    $signedRaw = $signatureLine."\r\n".$invalidLine."\r\n".$raw->headers."\r\n\r\n".$raw->body;
     $parsed = (new RawEmailParser)->parse($signedRaw);
     $resolver = new StaticDkimPublicKeyResolver([
         's1._domainkey.example.com' => inboundAuthPublicKeyRecordFromPem($publicKey),

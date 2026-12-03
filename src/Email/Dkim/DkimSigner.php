@@ -83,6 +83,16 @@ final readonly class DkimSigner
         return 'DKIM-Signature: ' . $dkimWithoutSignature . $signature;
     }
 
+    /** @throws DkimException */
+    private static function encodeSignature(mixed $signature): string
+    {
+        if (!is_string($signature)) {
+            throw new DkimException('DKIM signer produced a non-string signature.');
+        }
+
+        return base64_encode($signature);
+    }
+
     /**
      * @return array<string, list<array{name:string,value:string}>>
      */
@@ -147,11 +157,7 @@ final readonly class DkimSigner
             throw new DkimException('Failed to generate DKIM signature.');
         }
 
-        if (!is_string($signature)) {
-            throw new DkimException('DKIM signer produced a non-string signature.');
-        }
-
-        return base64_encode($signature);
+        return self::encodeSignature($signature);
     }
 
     /** @throws DkimException */

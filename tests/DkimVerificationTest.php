@@ -16,6 +16,8 @@ use Infocyph\TalkingBytes\Email\Testing\FakeEmailTransport;
 use Infocyph\TalkingBytes\Email\Transport\DkimSigningTransport;
 use PHPUnit\Framework\Assert;
 
+require_once __DIR__ . '/Fixtures/openssl.php';
+
 /**
  * @return array{string, string}
  *
@@ -57,7 +59,7 @@ function dkimBuildKeyPair(): array
 
     unlink($configPath);
 
-    Assert::assertIsString($privateKey);
+    $privateKey = talkingBytesOpenSslOutput($privateKey);
 
     return [$privateKey, $details['key']];
 }
@@ -304,7 +306,7 @@ function dkimBuildIndependentRsaSignature(
     $input = implode("\r\n", $canonicalized);
     $signature = '';
     expect(openssl_sign($input, $signature, $privateKey, OPENSSL_ALGO_SHA256))->toBeTrue();
-    Assert::assertIsString($signature);
+    $signature = talkingBytesOpenSslOutput($signature);
 
     return 'DKIM-Signature: ' . $value . base64_encode($signature);
 }

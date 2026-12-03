@@ -61,7 +61,7 @@ it('keeps injected event graphs isolated when Fibers interleave', function (): v
     $parserA = new BounceParser(events: new CallableEventDispatcher(
         static function (string $event) use (&$eventsA): void {
             $eventsA[] = $event;
-            \Fiber::suspend();
+            expect(\Fiber::suspend('paused'))->toBe('resume');
         },
     ));
     $parserB = new BounceParser(events: new CallableEventDispatcher(
@@ -71,12 +71,12 @@ it('keeps injected event graphs isolated when Fibers interleave', function (): v
     ));
 
     $fiber = new \Fiber(static fn() => $parserA->parse($email));
-    $fiber->start();
+    expect($fiber->start())->toBe('paused');
 
     expect($fiber->isSuspended())->toBeTrue();
 
     $reportB = $parserB->parse($email);
-    $fiber->resume();
+    $fiber->resume('resume');
 
     expect($reportB?->type)->toBe(BounceType::MailboxFull)
         ->and($fiber->isTerminated())->toBeTrue()

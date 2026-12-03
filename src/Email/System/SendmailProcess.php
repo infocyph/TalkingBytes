@@ -91,7 +91,7 @@ final class SendmailProcess
         }
 
         foreach ($pipes as $pipe) {
-            if (!is_resource($pipe) || stream_set_blocking($pipe, false)) {
+            if (self::configurePipe($pipe)) {
                 continue;
             }
 
@@ -219,6 +219,11 @@ final class SendmailProcess
                 fclose($pipe);
             }
         }
+    }
+
+    private static function configurePipe(mixed $pipe): bool
+    {
+        return !is_resource($pipe) || stream_set_blocking($pipe, false);
     }
 
     /**

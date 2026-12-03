@@ -276,3 +276,6 @@ Target remaining concrete runtime/propagated callback exception diagnostics from
 
 ### B02X / B04P / B06K
 Run 47160793538 at 4d91db6: Dovecot IMAP/POP3 and independent message-identity reconciliation passed (job 144447648030); Psalm 77, PHPStan 1. All six QA lanes passed Pest and other checks but Rector rejected the JSON output cast. Model the real native JSON success/failure union and cURL running-count boundary using typed consumers rather than casts or analyzer-specific directives. No changes to payload flags, connection scheduling, or quality gates. Hosted verification pending.
+
+### B06L
+Run 47161151551 at c6eafff: Psalm 68 (down 9), PHPStan 1 and Rector previously reported native casts (B04P corrects both). Normalize OpenSSL by-reference outputs and native pipe values at their actual mixed-value boundaries, retain test assertions and strengthen fiber handoff checks and request-array narrowing. No suppression or API changes. Hosted verification pending.

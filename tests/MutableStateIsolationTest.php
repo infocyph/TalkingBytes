@@ -78,14 +78,14 @@ it('keeps cookie sessions isolated when persistent-runtime fibers interleave', f
 
     $fiberA = new Fiber(static function () use ($clientA): void {
         $clientA->get('https://a.example.test/login');
-        Fiber::suspend();
+        expect(Fiber::suspend('paused'))->toBe('resume');
         $clientA->get('https://a.example.test/orders');
     });
 
-    $fiberA->start();
+    expect($fiberA->start())->toBe('paused');
     $clientB->get('https://b.example.test/login');
     $clientB->get('https://b.example.test/orders');
-    $fiberA->resume();
+    $fiberA->resume('resume');
 
     $requestsA = $transportA->sentRequests();
     $requestsB = $transportB->sentRequests();
