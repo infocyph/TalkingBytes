@@ -1,0 +1,35 @@
+# TalkingBytes production remediation
+
+Baseline: main be6ca68deb31f730054122a421fe0a400a99a227, latest release 2.3.1. Release target undecided.
+Sources: [feedback](https://github.com/infocyph/infbyte-app-experiment/blob/main/feedbacks/talkingbytes.md), [engineering rules](https://github.com/infocyph/PHPForge/blob/main/resources/engineering-principles.md), [CI baseline](https://github.com/infocyph/TalkingBytes/actions/runs/46229615984).
+
+Baseline 458 tracked files, 305 source; CI 12 pass/11 fail/1 skip; PHPStan 438 and Psalm 1489 on each PHP 8.4–8.6. Rector redundant statusGroup lower bound; grpc/grpc 1.82.0 security advisory PKSA-pwrg-9hf1-r8jr; MSG-001 post-auth IMAP capability refresh gap. Exact playground inventory and reproduction pending.
+
+## Execution
+
+One logical batch per commit; 50–100 analyzer findings per sub-batch, shared roots deduplicated. GitHub hosted Actions only. Update all Composer and other dependency/tool versions to latest secure compatible releases; record exceptions and evidence. Preserve PHP 8.4–8.6 compatibility, optional coldness, public contracts and peer identity. No vendor patches, new skips, weakened assertions, security overrides, revision pins or auto-merge. Keep tracker synchronized; distinguish implementation from verification.
+
+| Batch | Scope | Status |
+| --- | --- | --- |
+| B01 | Latest dependencies, runtime/tool versions, secure gRPC | Pending |
+| B02 | Rector and QA | Pending |
+| B03 | MSG-001 IMAP authenticated capabilities, safe MOVE | Pending |
+| B04 | PHPStan | Pending |
+| B05 | Psalm throws and overrides | Pending |
+| B06 | Psalm types and control flow | Pending |
+| B07 | Psalm taint and security boundaries | Pending |
+| B08 | MSG-TB-002 mailbox and SMTP wire tests | Pending |
+| B09 | MIME, DKIM, spool | Pending |
+| B10 | MSG-TB-003 HTTP peer binding and redirects | Pending |
+| B11 | Retry, resilience, deadlines, cancellation | Pending |
+| B12 | Runwire 4 integration present/absent | Pending |
+| B13 | MSG-TB-004 native gRPC and inbound dispatch | Pending |
+| B14 | Webhook signing and replay | Pending |
+| B15 | Structural simplification and complexity | Pending |
+| B16 | Hot-path and sustained performance | Pending |
+| B17 | Docs and migration | Pending |
+| B18 | All hosted CI, consumer qualification, release | Pending |
+
+## Engineering evidence (EXEC-01/02/03)
+
+CORE: preserve contracts and ownership; FLOW: resolve root causes and verify gates; PERF: baseline 2.3.1 and measure successful sustained RPM, latency, memory; COMPAT: supported PHP and protocol contracts; TYPE: strict types and validated boundaries; STRUCT: cohesive ownership, complexity 80/class and 12/function; REQUEST: correct URI and serialization; MEM: bounded resources; SEC: identity, TLS, taint and replay; DATA: safe retries and remote I/O; OBS: redacted events; CONFIG: secure current dependencies, autoloading and extension declarations; OPS: cancellation, worker lifecycle and bounded concurrency. All individual compliance checks pending until evidence is recorded.
