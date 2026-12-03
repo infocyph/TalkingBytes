@@ -14,10 +14,10 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 | B01 | Latest dependencies, runtime/tool versions, secure gRPC | Implemented; hosted verification pending |
 | B02 | Rector and QA | All six QA lanes passed at 28c8287 |
 | B03 | MSG-001 IMAP authenticated capabilities, safe MOVE | Independent Dovecot MOVE, UID reconciliation, TLS and IDLE passed at 19b2022 |
-| B04 | PHPStan | Zero across PHP 8.4–8.6 at 28c8287; final-head verification pending |
-| B05 | Psalm throws and overrides | Override queue previously zero; exception contracts active |
-| B06 | Psalm types and control flow | Active; latest measured Psalm 56 on PHP 8.5 at 19b2022 |
-| B07 | Psalm taint and security boundaries | Active: fixture path authorization and spool admission |
+| B04 | PHPStan | One redundant benchmark assertion at 877ff44; B04R remediation pending hosted verification |
+| B05 | Psalm throws and overrides | 32 throws findings at 877ff44; B05AN targets 14 actual propagation sites, default-only findings separate |
+| B06 | Psalm types and control flow | No reported non-throws diagnostics at 877ff44; final-head verification pending |
+| B07 | Psalm taint and security boundaries | Zero reported taint at 877ff44; independent security qualification pending |
 | B08 | MSG-TB-002 mailbox and SMTP wire tests | Independent IMAP/POP3, TLS/STARTTLS/STLS/IDLE and Mailpit passed at 19b2022 |
 | B09 | MIME, DKIM, spool | Active: local spool admission and exclusive staging |
 | B10 | MSG-TB-003 HTTP peer binding and redirects | Active: strict pre-payload connected-peer binding implemented; hosted qualification pending |
@@ -294,3 +294,6 @@ Run 47163785704 at 28c8287: PHPStan zero and six QA green; Psalm 90 (unused benc
 
 ### B07F / B10D
 SEC/REQUEST: the residual SSRF trace follows DNS text through validation to CURLOPT_RESOLVE. Reconstruct pin addresses from packed IP bytes, canonicalize with inet_ntop, recheck public-range admission before serialization, and validate exact DNS authority syntax before lookup/pinning. Fail closed on empty answer sets for all strict admission calls. No taint annotations or trust-policy weakening. Add malformed DNS authority regressions. This addresses the actual serialization boundary; hosted taint and final performance results pending.
+
+### B04R / B05AN
+Run 47164580108 at 877ff44: one PHPStan redundant benchmark assertion and 32 Psalm MissingThrowsDocblock findings on each PHP version; release acceptance failed on analysis, 533 tests / 3053 assertions passed. Replace the redundant factory return-type assertion with default retry behavior verification using the fake transport. Record 14 actual propagated collaborator exception sites across 13 mailbox/pool methods, whose immediate callees declare Throwable. Separate 18 valid default-object initialization diagnostics; do not invent exceptions or change public defaults to appease either analyzer. FLOW-02/TYPE/COMPAT; hosted verification pending, including transitive caller diagnostics. Dovecot, six QA, three benchmarks, Runwire, Mailpit, docs and sustained HTTP passed; native gRPC pending at snapshot.

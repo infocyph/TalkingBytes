@@ -10,7 +10,7 @@ use Infocyph\TalkingBytes\Benchmarks\HttpBench;
 use Infocyph\TalkingBytes\Benchmarks\LargeEmailBench;
 use Infocyph\TalkingBytes\Benchmarks\ResilienceBench;
 use Infocyph\TalkingBytes\Benchmarks\WebhookBench;
-use Infocyph\TalkingBytes\Http\HttpClientFactory;
+use Infocyph\TalkingBytes\Http\Testing\FakeHttpTransport;
 use Throwable;
 
 require_once __DIR__ . '/../benchmarks/EmailBench.php';
@@ -61,7 +61,8 @@ it('executes Http benchmark subjects before timing qualification', function (): 
         $bench->benchResolvedTypedFactoryConstruction();
         $bench->benchRunwireBoundFactoryConstruction();
         $bench->benchRunwireBoundResolvedFactoryConstruction();
-        expect($bench->benchUnboundFactoryConstruction())->toBeInstanceOf(HttpClientFactory::class);
+        $client = $bench->benchUnboundFactoryConstruction()->fromArray([], new FakeHttpTransport());
+        expect($client->hasRetryMiddleware())->toBeFalse();
     })->not->toThrow(Throwable::class);
 });
 

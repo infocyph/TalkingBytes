@@ -117,6 +117,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     #[\Override]
     public function delete(int $messageNumber): void
@@ -178,6 +180,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     #[\Override]
     public function noop(): void
@@ -208,6 +212,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     #[\Override]
     public function reset(): void
@@ -254,6 +260,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     #[\Override]
     public function status(): MailboxStatus
@@ -415,6 +423,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function login(): void
     {
@@ -621,6 +631,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function runMultilineCommand(string $command, string $stage): array
     {

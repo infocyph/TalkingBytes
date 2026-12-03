@@ -95,6 +95,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     #[\Override]
     public function close(string $folder): void
@@ -221,6 +223,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     #[\Override]
     public function expunge(string $folder): void
@@ -253,6 +257,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws \Infocyph\TalkingBytes\Email\Exception\MailboxProtocolException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     #[\Override]
     public function folderExists(string $folder): bool
@@ -532,6 +538,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     #[\Override]
     public function status(string $folder): MailboxStatus
@@ -1045,6 +1053,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function runUidFetch(string $folder, int $uid, string $commandPattern, string $stage): ImapResponse
     {
@@ -1059,6 +1069,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function runUnselectedFolderCommand(string $folder, string $verb, string $stage): void
     {
