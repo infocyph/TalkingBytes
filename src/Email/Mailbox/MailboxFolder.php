@@ -105,26 +105,23 @@ final readonly class MailboxFolder
             }
         }
 
-        if (!$this->transport instanceof RawPartMailboxTransport) {
+        $transport = $this->transport;
+        if (!$transport instanceof RawPartMailboxTransport) {
             return $this->fetchParsed($uid)->attachments;
         }
 
-        $resolverFactory = function (ParsedEmailPart $part) use ($uid) {
-            if ($part->partNumber === null || $part->partNumber === '') {
+        $resolverFactory = function (ParsedEmailPart $part) use ($uid, $transport): ImapPartAttachmentContentResolver|InMemoryAttachmentContentResolver {
+            $partNumber = $part->partNumber;
+            if ($partNumber === null || $partNumber === '') {
                 return new InMemoryAttachmentContentResolver($part->body);
             }
 
             $encoding = $part->headers['content-transfer-encoding'][0] ?? null;
 
             return new ImapPartAttachmentContentResolver(
-                $part->partNumber,
+                $partNumber,
                 $encoding,
-                function () use ($uid, $part): string {
-                    /** @var string $content */
-                    $content = $this->transport->rawPart($this->name, $uid, $part->partNumber);
-
-                    return $content;
-                },
+                fn(): string => $transport->rawPart($this->name, $uid, $partNumber),
             );
         };
 

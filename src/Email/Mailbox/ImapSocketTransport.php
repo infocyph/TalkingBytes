@@ -509,11 +509,12 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
 
     private function closeConnection(): void
     {
-        if (is_resource($this->connection)) {
-            fclose($this->connection);
+        $connection = $this->connection;
+        $this->connection = null;
+        if (is_resource($connection)) {
+            fclose($connection);
         }
 
-        $this->connection = null;
         $this->capabilities = [];
         $this->selectedFolder = null;
     }
@@ -867,9 +868,9 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      *
      * @throws MailboxConnectionException
      */
-    private function runUnselectedFolderCommand(string $folder, string $verb, string $stage): ImapResponse
+    private function runUnselectedFolderCommand(string $folder, string $verb, string $stage): void
     {
-        return $this->runFolderCommand(
+        $this->runFolderCommand(
             $folder,
             sprintf('%s %s', $verb, ImapStringEscaper::quote($folder)),
             $stage,

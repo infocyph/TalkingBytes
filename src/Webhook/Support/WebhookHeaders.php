@@ -24,7 +24,7 @@ final class WebhookHeaders
     {
         $normalized = strtolower($name);
 
-        return array_any(self::reserved(), fn($reserved) => strtolower((string) $reserved) === $normalized);
+        return array_any(self::reserved(), fn($reserved) => strtolower($reserved) === $normalized);
     }
 
     /**

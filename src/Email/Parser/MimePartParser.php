@@ -166,12 +166,12 @@ final readonly class MimePartParser
      */
     private function parseParameterSegment(string $segment, array &$parameters, array &$continuations): void
     {
-        $trimmed = trim($segment);
-        if ($trimmed === '' || !str_contains($trimmed, '=')) {
+        $pair = explode('=', trim($segment), 2);
+        if (count($pair) !== 2) {
             return;
         }
 
-        [$rawName, $rawValue] = explode('=', $trimmed, 2);
+        [$rawName, $rawValue] = $pair;
         $name = strtolower(trim($rawName));
         $parameterValue = trim($rawValue, " \t\n\r\0\x0B\"");
 

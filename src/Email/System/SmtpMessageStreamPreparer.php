@@ -41,7 +41,7 @@ final readonly class SmtpMessageStreamPreparer
         } catch (Throwable $throwable) {
             fclose($stream);
 
-            if ($this->isSizeFailure($throwable)) {
+            if ($this->maxMessageBytes !== null && str_contains($throwable->getMessage(), 'Raw email size exceeds configured limit')) {
                 throw new RuntimeException(sprintf(
                     'Email exceeds configured SMTP max message size %d bytes.',
                     $this->maxMessageBytes,
@@ -66,9 +66,4 @@ final readonly class SmtpMessageStreamPreparer
         }
     }
 
-    private function isSizeFailure(Throwable $throwable): bool
-    {
-        return $this->maxMessageBytes !== null
-            && str_contains($throwable->getMessage(), 'Raw email size exceeds configured limit');
-    }
 }

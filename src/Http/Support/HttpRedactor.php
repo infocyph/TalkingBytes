@@ -61,8 +61,8 @@ final class HttpRedactor
         }
 
         $sensitive = self::sensitiveLookup(self::SENSITIVE_QUERY_KEYS, $sensitiveQueryKeys);
-        $query = self::redactQuery((string) ($parts['query'] ?? ''), $sensitive);
-        $host = (string) $parts['host'];
+        $query = self::redactQuery($parts['query'] ?? '', $sensitive);
+        $host = $parts['host'];
 
         if (str_contains($host, ':') && !str_starts_with($host, '[')) {
             $host = '[' . $host . ']';

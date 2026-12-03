@@ -29,9 +29,6 @@ function setImapTransportConnection(ImapSocketTransport $transport, string $buff
     return $stream;
 }
 
-/**
- * @param  resource  $stream
- */
 function teardownImapTransportConnection(ImapSocketTransport $transport, mixed $stream): void
 {
     if (is_resource($stream)) {
@@ -174,7 +171,7 @@ it('fails with timeout-specific error while reading literal bytes', function ():
     ));
 
     $pair = stream_socket_pair(STREAM_PF_UNIX, STREAM_SOCK_STREAM, 0);
-    if (! is_array($pair) || ! is_resource($pair[0]) || ! is_resource($pair[1])) {
+    if ($pair === false) {
         throw new RuntimeException('Unable to allocate socket pair for timeout test.');
     }
     [$stream, $peer] = $pair;
@@ -185,7 +182,7 @@ it('fails with timeout-specific error while reading literal bytes', function ():
 
     $readExact = new ReflectionMethod($transport, 'readExact');
 
-    expect(fn () => $readExact->invoke($transport, 3))
+    expect(fn (): mixed => $readExact->invoke($transport, 3))
         ->toThrow(MailboxConnectionException::class);
 
     fclose($peer);
@@ -217,7 +214,7 @@ it('fails a literal read when the shared command deadline expires during the rea
     $deadline = OperationDeadline::after(1.0, $clock);
     $readExact = new ReflectionMethod($transport, 'readExact');
 
-    expect(fn() => $readExact->invoke($transport, 6, $deadline))
+    expect(fn(): mixed => $readExact->invoke($transport, 6, $deadline))
         ->toThrow(MailboxConnectionException::class, 'command deadline exceeded');
 
     teardownImapTransportConnection($transport, $stream);

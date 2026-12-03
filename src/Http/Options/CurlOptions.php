@@ -317,7 +317,7 @@ final readonly class CurlOptions
     private function with(array $changes): self
     {
         $explicit = $this->explicit;
-        foreach ($changes as $name => $value) {
+        foreach (array_keys($changes) as $name) {
             if ($name !== 'explicit') {
                 $explicit[$name] = true;
             }

@@ -350,9 +350,10 @@ it('keeps interleaved tenant request cancellation isolated', function (): void {
         },
     );
 
+    $resultB = $results['b'] ?? throw new RuntimeException('Tenant B request did not complete.');
     expect($results['a']->metadata['cancelled'] ?? false)->toBeTrue()
         ->and($transportA->sentRequests())->toBe([])
-        ->and($results['b']->successful)->toBeTrue()
+        ->and($resultB->successful)->toBeTrue()
         ->and($transportB->sentRequests())->toHaveCount(1)
         ->and($requestB->completed())->toBeFalse();
 
@@ -575,9 +576,9 @@ it('maps host cancellation during cooperative backoff to the normal cancellation
                 public function __construct(private int &$attempts) {}
 
                 #[\Override]
-                public function send(HttpRequest $httpRequest): CommunicationResult
+                public function send(HttpRequest $request): CommunicationResult
                 {
-                    unset($httpRequest);
+                    unset($request);
                     $this->attempts++;
 
                     return CommunicationResult::failure(

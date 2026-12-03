@@ -271,7 +271,7 @@ it('does not reinvoke a stream method when the stub throws an internal type erro
          * @param array<string, list<string>> $metadata
          * @param array<string, mixed> $options
          */
-        public function Upload(array $metadata = [], array $options = []): object
+        public function Upload(array $metadata = [], array $options = []): never
         {
             unset($metadata, $options);
             $this->calls++;
@@ -334,8 +334,9 @@ it('resolves three argument stream open shape before invocation', function (): v
 
     expect($result->successful)->toBeTrue();
     expect($stub->captures)->toHaveCount(1);
-    Assert::assertArrayHasKey('message', $stub->captures[0]);
-    expect($stub->captures[0]['message'])->toBeNull();
+    $capture = $stub->captures[0];
+    Assert::assertArrayHasKey('message', $capture);
+    expect($capture['message'])->toBeNull();
     expect($stub->captures[0]['metadata']['x-upload'][0] ?? null)->toBe('yes');
     expect($stub->captures[0]['options']['timeout'] ?? null)->toBe(1_000_000);
 });

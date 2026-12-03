@@ -147,3 +147,6 @@ Targeted 57 exception findings across 51 HTTP client/request methods from run 47
 
 ### B04J
 Run 47135813900 at 795fcd0 reported PHPStan 12, Psalm 694; Rector requested direct gRPC metadata returns. Correct cross-analyzer list inference at construction (pop/append folded lines rather than mutate offsets or reindex entire arrays), restore native OpenSSL output checks required by PHPStan, share explicit false handling for IMAP encoding conversion, and simplify metadata access. Native OpenSSL output guards retained despite Psalm disagreement; do not remove defensive validation merely for an analyzer. Hosted verification pending.
+
+### B06G
+At 288c0ef run 47136776144: PHPStan zero, Psalm 695; six QA and three benchmark lanes and sustained HTTP passed. Targeted approximately 50 diagnostics in mailbox and HTTP resource ownership, lazy attachment resolver typing, delimiter parsing, timing conversion, integration fixture clocks and native callback contracts. Defensive public input checks retained; existing replay and isolation assertions strengthened. Hosted verification pending.

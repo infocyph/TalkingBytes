@@ -342,7 +342,7 @@ final readonly class CurlMultiTransport
             ];
         }
 
-        return ['error' => null, 'running' => is_int($running) ? $running : 0];
+        return ['error' => null, 'running' => $running];
     }
 
     /**

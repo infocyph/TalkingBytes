@@ -163,7 +163,7 @@ it('fails closed when the replay backend cannot claim a verified delivery', func
 
     $store = new class implements WebhookReplayStore {
         #[\Override]
-        public function claim(string $namespace, string $deliveryId, int $ttlSeconds): bool
+        public function claim(string $namespace, string $deliveryId, int $ttlSeconds): never
         {
             unset($namespace, $deliveryId, $ttlSeconds);
 
@@ -253,6 +253,7 @@ it('retains replay claims for the full remaining signature acceptance window', f
     expect($receiver->receive($payload, $headers)->deliveryId)->toBe('evt_short_ttl');
 
     $now += 2.0;
+    Assert::assertSame($now, $clock->timestamp());
 
     expect(fn() => $receiver->receive($payload, $headers))
         ->toThrow(RuntimeException::class, 'already been processed');
@@ -283,11 +284,13 @@ it('covers accepted future timestamps until they leave the verification window',
     expect($receiver->receive($payload, $headers)->deliveryId)->toBe('evt_future');
 
     $now += 301.0;
+    Assert::assertSame($now, $clock->timestamp());
 
     expect(fn() => $receiver->receive($payload, $headers))
         ->toThrow(RuntimeException::class, 'already been processed');
 
     $now += 300.0;
+    Assert::assertSame($now, $clock->timestamp());
 
     expect(fn() => $receiver->receive($payload, $headers))
         ->toThrow(RuntimeException::class, 'expired_timestamp');
@@ -310,14 +313,19 @@ it('uses monotonic retention for in-memory replay claims across wall-clock jumps
     expect($store->claim('tenant-a', 'evt_clock_jump', 60))->toBeTrue();
 
     $wall += 86_400.0;
+    Assert::assertSame($wall, $clock->timestamp());
     $mono += 1.0;
+    Assert::assertSame($mono, $clock->monotonic());
     expect($store->claim('tenant-a', 'evt_clock_jump', 60))->toBeFalse();
 
     $wall -= 172_800.0;
+    Assert::assertSame($wall, $clock->timestamp());
     $mono += 58.0;
+    Assert::assertSame($mono, $clock->monotonic());
     expect($store->claim('tenant-a', 'evt_clock_jump', 60))->toBeFalse();
 
     $mono += 1.0;
+    Assert::assertSame($mono, $clock->monotonic());
     expect($store->claim('tenant-a', 'evt_clock_jump', 60))->toBeTrue();
 });
 
@@ -352,13 +360,17 @@ it('keeps an accepted delivery claimed across bounded backward wall-clock correc
     expect($receiver->receive($payload, $headers)->deliveryId)->toBe('evt_clock_correction');
 
     $mono += 302.0;
+    Assert::assertSame($mono, $clock->monotonic());
     $wall += 299.0;
+    Assert::assertSame($wall, $clock->timestamp());
 
     expect(fn() => $receiver->receive($payload, $headers))
         ->toThrow(RuntimeException::class, 'already been processed');
 
     $mono += 2.0;
+    Assert::assertSame($mono, $clock->monotonic());
     $wall += 2.0;
+    Assert::assertSame($wall, $clock->timestamp());
 
     expect(fn() => $receiver->receive($payload, $headers))
         ->toThrow(RuntimeException::class, 'expired_timestamp');

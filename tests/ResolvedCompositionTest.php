@@ -131,7 +131,10 @@ it('reuses prevalidated typed HTTP config without losing resolved protocol compo
     $client->send(HttpRequest::post('https://example.test/orders')->json(['id' => 7]));
     $client->get('https://example.test/orders/7');
 
-    [$first, $second] = $transport->sentRequests();
+    $requests = $transport->sentRequests();
+    Assert::assertCount(2, $requests);
+    $first = $requests[0] ?? throw new RuntimeException('First request was not recorded.');
+    $second = $requests[1] ?? throw new RuntimeException('Second request was not recorded.');
 
     expect($client->hasRetryMiddleware())->toBeTrue()
         ->and($first->options->timeoutSeconds)->toBe(7)
@@ -345,6 +348,7 @@ it('propagates the injected clock to resolved http resilience owners', function 
 
     expect($client->get('https://example.test/one')->successful)->toBeTrue();
     $now += 1.0;
+    Assert::assertSame($now, $clock->monotonic());
     expect($client->get('https://example.test/two')->successful)->toBeTrue();
 
     $sequence = new SequenceHttpTransport([
@@ -364,6 +368,7 @@ it('propagates the injected clock to resolved http resilience owners', function 
         ->toThrow(RuntimeException::class, 'Circuit breaker is open');
 
     $now += 2.0;
+    Assert::assertSame($now, $clock->monotonic());
     expect($breaker->get('https://example.test/recovered')->successful)->toBeTrue();
 });
 
@@ -468,6 +473,7 @@ it('propagates the injected clock to resolved email rate limiting', function ():
 
     expect($emailer->send($message)->successful)->toBeTrue();
     $now += 1.0;
+    Assert::assertSame($now, $clock->monotonic());
     expect($emailer->send($message)->successful)->toBeTrue();
 });
 

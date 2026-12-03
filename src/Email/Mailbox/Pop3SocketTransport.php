@@ -325,11 +325,12 @@ final class Pop3SocketTransport implements Pop3Transport
 
     private function closeConnection(): void
     {
-        if (is_resource($this->connection)) {
-            fclose($this->connection);
+        $connection = $this->connection;
+        $this->connection = null;
+        if (is_resource($connection)) {
+            fclose($connection);
         }
 
-        $this->connection = null;
         $this->capabilities = [];
     }
 
@@ -352,10 +353,10 @@ final class Pop3SocketTransport implements Pop3Transport
      *
      * @param class-string<T> $exceptionClass
      */
-    private function expectOk(string $response, string $stage, string $exceptionClass = MailboxProtocolException::class): string
+    private function expectOk(string $response, string $stage, string $exceptionClass = MailboxProtocolException::class): void
     {
         if ($this->isOkResponse($response)) {
-            return $response;
+            return;
         }
 
         throw new $exceptionClass(sprintf('POP3 %s failed: %s', $stage, trim($response)));

@@ -37,8 +37,10 @@ final class ResponseBodyCollector
     {
         if (!$this->finalized) {
             $this->finalized = true;
-            if (is_resource($this->stream)) {
-                fclose($this->stream);
+            $stream = $this->stream;
+            $this->stream = null;
+            if (is_resource($stream)) {
+                fclose($stream);
             }
         }
 
@@ -139,8 +141,9 @@ final class ResponseBodyCollector
         if (!fflush($this->stream)) {
             $this->error = sprintf('Failed to flush streamed download file: %s', (string) $this->targetPath);
         }
-        fclose($this->stream);
+        $stream = $this->stream;
         $this->stream = null;
+        fclose($stream);
 
         if ($this->error !== null) {
             $this->cleanupTempFile();

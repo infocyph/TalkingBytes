@@ -27,9 +27,10 @@ function waitForHttpProxyProbePort(mixed $process, array $pipes, string $ready):
     }
 
     $error = '';
-    if (is_resource($pipes[2] ?? null)) {
-        stream_set_blocking($pipes[2], false);
-        $error = trim((string) stream_get_contents($pipes[2]));
+    $errorPipe = $pipes[2] ?? null;
+    if (is_resource($errorPipe)) {
+        stream_set_blocking($errorPipe, false);
+        $error = trim((string) stream_get_contents($errorPipe));
     }
 
     throw new RuntimeException($error === ''
@@ -110,9 +111,7 @@ it('disables inherited proxy environment for strict single and multi http transp
             Assert::assertIsResource($process);
 
             foreach ($pipes as $pipe) {
-                if (is_resource($pipe)) {
-                    fclose($pipe);
-                }
+                fclose($pipe);
             }
             expect(proc_close($process))->toBe(0);
 

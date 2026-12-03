@@ -30,6 +30,6 @@ final readonly class CancellationSignal
     /** @phpstan-impure */
     public function isRequested(): bool
     {
-        return (bool) ($this->requested)();
+        return ($this->requested)();
     }
 }
