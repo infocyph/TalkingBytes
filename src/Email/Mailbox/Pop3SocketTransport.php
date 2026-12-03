@@ -283,7 +283,7 @@ final class Pop3SocketTransport implements Pop3Transport
     public function watch(callable $onEvent, int $timeoutSeconds = 30, ?callable $shouldStop = null): void
     {
         $stop = $shouldStop ?? static fn(): bool => false;
-        $deadline = $this->clock->monotonic() + max(1, $timeoutSeconds);
+        $deadline = $this->clock->monotonic() + (float) max(1, $timeoutSeconds);
 
         while ($this->clock->monotonic() < $deadline && !$stop() && !$this->executionStopRequested()) {
             $status = $this->status();

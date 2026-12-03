@@ -155,7 +155,7 @@ while (($unbounded || $completed < $expectedRequests) && microtime(true) < $dead
 
         $clients[$id]['buffer'] .= $chunk;
         if ($clients[$id]['due'] === null && str_contains($clients[$id]['buffer'], "\r\n\r\n")) {
-            $clients[$id]['due'] = microtime(true) + ($delayMicroseconds / 1_000_000);
+            $clients[$id]['due'] = microtime(true) + ((float) $delayMicroseconds / 1_000_000.0);
         }
     }
 

@@ -47,7 +47,7 @@ final class CachedDkimPublicKeyResolver implements DkimPublicKeyResolver
 
         $value = $this->inner->resolve($domain, $selector);
         $ttl = $value === null ? $this->negativeTtlSeconds : $this->positiveTtlSeconds;
-        $this->cache[$key] = ['value' => $value, 'expiresAt' => $now + $ttl];
+        $this->cache[$key] = ['value' => $value, 'expiresAt' => $now + (float) $ttl];
 
         return $value;
     }

@@ -933,7 +933,7 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
             throw new MailboxProtocolException(sprintf('IMAP IDLE was not accepted: %s', trim($continuation)));
         }
 
-        $deadline = $this->clock->monotonic() + max(1, $timeoutSeconds);
+        $deadline = $this->clock->monotonic() + (float) max(1, $timeoutSeconds);
         $socket = $this->requireConnection();
 
         while ($this->clock->monotonic() < $deadline) {
@@ -968,7 +968,7 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      */
     private function watchWithNoopFallback(callable $onEvent, int $timeoutSeconds, callable $stop): void
     {
-        $deadline = $this->clock->monotonic() + max(1, $timeoutSeconds);
+        $deadline = $this->clock->monotonic() + (float) max(1, $timeoutSeconds);
 
         while ($this->clock->monotonic() < $deadline) {
             if ($stop()) {

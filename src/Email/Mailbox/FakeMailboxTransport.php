@@ -348,7 +348,7 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         }
 
         $stop = $shouldStop ?? static fn(): bool => false;
-        $deadline = $this->clock->monotonic() + max(1, $timeoutSeconds);
+        $deadline = $this->clock->monotonic() + (float) max(1, $timeoutSeconds);
 
         while ($this->clock->monotonic() < $deadline && !$stop()) {
             $onEvent(sprintf('* %d EXISTS', count($this->messages[$folder])));

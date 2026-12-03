@@ -283,7 +283,8 @@ final readonly class EmailHeaderBuilder
                 return null;
             }
 
-            $domain = substr(strrchr($from->email, '@') ?: '@localhost', 1);
+            $suffix = strrchr($from->email, '@');
+            $domain = $suffix === false ? 'localhost' : substr($suffix, 1);
 
             return sprintf('<%s@%s>', bin2hex(random_bytes(16)), $domain);
         }

@@ -424,7 +424,8 @@ final readonly class EmailMessage
 
         $messageId = $this->headers->messageId;
         if ($messageId === null || trim($messageId) === '') {
-            $domain = substr(strrchr($from->email, '@') ?: '@localhost', 1);
+            $suffix = strrchr($from->email, '@');
+            $domain = $suffix === false ? 'localhost' : substr($suffix, 1);
             $messageId = sprintf('<%s@%s>', bin2hex(random_bytes(16)), $domain);
         }
 

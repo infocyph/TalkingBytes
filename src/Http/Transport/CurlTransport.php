@@ -303,7 +303,7 @@ final readonly class CurlTransport implements HttpTransport
             'url' => HttpRedactor::redactUrl($request->buildUrl(), $request->sensitiveQueryNames()),
             'status' => $result->statusCode,
             'successful' => $result->successful,
-            'duration_ms' => (int) (($this->clock->monotonic() - $startedAt) * 1000),
+            'duration_ms' => (int) (($this->clock->monotonic() - $startedAt) * 1000.0),
             'transport' => 'curl',
         ];
 
@@ -468,8 +468,14 @@ final readonly class CurlTransport implements HttpTransport
         $secondScheme = strtolower((string) parse_url($second, PHP_URL_SCHEME));
         $firstHost = strtolower((string) parse_url($first, PHP_URL_HOST));
         $secondHost = strtolower((string) parse_url($second, PHP_URL_HOST));
-        $firstPort = parse_url($first, PHP_URL_PORT) ?: ($firstScheme === 'https' ? 443 : 80);
-        $secondPort = parse_url($second, PHP_URL_PORT) ?: ($secondScheme === 'https' ? 443 : 80);
+        $firstPort = parse_url($first, PHP_URL_PORT);
+        $secondPort = parse_url($second, PHP_URL_PORT);
+        if ($firstPort === false || $secondPort === false) {
+            return false;
+        }
+
+        $firstPort ??= $firstScheme === 'https' ? 443 : 80;
+        $secondPort ??= $secondScheme === 'https' ? 443 : 80;
 
         return $firstScheme === $secondScheme && $firstHost === $secondHost && $firstPort === $secondPort;
     }

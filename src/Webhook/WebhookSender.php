@@ -155,7 +155,7 @@ final readonly class WebhookSender
             statusCode: $result->statusCode,
             error: $result->error,
             metadata: [
-                'duration_ms' => (int) (($this->clock->monotonic() - $startedAt) * 1000),
+                'duration_ms' => (int) (($this->clock->monotonic() - $startedAt) * 1000.0),
                 'has_signature' => $this->signingSecret !== null,
                 'cancelled' => $cancelled,
             ],

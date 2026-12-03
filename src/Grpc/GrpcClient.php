@@ -420,7 +420,7 @@ final readonly class GrpcClient
         try {
             $native = $execute($this->streamingInvoker);
         } catch (Throwable $exception) {
-            $durationMs = (int) (($this->clock->monotonic() - $startedAt) * 1000);
+            $durationMs = (int) (($this->clock->monotonic() - $startedAt) * 1000.0);
             $this->events->dispatch('grpc.stream.failed', [
                 'transport' => 'grpc',
                 'type' => $streamType,
@@ -458,7 +458,7 @@ final readonly class GrpcClient
             return $this->deadlineExceeded($streamType);
         }
 
-        $durationMs = (int) (($this->clock->monotonic() - $startedAt) * 1000);
+        $durationMs = (int) (($this->clock->monotonic() - $startedAt) * 1000.0);
         $response = new GrpcResponse(
             status: GrpcStatus::fromCode($native->statusCode),
             message: $native->message,

@@ -76,7 +76,7 @@ final readonly class HttpTransferStats
             return null;
         }
 
-        return (int) round($seconds * 1000);
+        return (int) round($seconds * 1000.0);
     }
 
     private static function stringOrNull(mixed $value): ?string

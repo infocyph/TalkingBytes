@@ -168,7 +168,7 @@ final readonly class Emailer
         $this->events->dispatch('email.send.finish', [
             'successful' => $result->successful,
             'failure_category' => $result->successful ? null : (ObservabilitySanitizer::resultContext($result)['failure_category'] ?? 'transport_error'),
-            'duration_ms' => (int) round(($this->clock->monotonic() - $startedAt) * 1000),
+            'duration_ms' => (int) round(($this->clock->monotonic() - $startedAt) * 1000.0),
             'transport' => is_string($result->metadata['transport'] ?? null)
                 ? $result->metadata['transport']
                 : null,

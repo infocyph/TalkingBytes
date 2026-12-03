@@ -99,7 +99,7 @@ final readonly class GrpcRetryPolicy implements RetryPolicy
             return $base;
         }
 
-        $maxJitter = (int) floor($base * $this->jitterRatio);
+        $maxJitter = (int) floor((float) $base * $this->jitterRatio);
         if ($maxJitter === 0) {
             return $base;
         }

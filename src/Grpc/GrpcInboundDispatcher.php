@@ -67,7 +67,7 @@ final class GrpcInboundDispatcher
                 'method' => $request->method,
                 'status_code' => $response->status->value,
                 'status_name' => $response->status->name,
-                'duration_ms' => (int) (($this->clock->monotonic() - $startedAt) * 1000),
+                'duration_ms' => (int) (($this->clock->monotonic() - $startedAt) * 1000.0),
             ]);
 
             return $response;
@@ -76,7 +76,7 @@ final class GrpcInboundDispatcher
         try {
             $response = $handler($request);
         } catch (Throwable $exception) {
-            $durationMs = (int) (($this->clock->monotonic() - $startedAt) * 1000);
+            $durationMs = (int) (($this->clock->monotonic() - $startedAt) * 1000.0);
             $this->events->dispatch('grpc.inbound.failed', [
                 'method' => $request->method,
                 'duration_ms' => $durationMs,
@@ -90,7 +90,7 @@ final class GrpcInboundDispatcher
             'method' => $request->method,
             'status_code' => $response->status->value,
             'status_name' => $response->status->name,
-            'duration_ms' => (int) (($this->clock->monotonic() - $startedAt) * 1000),
+            'duration_ms' => (int) (($this->clock->monotonic() - $startedAt) * 1000.0),
         ]);
 
         return $response;

@@ -160,11 +160,13 @@ final class CookieJar
         if (!str_contains($segment, '=')) {
             $attribute = strtolower($segment);
 
-            return match ($attribute) {
-                'secure' => [...$attributes, 'secure' => true],
-                'httponly' => [...$attributes, 'httpOnly' => true],
-                default => $attributes,
-            };
+            if ($attribute === 'secure') {
+                $attributes['secure'] = true;
+            } elseif ($attribute === 'httponly') {
+                $attributes['httpOnly'] = true;
+            }
+
+            return $attributes;
         }
 
         [$attributeName, $attributeValue] = explode('=', $segment, 2);
@@ -208,11 +210,10 @@ final class CookieJar
             return $attributes;
         }
 
-        return [
-            ...$attributes,
-            'domain' => rtrim(ltrim(strtolower($value), '.'), '.'),
-            'hostOnly' => false,
-        ];
+        $attributes['domain'] = rtrim(ltrim(strtolower($value), '.'), '.');
+        $attributes['hostOnly'] = false;
+
+        return $attributes;
     }
 
     /**
@@ -241,10 +242,9 @@ final class CookieJar
             return $attributes;
         }
 
-        return [
-            ...$attributes,
-            'expiresAt' => $this->parseExpires($value),
-        ];
+        $attributes['expiresAt'] = $this->parseExpires($value);
+
+        return $attributes;
     }
 
     /**
@@ -274,11 +274,10 @@ final class CookieJar
             return $attributes;
         }
 
-        return [
-            ...$attributes,
-            'expiresAt' => new DateTimeImmutable()->modify(sprintf('%+d seconds', $maxAge)),
-            'maxAgeApplied' => true,
-        ];
+        $attributes['expiresAt'] = new DateTimeImmutable()->modify(sprintf('%+d seconds', $maxAge));
+        $attributes['maxAgeApplied'] = true;
+
+        return $attributes;
     }
 
     /**
@@ -307,10 +306,9 @@ final class CookieJar
             return $attributes;
         }
 
-        return [
-            ...$attributes,
-            'path' => str_starts_with($value, '/') ? $value : '/' . $value,
-        ];
+        $attributes['path'] = str_starts_with($value, '/') ? $value : '/' . $value;
+
+        return $attributes;
     }
 
     private function defaultPath(string $requestPath): string

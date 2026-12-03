@@ -28,7 +28,8 @@ final readonly class ImapResponseParser
                 continue;
             }
 
-            $capabilities = preg_split('/\s+/', strtoupper(trim($matches[1])), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+            $tokens = preg_split('/\s+/', strtoupper(trim($matches[1])), -1, PREG_SPLIT_NO_EMPTY);
+            $capabilities = $tokens === false ? [] : $tokens;
         }
 
         return array_values(array_unique($capabilities));

@@ -51,7 +51,7 @@ final readonly class Clock
     {
         $timestamp = $this->timestamp();
         $seconds = (int) floor($timestamp);
-        $microseconds = (int) (($timestamp - $seconds) * 1_000_000);
+        $microseconds = (int) (($timestamp - (float) $seconds) * 1_000_000.0);
 
         return DateTimeImmutable::createFromFormat(
             'U.u',

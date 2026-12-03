@@ -97,7 +97,7 @@ final readonly class RetryMiddleware implements GrpcMiddleware
             return true;
         }
 
-        return ($this->clock->monotonic() - $startedAt) + ($delayMs / 1000) < $request->deadlineSeconds;
+        return ($this->clock->monotonic() - $startedAt) + ((float) $delayMs / 1000.0) < $request->deadlineSeconds;
     }
 
     private function retryWaitFailure(

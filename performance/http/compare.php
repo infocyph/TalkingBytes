@@ -72,8 +72,8 @@ final class SustainedPerformanceComparison
                 ));
             }
 
-            $regressionPercent = (($baselineRpm - $candidateRpm) / $baselineRpm) * 100;
-            $runwireDeltaPercent = (($runwireRpm - $candidateRpm) / $candidateRpm) * 100;
+            $regressionPercent = (($baselineRpm - $candidateRpm) / $baselineRpm) * 100.0;
+            $runwireDeltaPercent = (($runwireRpm - $candidateRpm) / $candidateRpm) * 100.0;
 
             printf(
                 "c=%d: 2.2 %.2f RPM; 2.3 unbound %.2f RPM (%+.2f%%); Runwire %.2f RPM (%+.2f%% vs unbound)\n",

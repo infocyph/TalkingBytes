@@ -41,7 +41,7 @@ final class RateLimiter
         $elapsed = $effectiveNow - $this->lastRefill;
         $this->tokens = min(
             (float) $this->maxRequests,
-            $this->tokens + ($elapsed * $this->maxRequests / $this->perSeconds),
+            $this->tokens + ($elapsed * (float) $this->maxRequests / (float) $this->perSeconds),
         );
         $this->lastRefill = $effectiveNow;
 
@@ -49,6 +49,6 @@ final class RateLimiter
             throw new RuntimeException('Rate limit exceeded.');
         }
 
-        $this->tokens--;
+        $this->tokens -= 1.0;
     }
 }

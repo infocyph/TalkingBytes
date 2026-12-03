@@ -50,7 +50,10 @@ final readonly class BounceParser
             $diagnostic = $this->extractDiagnosticFromText($text);
 
             $report = new BounceReport(
-                $this->classify($status, $diagnostic ?: $email->subjectOrEmpty()),
+                $this->classify($status, match ($diagnostic) {
+                    null, '', '0' => $email->subjectOrEmpty(),
+                    default => $diagnostic,
+                }),
                 $recipient,
                 $status !== null && str_starts_with($status, '4.') ? 'delayed' : 'failed',
                 $status,

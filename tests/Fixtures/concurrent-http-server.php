@@ -98,8 +98,8 @@ while ($completed < $expected && microtime(true) < $deadline) {
         $delayMs = $delays[$path] ?? 0;
 
         $clients[$id]['path'] = $path;
-        $clients[$id]['due'] = microtime(true) + ($delayMs / 1000);
-        $requestTimes[$path] = (int) round((microtime(true) - $startedAt) * 1000);
+        $clients[$id]['due'] = microtime(true) + ((float) $delayMs / 1000.0);
+        $requestTimes[$path] = (int) round((microtime(true) - $startedAt) * 1000.0);
     }
 
     $now = microtime(true);

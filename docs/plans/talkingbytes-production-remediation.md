@@ -126,3 +126,6 @@ Targeted 50 precise exception diagnostics from run 47130894509 across 45 methods
 
 ### B06C
 Targeted 58 paired and redundant nullsafe diagnostics across 31 expression sites in bounce, attachment, spool, concurrent HTTP, authentication and Runwire tests. Explicit PHPUnit non-null/type assertions precede direct access; all behavior assertions retained. No production changes. Hosted verification pending.
+
+### B06D
+Targeted 54 diagnostics from run 47130894509: 38 InvalidOperand, 8 DuplicateArrayKey, 8 remaining source RiskyTruthyFalsyComparison. Make float arithmetic explicit in clocks, deadlines, timings, rate limiting and performance fixtures without changing integer units or rounding; mutate local cookie attribute copies directly rather than spreading and overwriting keys. Strict parse-result handling preserves IMAP, DKIM and spool fallbacks; same-origin comparison rejects malformed port parsing and does not equate an explicit zero port with a default port. No suppressions. Hosted verification pending, including existing cookie, redirect, timing, rate limit and performance regressions.

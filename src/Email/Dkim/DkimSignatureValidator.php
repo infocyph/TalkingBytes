@@ -33,7 +33,8 @@ final readonly class DkimSignatureValidator
 
     private static function identityFailure(string $identity, string $domain): ?string
     {
-        $identityDomain = strtolower(substr(strrchr($identity, '@') ?: '', 1));
+        $identitySuffix = strrchr($identity, '@');
+        $identityDomain = $identitySuffix === false ? '' : strtolower(substr($identitySuffix, 1));
         $domain = strtolower($domain);
         if ($identityDomain === ''
             || ($identityDomain !== $domain && !str_ends_with($identityDomain, '.' . $domain))

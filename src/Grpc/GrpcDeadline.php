@@ -14,6 +14,6 @@ final class GrpcDeadline
             throw new InvalidArgumentException('gRPC deadline seconds must be finite, greater than zero, and representable in microseconds.');
         }
 
-        return max(1, (int) ceil($seconds * 1_000_000));
+        return max(1, (int) ceil($seconds * 1_000_000.0));
     }
 }

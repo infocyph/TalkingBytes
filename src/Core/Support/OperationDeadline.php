@@ -71,7 +71,7 @@ final readonly class OperationDeadline
             return 0;
         }
 
-        $scaled = $remaining * $unitsPerSecond;
+        $scaled = $remaining * (float) $unitsPerSecond;
         if ($scaled >= PHP_INT_MAX) {
             return PHP_INT_MAX;
         }

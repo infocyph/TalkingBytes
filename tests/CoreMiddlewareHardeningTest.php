@@ -160,7 +160,7 @@ it('bounds http retry backoff by one total operation deadline', function (): voi
     );
     $sleeper = new Sleeper(static function (int $microseconds) use (&$now, &$slept): void {
         $slept[] = $microseconds;
-        $now += $microseconds / 1_000_000;
+        $now += (float) $microseconds / 1_000_000.0;
     });
     $transport = recordingHttpTransport(static function () use (&$attempts): CommunicationResult {
         $attempts++;

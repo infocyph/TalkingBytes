@@ -487,7 +487,7 @@ final readonly class CurlMultiTransport
         bool $deadlineExceeded,
     ): PoolResult {
         $pool = new PoolResult($results, [
-            'duration_ms' => (int) (($this->clock->monotonic() - $startedAt) * 1000),
+            'duration_ms' => (int) (($this->clock->monotonic() - $startedAt) * 1000.0),
             'stopped_scheduling' => $stoppedScheduling,
             'cancelled' => $cancelled,
             'deadline_exceeded' => $deadlineExceeded,

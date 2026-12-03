@@ -110,8 +110,8 @@ final readonly class SustainedHttpPerformance
         $userMicroseconds = self::usageInt($usage, 'ru_utime.tv_usec');
         $systemMicroseconds = self::usageInt($usage, 'ru_stime.tv_usec');
 
-        return ($userSeconds + $systemSeconds)
-            + (($userMicroseconds + $systemMicroseconds) / 1_000_000);
+        return (float) ($userSeconds + $systemSeconds)
+            + ((float) ($userMicroseconds + $systemMicroseconds) / 1_000_000.0);
     }
 
     /**
@@ -124,7 +124,7 @@ final readonly class SustainedHttpPerformance
         }
 
         sort($values, SORT_NUMERIC);
-        $index = (int) ceil(($percentile / 100) * count($values)) - 1;
+        $index = (int) ceil(((float) $percentile / 100.0) * (float) count($values)) - 1;
 
         return (float) $values[max(0, min(count($values) - 1, $index))];
     }
@@ -173,10 +173,10 @@ final readonly class SustainedHttpPerformance
             'warmup_timeouts' => $warmup['timeouts'],
             'elapsed_seconds' => $elapsedSeconds,
             'rpm' => $elapsedSeconds > 0.0
-                ? $successfulRequests / $elapsedSeconds * 60
+                ? (float) $successfulRequests / $elapsedSeconds * 60.0
                 : 0.0,
             'cpu_percent' => $elapsedSeconds > 0.0
-                ? ($cpuSeconds / $elapsedSeconds) * 100
+                ? ($cpuSeconds / $elapsedSeconds) * 100.0
                 : 0.0,
             'memory_bytes' => memory_get_peak_usage(true),
             'resource_delta' => $resourcesAfter - $resourcesBefore,
@@ -236,7 +236,7 @@ final readonly class SustainedHttpPerformance
         $requestNumber = 0;
         $maxResourceCount = count(get_resources());
         $batchSize = max(1, $concurrency * self::BATCH_MULTIPLIER);
-        $deadline = hrtime(true) + (int) round($durationSeconds * 1_000_000_000);
+        $deadline = hrtime(true) + (int) round($durationSeconds * 1_000_000_000.0);
 
         do {
             $requests = [];

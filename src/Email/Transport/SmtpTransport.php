@@ -236,7 +236,7 @@ final readonly class SmtpTransport implements EmailTransport
             'smtp_port' => $this->config->port,
             'security' => $this->config->security->value,
             'ehlo_capabilities' => array_keys($capabilities->values),
-            'duration_ms' => (int) round(($this->clock->monotonic() - $startedAt) * 1000),
+            'duration_ms' => (int) round(($this->clock->monotonic() - $startedAt) * 1000.0),
             'message_id' => $messageId,
             'auth_mechanism' => $authMechanism,
             'server_greeting' => $serverGreeting !== null ? trim($serverGreeting) : null,

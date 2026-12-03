@@ -138,13 +138,15 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
      */
     private function buildMetadata(string $originalPath, string $processingPath, bool $consume): array
     {
+        $sizeBytes = filesize($processingPath);
+
         return [
             'source' => 'spool',
             'path' => $originalPath,
             'original_path' => $originalPath,
             'processing_path' => $processingPath,
             'consumed_at' => $consume ? gmdate(DATE_ATOM, (int) floor($this->clock->timestamp())) : null,
-            'size_bytes' => filesize($processingPath) ?: 0,
+            'size_bytes' => $sizeBytes === false ? 0 : $sizeBytes,
         ];
     }
 
@@ -377,7 +379,7 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
                     'source' => 'spool',
                     'successful' => false,
                     'failure_category' => 'claim_failure',
-                    'duration_ms' => (int) round(($this->clock->monotonic() - $startedAt) * 1000),
+                    'duration_ms' => (int) round(($this->clock->monotonic() - $startedAt) * 1000.0),
                 ]);
 
                 return null;
@@ -394,7 +396,7 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
                     'source' => 'spool',
                     'successful' => false,
                     'failure_category' => 'read_failure',
-                    'duration_ms' => (int) round(($this->clock->monotonic() - $startedAt) * 1000),
+                    'duration_ms' => (int) round(($this->clock->monotonic() - $startedAt) * 1000.0),
                 ]);
 
                 return null;
@@ -415,7 +417,7 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
                 'successful' => false,
                 'failure_category' => 'parse_failure',
                 'exception_class' => $exception::class,
-                'duration_ms' => (int) round(($this->clock->monotonic() - $startedAt) * 1000),
+                'duration_ms' => (int) round(($this->clock->monotonic() - $startedAt) * 1000.0),
             ]);
 
             return null;
@@ -428,7 +430,7 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
         $this->events->dispatch('email.receive.finish', [
             'source' => 'spool',
             'successful' => true,
-            'duration_ms' => (int) round(($this->clock->monotonic() - $startedAt) * 1000),
+            'duration_ms' => (int) round(($this->clock->monotonic() - $startedAt) * 1000.0),
         ]);
 
         return $parsed;

@@ -105,7 +105,7 @@ final class SocketMailboxRuntime
             'port' => $endpoint['port'],
             'command' => $command,
             'status' => $status,
-            'duration_ms' => (int) round(($runtimeClock->monotonic() * 1000) - $startedAtMs),
+            'duration_ms' => (int) round(($runtimeClock->monotonic() * 1000.0) - (float) $startedAtMs),
         ]);
     }
 
@@ -131,7 +131,7 @@ final class SocketMailboxRuntime
 
         return [
             'command' => $redactedCommand,
-            'duration_ms' => (int) round($runtimeClock->monotonic() * 1000),
+            'duration_ms' => (int) round($runtimeClock->monotonic() * 1000.0),
         ];
     }
 

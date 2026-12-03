@@ -61,7 +61,7 @@ final class CurlMultiActivityWaiter
 
         $delayMs = 5;
         if ($operationDeadline !== null) {
-            $remainingMs = (int) ceil($operationDeadline->remainingSeconds() * 1000);
+            $remainingMs = (int) ceil($operationDeadline->remainingSeconds() * 1000.0);
             $delayMs = min($delayMs, max(0, $remainingMs));
         }
         if ($delayMs === 0) {

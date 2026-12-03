@@ -56,7 +56,7 @@ final class InMemoryWebhookReplayStore implements WebhookReplayStore
         }
 
         $now = $this->clock->monotonic();
-        $expiresAt = $now + $ttlSeconds;
+        $expiresAt = $now + (float) $ttlSeconds;
         $this->entries[$key] = is_finite($expiresAt) ? $expiresAt : PHP_FLOAT_MAX;
 
         return true;
