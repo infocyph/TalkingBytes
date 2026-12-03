@@ -105,9 +105,9 @@ it('configures upload from file and stream sources', function (): void {
     expect($resolved->metadata['_upload_opened_by_configurator'] ?? null)->toBeTrue();
     expect(is_resource($resolved->metadata['_upload_handle'] ?? null))->toBeTrue();
 
-    if (is_resource($resolved->metadata['_upload_handle'])) {
-        fclose($resolved->metadata['_upload_handle']);
-    }
+    $upload = $resolved->metadata['_upload_handle'] ?? null;
+    Assert::assertIsResource($upload);
+    fclose($upload);
     unset($handle);
     if (is_file($path)) {
         unlink($path);

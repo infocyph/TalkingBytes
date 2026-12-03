@@ -110,7 +110,7 @@ final readonly class EmailAttachment
     }
 
     /**
-     * @param resource $stream
+     * Accepts a seekable stream resource; invalid inputs are rejected.
      *
      * @throws InvalidArgumentException
      * @throws AttachmentException

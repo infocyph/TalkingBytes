@@ -168,3 +168,6 @@ Run 47140937949 at 31c4ec1: PHPStan zero, Psalm 539, six QA lanes green. Targete
 
 ### B05V
 Targeted 50 concrete exception diagnostics across 23 gRPC, webhook, auth, core timing, stream and resilience files from run 47140937949. Valid default metadata construction excluded pending separate review. Existing runtime behavior preserved. Hosted verification pending.
+
+### B06H
+Run 47142318059 at af19796: PHPStan zero, Psalm 528, six QA and three benchmark lanes green. Targeted remaining non-throws safety and fixture issues in 17 PHP files. Preserve mixed-input stream validation; fix CIDR shape/prefix handling, validate raw webhook JSON without decoding (preserving exact bytes and JsonException semantics), eliminate unused initialization, narrow owned resources in tests and make socket bind failures fail explicitly instead of using internal PHPUnit skip exceptions. Added raw JSON byte preservation and scalar regression coverage. This smaller coherent source/fixture batch avoids unrelated contract churn. Hosted verification pending.

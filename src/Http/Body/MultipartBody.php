@@ -72,7 +72,7 @@ final readonly class MultipartBody implements HttpBody
     }
 
     /**
-     * @param resource $stream
+     * Accepts a stream resource; invalid inputs are rejected.
      *
      * @throws InvalidArgumentException
      */

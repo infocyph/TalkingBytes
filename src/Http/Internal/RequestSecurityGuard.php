@@ -100,7 +100,12 @@ final class RequestSecurityGuard
 
     private static function inCidr(string $ip, string $cidr): bool
     {
-        [$network, $prefixText] = explode('/', $cidr, 2);
+        $pair = explode('/', $cidr, 2);
+        if (count($pair) !== 2 || preg_match('/^[0-9]+$/D', $pair[1]) !== 1) {
+            throw new \LogicException('Invalid internal CIDR range.');
+        }
+
+        [$network, $prefixText] = $pair;
         $addressBytes = inet_pton($ip);
         $networkBytes = inet_pton($network);
         if ($addressBytes === false || $networkBytes === false || strlen($addressBytes) !== strlen($networkBytes)) {
@@ -108,6 +113,10 @@ final class RequestSecurityGuard
         }
 
         $prefix = (int) $prefixText;
+        if ($prefix > strlen($networkBytes) * 8) {
+            throw new \LogicException('Invalid internal CIDR prefix length.');
+        }
+
         $fullBytes = intdiv($prefix, 8);
         $remainingBits = $prefix % 8;
         if (substr($addressBytes, 0, $fullBytes) !== substr($networkBytes, 0, $fullBytes)) {

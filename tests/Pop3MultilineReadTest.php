@@ -25,9 +25,6 @@ function setPop3TransportConnection(Pop3SocketTransport $transport, string $buff
     return $stream;
 }
 
-/**
- * @param  resource  $stream
- */
 function teardownPop3TransportConnection(Pop3SocketTransport $transport, mixed $stream): void
 {
     if (is_resource($stream)) {

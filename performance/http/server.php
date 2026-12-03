@@ -38,9 +38,9 @@ function readWithoutWarnings(mixed $stream): string|false
 }
 
 /**
- * @param list<resource> $read
- * @param list<resource> $write
- * @param list<resource> $except
+ * @param array<array-key, resource> $read
+ * @param array<array-key, resource> $write
+ * @param array<array-key, resource> $except
  */
 function selectWithoutWarnings(array &$read, array &$write, array &$except): int|false
 {

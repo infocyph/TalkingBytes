@@ -20,7 +20,7 @@ foreach ($decoded as $path => $delayMs) {
 
 $server = stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr);
 if ($server === false) {
-    file_put_contents($reportPath, json_encode(['error' => sprintf('%s (%d)', $errstr, $errno)]));
+    file_put_contents($reportPath, json_encode(['error' => sprintf('%s (%d)', $errstr, $errno)], JSON_THROW_ON_ERROR));
 
     throw new RuntimeException('Unable to bind concurrent HTTP fixture server.');
 }

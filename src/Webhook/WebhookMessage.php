@@ -83,7 +83,6 @@ final readonly class WebhookMessage
     {
         $validated = self::validateHeaders($headers);
 
-        /** @var array<string, string> $merged */
         $merged = array_merge($this->headers, $validated);
 
         return new self(
@@ -147,7 +146,9 @@ final readonly class WebhookMessage
 
     public function rawPayload(string $payload): self
     {
-        json_decode($payload, true, 512, JSON_THROW_ON_ERROR);
+        if (!json_validate($payload, 512)) {
+            throw new \JsonException(json_last_error_msg(), json_last_error());
+        }
 
         return new self($this->event, $this->url, $payload, $this->headers, $this->deliveryId, $this->metadata);
     }

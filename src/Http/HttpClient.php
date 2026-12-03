@@ -503,7 +503,7 @@ final readonly class HttpClient
             && !$request->options->isExplicit('proxyAuth')
             && str_contains($this->defaultOptions->proxyAuth, ':')
         ) {
-            [$username, $password] = explode(':', $this->defaultOptions->proxyAuth, 2);
+            [$username, $password] = array_pad(explode(':', $this->defaultOptions->proxyAuth, 2), 2, '');
             $request = $request->proxyAuth($username, $password);
         }
 

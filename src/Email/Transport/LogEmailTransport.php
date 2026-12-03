@@ -26,7 +26,6 @@ final class LogEmailTransport extends AbstractRawEmailTransport implements Email
         $message = $message->prepare();
         $messageId = $this->headerBuilder->resolveMessageId($message);
         $path = '';
-        $sizeBytes = 0;
 
         $recipients = array_map(static fn($address): string => $address->email, $message->envelope()->recipients());
 

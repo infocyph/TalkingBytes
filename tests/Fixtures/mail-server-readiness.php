@@ -2,8 +2,6 @@
 
 declare(strict_types=1);
 
-use PHPUnit\Framework\SkippedWithMessageException;
-
 /**
  * @param resource $process
  * @param array<int, resource|null> $pipes
@@ -42,14 +40,15 @@ function talkingBytesAssertMailServerRunning(mixed $process, array $pipes, strin
         return;
     }
 
-    $stderr = is_resource($pipes[2] ?? null) ? (string) stream_get_contents($pipes[2]) : '';
+    $errorPipe = $pipes[2] ?? null;
+    $stderr = is_resource($errorPipe) ? (string) stream_get_contents($errorPipe) : '';
     $reportPath = dirname($readyPath).'/report.json';
     if (is_file($reportPath)) {
         $report = json_decode((string) file_get_contents($reportPath), true);
         $mismatches = is_array($report) ? ($report['mismatches'] ?? null) : null;
         $mismatch = is_array($mismatches) ? ($mismatches[0] ?? null) : null;
         if (is_string($mismatch) && str_contains($mismatch, 'bind failed')) {
-            throw new SkippedWithMessageException('TCP socket bind is unavailable in this environment.');
+            throw new RuntimeException('TCP socket bind is unavailable in this environment: ' . $mismatch);
         }
     }
 

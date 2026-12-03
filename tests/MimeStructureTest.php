@@ -18,7 +18,6 @@ function normalizeDynamicMimeOutput(string $raw): string
     $boundaries = [];
     $matchCount = preg_match_all('/boundary="([^"]+)"/', $normalized, $matches);
     if (is_int($matchCount) && $matchCount > 0) {
-        /** @var list<string> $values */
         $values = array_values(array_unique($matches[1]));
         foreach ($values as $index => $value) {
             $boundaries[$value] = sprintf('normalized-boundary-%d', $index + 1);
@@ -175,7 +174,7 @@ it('streams attachment encoding and keeps external streams open', function (): v
 
     expect($body)->toContain('Content-Transfer-Encoding: base64');
     expect($body)->toContain("\r\n\r\n");
-    expect(is_resource($stream))->toBeTrue();
+    expect(ftell($stream))->toBeInt();
 
     fclose($stream);
 });

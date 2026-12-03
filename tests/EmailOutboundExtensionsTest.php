@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Infocyph\TalkingBytes\Core\Result\CommunicationResult;
 use Infocyph\TalkingBytes\Email\Config\LogEmailConfig;
 use Infocyph\TalkingBytes\Email\Config\SpoolConfig;
 use Infocyph\TalkingBytes\Email\Dkim\DkimSigner;
@@ -174,7 +173,7 @@ it('logging email transport logs finish event when inner transport throws', func
     $transport = new class implements EmailTransport
     {
         #[\Override]
-        public function send(EmailMessage $message): CommunicationResult
+        public function send(EmailMessage $message): never
         {
             unset($message);
 

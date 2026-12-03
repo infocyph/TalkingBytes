@@ -177,7 +177,7 @@ it('validates explicit smtp auth mechanism against advertised capabilities', fun
 
     $reflection = new ReflectionMethod($transport, 'resolveAuthMechanism');
 
-    expect(fn() => $reflection->invoke($transport, $capabilities))
+    expect(fn(): mixed => $reflection->invoke($transport, $capabilities))
         ->toThrow(RuntimeException::class, 'does not advertise AUTH LOGIN');
 });
 

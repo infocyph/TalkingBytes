@@ -643,7 +643,7 @@ final readonly class HttpRequest
     }
 
     /**
-     * @param resource $stream
+     * Accepts a stream resource; invalid inputs are rejected.
      *
      * @throws InvalidArgumentException
      */
