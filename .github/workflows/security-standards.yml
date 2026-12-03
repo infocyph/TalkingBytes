@@ -283,6 +283,9 @@ jobs:
       - name: Qualify authenticated Dovecot IMAP and POP3
         run: bash tests/Fixtures/dovecot/qualify.sh
 
+      - name: Qualify Dovecot TLS, STARTTLS, STLS and IDLE
+        run: bash tests/Fixtures/dovecot/qualify-tls.sh
+
       - name: Record Dovecot diagnostics
         if: always()
         run: |

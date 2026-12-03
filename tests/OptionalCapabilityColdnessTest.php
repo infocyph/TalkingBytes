@@ -19,12 +19,12 @@ use Infocyph\TalkingBytes\Webhook\Webhook;
 use Infocyph\TalkingBytes\Webhook\WebhookMessage;
 use PHPUnit\Framework\Assert;
 
+require_once __DIR__ . '/Fixtures/openssl.php';
+
 function talkingBytesOptionalColdnessEnabled(): bool
 {
     return getenv('TALKINGBYTES_OPTIONAL_COLDNESS') === '1';
 }
-
-require_once __DIR__ . '/Fixtures/openssl.php';
 
 /** @throws \RuntimeException */
 function talkingBytesColdnessRsaPrivateKey(): string
