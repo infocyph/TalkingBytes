@@ -30,6 +30,7 @@ final readonly class WebhookRetryProfile
         }
     }
 
+    /** @throws InvalidArgumentException */
     public static function standard(int $attempts = 3, int $baseDelayMs = 250, int $maxRetryAfterSeconds = 30): self
     {
         return new self(
@@ -41,6 +42,7 @@ final readonly class WebhookRetryProfile
         );
     }
 
+    /** @throws InvalidArgumentException */
     public function toHttpRetryPolicy(): HttpRetryPolicy
     {
         return new HttpRetryPolicy(

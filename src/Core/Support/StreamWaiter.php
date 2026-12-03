@@ -45,6 +45,7 @@ final readonly class StreamWaiter
         return ($this->writable)($stream, $deadline);
     }
 
+    /** @throws InvalidArgumentException */
     private function assertStream(mixed $stream): void
     {
         if (!is_resource($stream)) {

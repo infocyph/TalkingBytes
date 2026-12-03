@@ -63,6 +63,7 @@ final readonly class WebhookMessage
         return $this->url;
     }
 
+    /** @throws InvalidArgumentException */
     public function header(string $name, string $value): self
     {
         HeaderBag::assertValidHeaderName($name);
@@ -205,6 +206,8 @@ final readonly class WebhookMessage
     /**
      * @param array<array-key, string> $headers
      * @return array<string, string>
+     *
+     * @throws InvalidArgumentException
      */
     private static function validateHeaders(array $headers): array
     {

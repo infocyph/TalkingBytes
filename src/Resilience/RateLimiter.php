@@ -16,6 +16,7 @@ final class RateLimiter
 
     private float $tokens;
 
+    /** @throws InvalidArgumentException */
     public function __construct(
         private readonly int $maxRequests,
         private readonly int $perSeconds,
@@ -34,6 +35,7 @@ final class RateLimiter
         $this->tokens = (float) $this->maxRequests;
     }
 
+    /** @throws RuntimeException */
     public function assertCanProceed(): void
     {
         $now = $this->clock->monotonic();

@@ -20,6 +20,7 @@ final class CircuitBreaker
 
     private CircuitState $state = CircuitState::Closed;
 
+    /** @throws InvalidArgumentException */
     public function __construct(
         private readonly int $failureThreshold = 5,
         private readonly int $coolDownSeconds = 30,
@@ -36,6 +37,7 @@ final class CircuitBreaker
         $this->clock = $clock ?? Clock::system();
     }
 
+    /** @throws RuntimeException */
     public function assertCanProceed(): void
     {
         if ($this->state === CircuitState::Closed) {

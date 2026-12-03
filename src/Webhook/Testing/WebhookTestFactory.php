@@ -13,6 +13,8 @@ final class WebhookTestFactory
     /**
      * @param array<string, mixed> $payload
      * @return array{0:string,1:array<string,string>}
+     *
+     * @throws \InvalidArgumentException
      */
     public static function signedJson(
         string $secret,

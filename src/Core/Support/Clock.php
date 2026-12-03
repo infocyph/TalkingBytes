@@ -68,6 +68,7 @@ final readonly class Clock
         return $value;
     }
 
+    /** @throws InvalidArgumentException */
     private static function assertFinite(float $value): void
     {
         if (!is_finite($value)) {

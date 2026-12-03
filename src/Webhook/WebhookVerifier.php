@@ -151,7 +151,11 @@ final readonly class WebhookVerifier
         );
     }
 
-    /** @param list<string> $signatures */
+    /**
+     * @param list<string> $signatures
+     *
+     * @throws InvalidArgumentException
+     */
     private function signatureFailure(string $payload, int $timestamp, array $signatures, int $now): ?string
     {
         if (abs($now - $timestamp) > $this->maxAgeSeconds) {

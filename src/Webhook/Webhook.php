@@ -111,7 +111,11 @@ final readonly class Webhook
         return $sender;
     }
 
-    /** @param string|list<string> $secret */
+    /**
+     * @param string|list<string> $secret
+     *
+     * @throws InvalidArgumentException
+     */
     public static function verifier(#[\SensitiveParameter] string|array $secret, int $maxAgeSeconds = 300, ?EventDispatcher $events = null): WebhookVerifier
     {
         return new WebhookVerifier($secret, $maxAgeSeconds, events: $events);

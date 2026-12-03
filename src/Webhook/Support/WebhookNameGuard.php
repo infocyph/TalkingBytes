@@ -8,21 +8,25 @@ use InvalidArgumentException;
 
 final class WebhookNameGuard
 {
+    /** @throws InvalidArgumentException */
     public static function assertDeliveryId(string $deliveryId): void
     {
         self::assertName($deliveryId, 'Webhook delivery ID');
     }
 
+    /** @throws InvalidArgumentException */
     public static function assertEvent(string $event): void
     {
         self::assertName($event, 'Webhook event');
     }
 
+    /** @throws InvalidArgumentException */
     public static function assertMetadataKey(string $key): void
     {
         self::assertName($key, 'Webhook metadata key');
     }
 
+    /** @throws InvalidArgumentException */
     public static function assertNamespace(string $namespace): void
     {
         self::assertName($namespace, 'Webhook replay namespace');

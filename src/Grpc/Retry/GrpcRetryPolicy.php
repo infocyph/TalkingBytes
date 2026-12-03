@@ -51,6 +51,7 @@ final readonly class GrpcRetryPolicy implements RetryPolicy
         }
     }
 
+    /** @throws InvalidArgumentException */
     public static function standard(
         int $attempts = 3,
         int $baseDelayMs = 100,

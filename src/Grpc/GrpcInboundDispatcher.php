@@ -29,6 +29,8 @@ final class GrpcInboundDispatcher
 
     /**
      * @param array<string, callable(GrpcInboundRequest):GrpcInboundResponse> $handlers
+     *
+     * @throws \InvalidArgumentException
      */
     public function __construct(
         array $handlers = [],
@@ -96,6 +98,7 @@ final class GrpcInboundDispatcher
         return $response;
     }
 
+    /** @throws \InvalidArgumentException */
     public function receive(
         string $method,
         mixed $message,
@@ -123,6 +126,8 @@ final class GrpcInboundDispatcher
 
     /**
      * @param callable(GrpcInboundRequest):GrpcInboundResponse|GrpcInboundHandlerInterface $handler
+     *
+     * @throws \InvalidArgumentException
      */
     public function withHandler(string $method, callable|GrpcInboundHandlerInterface $handler): self
     {

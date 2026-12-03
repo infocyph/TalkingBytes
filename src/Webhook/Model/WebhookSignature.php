@@ -26,6 +26,7 @@ final readonly class WebhookSignature
         return "talkingbytes.webhook.v2\0" . $event . "\0" . $deliveryId . "\0" . $payload;
     }
 
+    /** @throws InvalidArgumentException */
     public function buildHeader(string $payload, int $timestamp, ?string $event = null, ?string $deliveryId = null): string
     {
         $version = 'v1';

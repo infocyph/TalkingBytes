@@ -356,6 +356,8 @@ final readonly class GrpcClient
      * @param iterable<mixed> $messages
      * @param array<string, mixed> $metadata
      * @param null|callable(mixed):void $onMessage
+     *
+     * @throws \InvalidArgumentException
      */
     private function runOutboundStream(
         string $streamType,

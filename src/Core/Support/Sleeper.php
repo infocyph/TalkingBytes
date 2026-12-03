@@ -36,6 +36,7 @@ final readonly class Sleeper
         ($this->sleep)($delayMs * 1000);
     }
 
+    /** @throws InvalidArgumentException */
     public function millisecondsInterruptibly(
         int $delayMs,
         CancellationSignal $cancellation,
@@ -63,6 +64,7 @@ final readonly class Sleeper
         return true;
     }
 
+    /** @throws InvalidArgumentException */
     private function assertDelay(int $delayMs): void
     {
         if ($delayMs < 0 || $delayMs > self::MAX_DELAY_MS) {

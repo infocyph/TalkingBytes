@@ -165,3 +165,6 @@ Targeted 50 concrete exception diagnostics across 20 HTTP files from run 4713985
 
 ### B05U
 Run 47140937949 at 31c4ec1: PHPStan zero, Psalm 539, six QA lanes green. Targeted 50 precise exception diagnostics across 35 mailbox, MIME parser, header validation, spool, Sendmail and SMTP envelope methods. Default EmailLimits construction excluded pending separate review. No runtime changes. Hosted verification pending.
+
+### B05V
+Targeted 50 concrete exception diagnostics across 23 gRPC, webhook, auth, core timing, stream and resilience files from run 47140937949. Valid default metadata construction excluded pending separate review. Existing runtime behavior preserved. Hosted verification pending.

@@ -50,6 +50,8 @@ final readonly class GrpcClientFactory
      * @param array<string, mixed> $config
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \ReflectionException
      */
     public function usingGeneratedStub(
         object $stubClient,

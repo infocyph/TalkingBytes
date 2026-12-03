@@ -8,6 +8,7 @@ use InvalidArgumentException;
 
 final class GrpcMethodGuard
 {
+    /** @throws InvalidArgumentException */
     public static function assertValid(string $method): void
     {
         self::normalize($method);

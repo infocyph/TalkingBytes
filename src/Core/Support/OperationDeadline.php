@@ -13,6 +13,7 @@ final readonly class OperationDeadline
         private float $deadlineAt,
     ) {}
 
+    /** @throws InvalidArgumentException */
     public static function after(float $seconds, ?Clock $clock = null): self
     {
         if (!is_finite($seconds) || $seconds <= 0.0) {
@@ -24,6 +25,7 @@ final readonly class OperationDeadline
         return self::at($clock->monotonic() + $seconds, $clock);
     }
 
+    /** @throws InvalidArgumentException */
     public static function at(float $monotonicSeconds, ?Clock $clock = null): self
     {
         if (!is_finite($monotonicSeconds) || $monotonicSeconds < 0.0) {

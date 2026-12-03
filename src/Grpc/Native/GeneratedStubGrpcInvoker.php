@@ -501,6 +501,7 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         return $normalized;
     }
 
+    /** @throws InvalidArgumentException */
     private function resolveMethodName(string $method): string
     {
         $normalized = GrpcMethodGuard::normalize($method);
@@ -516,6 +517,8 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
 
     /**
      * @return array<string, mixed>
+     *
+     * @throws InvalidArgumentException
      */
     private function toNativeOptions(?float $deadlineSeconds): array
     {

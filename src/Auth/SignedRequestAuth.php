@@ -16,6 +16,8 @@ final readonly class SignedRequestAuth implements AuthenticatorInterface
     /**
      * @param Closure():int $clock
      * @param Closure():string $nonceGenerator
+     *
+     * @throws InvalidArgumentException
      */
     public function __construct(
         private RequestSigner $signer,
