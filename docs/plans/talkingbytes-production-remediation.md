@@ -81,3 +81,6 @@ Targeted 71 current mailbox, header and attachment direct/propagated exception d
 
 ### B05H
 Targeted 64 current native gRPC, Runwire, spool publication, configuration, DKIM and MIME exception diagnostics through 35 precise method-level contracts. Generic Throwable diagnostics remain separate. Hosted verification pending.
+
+### B04D
+Targeted 58 current PHPStan gRPC fixture diagnostics across generated stub, native, inbound and transport tests. Assert runtime response shapes and fixture state, preserve optional native dependencies and reduce readiness complexity with startup cleanup. Hosted verification pending; native extension compilation remains outstanding.

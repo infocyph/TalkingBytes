@@ -8,6 +8,7 @@ use Infocyph\TalkingBytes\Grpc\GrpcMetadata;
 use Infocyph\TalkingBytes\Grpc\Sender\GrpcRequest;
 use Infocyph\TalkingBytes\Grpc\Sender\GrpcResponse;
 use Infocyph\TalkingBytes\Grpc\Native\GeneratedStubGrpcInvoker;
+use PHPUnit\Framework\Assert;
 
 it('adapts generated grpc stub unary and stream calls', function (): void {
     $stub = new class {
@@ -26,7 +27,10 @@ it('adapts generated grpc stub unary and stream calls', function (): void {
                 /** @var list<mixed> */
                 private array $written = [];
 
-                public function closeWrite(): void {}
+                public function closeWrite(): void
+                {
+                    Assert::assertCount(2, $this->written);
+                }
 
                 /** @return array<string, list<string>> */
                 public function getMetadata(): array
@@ -204,8 +208,9 @@ it('adapts generated grpc stub unary and stream calls', function (): void {
         },
     );
 
+    Assert::assertInstanceOf(GrpcResponse::class, $unary->response);
+    Assert::assertIsArray($unary->response->message);
     expect($unary->successful)->toBeTrue()
-        ->and($unary->response)->toBeInstanceOf(GrpcResponse::class)
         ->and($unary->response->message['id'])->toBe(1001)
         ->and($unary->response->trailers->first('x-trailer'))->toBe('create-end')
         ->and($server->successful)->toBeTrue()
@@ -251,6 +256,8 @@ it('uses method map when grpc method path differs from stub method name', functi
     $client = GrpcClient::usingNative($adapter);
     $result = $client->send(new GrpcRequest('/orders.v1.OrderService/Create', ['id' => 7]));
 
+    Assert::assertInstanceOf(GrpcResponse::class, $result->response);
+    Assert::assertIsArray($result->response->message);
     expect($result->successful)->toBeTrue()
         ->and($result->response->message['ok'])->toBeTrue();
 });
@@ -327,6 +334,7 @@ it('resolves three argument stream open shape before invocation', function (): v
 
     expect($result->successful)->toBeTrue();
     expect($stub->captures)->toHaveCount(1);
+    Assert::assertArrayHasKey('message', $stub->captures[0]);
     expect($stub->captures[0]['message'])->toBeNull();
     expect($stub->captures[0]['metadata']['x-upload'][0] ?? null)->toBe('yes');
     expect($stub->captures[0]['options']['timeout'] ?? null)->toBe(1_000_000);
@@ -367,6 +375,7 @@ it('cancels generated client streams between outbound writes', function (): void
     $stub = new class($state) {
         public ?object $call = null;
 
+        /** @param object{requested: bool} $state */
         public function __construct(private object $state) {}
 
         /**
@@ -383,6 +392,7 @@ it('cancels generated client streams between outbound writes', function (): void
 
                 public int $writes = 0;
 
+                /** @param object{requested: bool} $state */
                 public function __construct(private object $state) {}
 
                 public function cancel(): void
@@ -415,9 +425,10 @@ it('cancels generated client streams between outbound writes', function (): void
     );
 
     expect($result->successful)->toBeFalse();
-    expect($stub->call)->not->toBeNull();
-    expect($stub->call?->writes)->toBe(1);
-    expect($stub->call?->cancelled)->toBeTrue();
+    Assert::assertIsObject($stub->call);
+    $callState = get_object_vars($stub->call);
+    expect($callState['writes'] ?? null)->toBe(1);
+    expect($callState['cancelled'] ?? null)->toBeTrue();
     expect($result->error)->toContain('cancelled');
 });
 
@@ -467,7 +478,8 @@ it('cancels the native stream when a response callback fails', function (): void
     );
 
     expect($result->successful)->toBeFalse();
-    expect($stub->call?->cancelled)->toBeTrue();
+    Assert::assertIsObject($stub->call);
+    expect(get_object_vars($stub->call)['cancelled'] ?? null)->toBeTrue();
     expect($result->error)->toContain('consumer callback failed');
 });
 
@@ -564,7 +576,8 @@ it('finalizes upstream-shaped server and bidi streams with getStatus', function 
 
     expect($server->successful)->toBeTrue();
     expect($serverChunks)->toHaveCount(2);
-    expect($server->response?->trailers->first('x-trailer'))->toBe('list-end');
+    Assert::assertInstanceOf(GrpcResponse::class, $server->response);
+    expect($server->response->trailers->first('x-trailer'))->toBe('list-end');
     expect($bidi->successful)->toBeTrue();
     expect($bidiChunks)->toHaveCount(2);
 });
@@ -628,7 +641,9 @@ it('documents that generated bidi flow is write-then-read rather than interactiv
 
                 public function cancel(): void
                 {
-                    $this->cancelled = true;
+                    if (!$this->cancelled) {
+                        $this->cancelled = true;
+                    }
                 }
 
                 public function closeWrite(): void {}
@@ -638,8 +653,7 @@ it('documents that generated bidi flow is write-then-read rather than interactiv
                     return (object) ['code' => 0];
                 }
 
-                /** @return array{reply: int}|null */
-                public function read(): ?array
+                public function read(): null
                 {
                     $this->readStarted = true;
 

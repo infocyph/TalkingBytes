@@ -14,6 +14,7 @@ use Infocyph\TalkingBytes\Grpc\GrpcInboundDispatcher;
 use Infocyph\TalkingBytes\Grpc\GrpcStatus;
 use Infocyph\TalkingBytes\Grpc\Testing\FakeGrpcInboundExchange;
 use Infocyph\TalkingBytes\Grpc\Testing\FakeGrpcInboundSource;
+use PHPUnit\Framework\Assert;
 
 it('handles inbound grpc requests with registered handlers', function (): void {
     $server = GrpcInboundDispatcher::new()->withHandler(
@@ -35,6 +36,7 @@ it('handles inbound grpc requests with registered handlers', function (): void {
         deadlineSeconds: 3.0,
     );
 
+    Assert::assertIsArray($response->message);
     expect($response->isOk())->toBeTrue()
         ->and($response->status)->toBe(GrpcStatus::Ok)
         ->and($response->message['ok'] ?? false)->toBeTrue();
@@ -45,8 +47,9 @@ it('returns unimplemented for unknown inbound grpc methods', function (): void {
 
     $response = $server->receive('/orders.v1.OrderService/Unknown', ['order_id' => 1]);
 
+    Assert::assertIsString($response->message);
     expect($response->status)->toBe(GrpcStatus::Unimplemented)
-        ->and((string) $response->message)->toContain('No inbound handler registered');
+        ->and($response->message)->toContain('No inbound handler registered');
 });
 
 it('supports class-based inbound grpc handlers', function (): void {
@@ -64,6 +67,7 @@ it('supports class-based inbound grpc handlers', function (): void {
     $server = GrpcInboundDispatcher::new()->withHandler('/orders.v1.OrderService/Ping', $handler);
     $response = $server->receive('/orders.v1.OrderService/Ping', ['ping' => true]);
 
+    Assert::assertIsArray($response->message);
     expect($response->status)->toBe(GrpcStatus::Ok)
         ->and($response->message['method'] ?? null)->toBe('/orders.v1.OrderService/Ping');
 });
@@ -110,20 +114,27 @@ it('serves one inbound grpc exchange through a host-controlled source', function
     ));
     $server = GrpcInboundDispatcher::new()->withHandler(
         '/orders.v1.OrderService/Create',
-        static fn(GrpcInboundRequest $request): GrpcInboundResponse => GrpcInboundResponse::ok([
-            'order_id' => $request->message['order_id'] ?? null,
-            'accepted' => true,
-        ]),
+        static function (GrpcInboundRequest $request): GrpcInboundResponse {
+            Assert::assertIsArray($request->message);
+
+            return GrpcInboundResponse::ok([
+                'order_id' => $request->message['order_id'] ?? null,
+                'accepted' => true,
+            ]);
+        },
     );
 
     $served = $server->serveOne($source);
 
+    $response = $exchange->response();
+    Assert::assertNotNull($response);
+    Assert::assertIsArray($response->message);
     expect($served)->toBeTrue()
         ->and($source->pendingCount())->toBe(0)
         ->and($source->accepted())->toHaveCount(1)
         ->and($exchange->completed())->toBeTrue()
         ->and($exchange->response()?->status)->toBe(GrpcStatus::Ok)
-        ->and($exchange->response()?->message['order_id'] ?? null)->toBe(44);
+        ->and($response->message['order_id'] ?? null)->toBe(44);
 });
 
 it('does not accept another inbound grpc exchange after host cancellation', function (): void {
@@ -147,7 +158,7 @@ it('completes an already accepted grpc exchange as cancelled when host cancellat
     $source = new class($exchange) implements GrpcInboundSource {
         public function __construct(private readonly GrpcInboundExchange $exchange) {}
 
-        public function accept(?CancellationSignal $cancellation = null): ?GrpcInboundExchange
+        public function accept(?CancellationSignal $cancellation = null): GrpcInboundExchange
         {
             unset($cancellation);
 
