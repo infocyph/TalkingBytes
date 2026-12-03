@@ -228,3 +228,6 @@ PERF/OPS: confirmed immutable 2.3.1 release tag exists. Compare candidate agains
 
 ### B09A / B07A
 SEC/DATA/MEM: validate configured and direct publication paths before any filesystem operation, reject stream wrappers and NUL, reject destination names with separators or dot traversal, require a regular source before opening and compare pre-open/opened/current inode/device. Use exclusive creation for outbound staging to prevent truncating a preexisting path. Added negative regressions for wrappers, NUL, traversal, symlink source and unchanged payload. No taint escapes added: filesystem directory authorization and race limitations still require qualification. Hosted verification pending.
+
+### B09B
+MEM/DATA: exclusive staging admission must not remove a preexisting path after fopen fails. Move failed-write cleanup into the owned stream lifecycle, after successful exclusive creation; retain cleanup for all failures including builder exceptions. Scope warning handling to exclusive admission and assert a preexisting writer payload stays intact. No changes to success-path publication semantics. Hosted verification pending.

@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 use Infocyph\TalkingBytes\Core\Event\CallableEventDispatcher;
 use Infocyph\TalkingBytes\Email\Config\SpoolConfig;
+use Infocyph\TalkingBytes\Email\EmailMessage;
 use Infocyph\TalkingBytes\Email\Parser\EmailParser;
 use Infocyph\TalkingBytes\Email\Parser\RawEmailParser;
 use Infocyph\TalkingBytes\Email\Receiver\SpoolEmailReceiver;
 use Infocyph\TalkingBytes\Email\Receiver\SpoolFilePublisher;
+use Infocyph\TalkingBytes\Email\Transport\SpoolEmailTransport;
 use Infocyph\TalkingBytes\Email\ValueObject\ParsedEmail;
 use PHPUnit\Framework\Assert;
 
@@ -228,6 +230,23 @@ it('rejects nonlocal spool paths and escaping publication names before touching 
         symlink($source, $root.'/link.eml');
         expect(fn() => SpoolFilePublisher::move($root.'/link.eml', $root.'/target'))->toThrow(RuntimeException::class, 'regular file');
         expect(file_get_contents($source))->toBe($message);
+    } finally {
+        spoolSafetyRemove($root);
+    }
+});
+
+it('does not truncate or remove another writer staging file when exclusive creation fails', function (): void {
+    $root = sys_get_temp_dir().'/tb-spool-stage-'.bin2hex(random_bytes(6));
+    mkdir($root, 0700);
+    $path = $root.'/.existing.tmp';
+    file_put_contents($path, 'owned by another writer');
+
+    try {
+        $transport = new SpoolEmailTransport(new SpoolConfig($root));
+        $message = EmailMessage::new()->from('sender@example.test')->to('recipient@example.test')->subject('Test')->text('payload');
+        $write = new ReflectionMethod($transport, 'writeTempFile');
+        expect(fn() => $write->invoke($transport, $path, $message))->toThrow(RuntimeException::class)
+            ->and(file_get_contents($path))->toBe('owned by another writer');
     } finally {
         spoolSafetyRemove($root);
     }

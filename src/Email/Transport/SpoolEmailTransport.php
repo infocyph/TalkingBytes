@@ -104,13 +104,7 @@ final class SpoolEmailTransport extends AbstractRawEmailTransport implements Ema
         $finalPath = sprintf('%s/%s.eml', $directory, $id);
         $tempPath = sprintf('%s/.%s.tmp', $directory, $id);
 
-        try {
-            $sizeBytes = $this->writeTempFile($tempPath, $message);
-        } catch (RuntimeException $exception) {
-            $this->removeFileIfExists($tempPath);
-
-            throw $exception;
-        }
+        $sizeBytes = $this->writeTempFile($tempPath, $message);
 
         $this->finalizeEmailFile($tempPath, $finalPath);
 
@@ -176,20 +170,24 @@ final class SpoolEmailTransport extends AbstractRawEmailTransport implements Ema
      */
     private function writeTempFile(string $tempPath, EmailMessage $message): int
     {
-        $stream = fopen($tempPath, 'x+b');
+        set_error_handler(static fn(): bool => true, E_WARNING);
+
+        try {
+            $stream = fopen($tempPath, 'x+b');
+        } finally {
+            restore_error_handler();
+        }
         if (!is_resource($stream)) {
             throw new RuntimeException(sprintf('Unable to open spool temp file for writing: %s', $tempPath));
         }
-        chmod($tempPath, 0600);
-
-        if (!flock($stream, LOCK_EX)) {
-            fclose($stream);
-
-            throw new RuntimeException(sprintf('Unable to lock spool temp file: %s', $tempPath));
-        }
-
+        $complete = false;
         try {
-            return $this->rawEmailBuilder->buildToStream(
+            chmod($tempPath, 0600);
+            if (!flock($stream, LOCK_EX)) {
+                throw new RuntimeException(sprintf('Unable to lock spool temp file: %s', $tempPath));
+            }
+
+            $size = $this->rawEmailBuilder->buildToStream(
                 $message,
                 function (string $chunk) use ($stream): void {
                     $this->writeStreamChunk($stream, $chunk);
@@ -197,9 +195,15 @@ final class SpoolEmailTransport extends AbstractRawEmailTransport implements Ema
                 includeSubject: true,
                 maxBytes: $this->config->maxMessageBytes,
             );
+            $complete = true;
+
+            return $size;
         } finally {
             flock($stream, LOCK_UN);
             fclose($stream);
+            if (!$complete) {
+                $this->removeFileIfExists($tempPath);
+            }
         }
     }
 }
