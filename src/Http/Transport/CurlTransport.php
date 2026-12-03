@@ -124,7 +124,7 @@ final readonly class CurlTransport implements HttpTransport
             $sameOrigin = $this->sameOrigin($url, $nextUrl);
             $next = $request->redirectedTo($nextUrl, $status, $sameOrigin);
             $next = $this->applyCookiesForHop($next, $nextUrl)->prepareForTransport();
-            RequestSecurityGuard::assertAllowed($next, $nextUrl);
+            RequestSecurityGuard::assertHostAllowed($next, $nextUrl);
 
             return $next;
         } catch (InvalidArgumentException $exception) {

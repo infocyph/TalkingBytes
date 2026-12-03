@@ -63,7 +63,11 @@ Strict proxy isolation
 
 ``blockPrivateNetworks()`` rejects explicit proxies and disables cURL proxies
 inherited from the process environment. This keeps validated DNS pinning
-authoritative for the connection destination.
+authoritative for the connection destination. Strict requests also require
+PHP's cURL prerequisite callback support: the actual connected IP and port
+must match the approved DNS snapshot or literal before any HTTP payload is
+sent. A conflicting explicit Host header or unavailable callback fails closed.
+Concurrent buffered downloads are published only after destination validation.
 
 Domain-cookie sharing
 ---------------------

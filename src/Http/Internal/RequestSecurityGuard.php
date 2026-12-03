@@ -19,6 +19,38 @@ final class RequestSecurityGuard
     }
 
     /** @throws InvalidArgumentException */
+    public static function assertHostAllowed(HttpRequest $request, string $url): void
+    {
+        self::validatedHost($request, $url);
+    }
+
+    public static function matchesPeer(string $url, ?string $pin, string $peer, int $port): bool
+    {
+        if ($port !== self::portForUrl($url) || self::isPrivateOrReservedIp($peer)) {
+            return false;
+        }
+
+        $peerBytes = inet_pton(self::mappedIpv4($peer) ?? $peer);
+        if ($peerBytes === false) {
+            return false;
+        }
+
+        $host = parse_url($url, PHP_URL_HOST);
+        if (!is_string($host)) {
+            return false;
+        }
+        $addresses = $pin === null ? [self::normalizeHost($host)] : explode(',', explode(':', $pin, 3)[2] ?? '');
+        foreach ($addresses as $address) {
+            $address = self::normalizeHost($address);
+            if (inet_pton(self::mappedIpv4($address) ?? $address) === $peerBytes) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @throws InvalidArgumentException */
     public static function pinnedResolution(HttpRequest $request, string $url): ?string
     {
         $host = self::validatedHost($request, $url);
@@ -35,17 +67,36 @@ final class RequestSecurityGuard
             throw new InvalidArgumentException(sprintf('HTTP request host could not be resolved safely: %s', $host));
         }
 
-        $port = parse_url($url, PHP_URL_PORT);
-        if (!is_int($port)) {
-            $port = strtolower((string) parse_url($url, PHP_URL_SCHEME)) === 'https' ? 443 : 80;
-        }
-
         return sprintf(
             '%s:%d:%s',
-            $host,
-            $port,
+            (string) parse_url($url, PHP_URL_HOST),
+            self::portForUrl($url),
             implode(',', array_map(self::formatResolveAddress(...), $addresses)),
         );
+    }
+
+    /** @throws InvalidArgumentException */
+    private static function assertStrictAuthority(HttpRequest $request, string $url): void
+    {
+        if ($request->options->proxy !== null) {
+            throw new InvalidArgumentException('Strict private-network protection cannot be combined with a remote proxy.');
+        }
+
+        $header = $request->headers->get('Host');
+        if ($header === null) {
+            return;
+        }
+
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+        $port = self::portForUrl($url);
+        $defaultPort = strtolower((string) parse_url($url, PHP_URL_SCHEME)) === 'https' ? 443 : 80;
+        $allowed = [$host . ':' . $port];
+        if ($port === $defaultPort) {
+            $allowed[] = $host;
+        }
+        if (!is_string($header) || !in_array(strtolower($header), $allowed, true)) {
+            throw new InvalidArgumentException('Strict HTTP Host header must match the request URI authority.');
+        }
     }
 
     private static function formatResolveAddress(string $address): string
@@ -189,6 +240,13 @@ final class RequestSecurityGuard
         return $hosts;
     }
 
+    private static function portForUrl(string $url): int
+    {
+        $port = parse_url($url, PHP_URL_PORT);
+
+        return is_int($port) ? $port : (strtolower((string) parse_url($url, PHP_URL_SCHEME)) === 'https' ? 443 : 80);
+    }
+
     /**
      * @return list<string>
      */
@@ -270,10 +328,8 @@ final class RequestSecurityGuard
             throw new InvalidArgumentException(sprintf('HTTP request host is blocked: %s', $host));
         }
 
-        if (($policy['security_block_private_networks'] ?? false) === true && $request->options->proxy !== null) {
-            throw new InvalidArgumentException(
-                'Strict private-network protection cannot be combined with a remote proxy.',
-            );
+        if (($policy['security_block_private_networks'] ?? false) === true) {
+            self::assertStrictAuthority($request, $url);
         }
 
         return $host;

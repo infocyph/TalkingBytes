@@ -7,8 +7,11 @@ use Infocyph\TalkingBytes\Core\Event\CommunicationEventBus;
 use Infocyph\TalkingBytes\Core\Event\CallableEventDispatcher;
 use Infocyph\TalkingBytes\Http\Concurrent\CurlMultiTransport;
 use Infocyph\TalkingBytes\Http\HttpRequest;
+use Infocyph\TalkingBytes\Http\Internal\CurlHandleConfigurator;
 use Infocyph\TalkingBytes\Http\Internal\RedirectResolver;
 use Infocyph\TalkingBytes\Http\Internal\RequestSecurityGuard;
+use Infocyph\TalkingBytes\Http\Internal\ResponseBodyCollector;
+use Infocyph\TalkingBytes\Http\Internal\ResponseHeaderCollector;
 use Infocyph\TalkingBytes\Http\Support\HttpRedactor;
 use Infocyph\TalkingBytes\Http\Transport\CurlTransport;
 use PHPUnit\Framework\Assert;
@@ -374,4 +377,60 @@ it('applies strict admission to the same destination used for cURL pinning', fun
 
     $url = 'https://example.test/';
     expect(RequestSecurityGuard::pinnedResolution(HttpRequest::get($url), $url))->toBeNull();
+});
+
+it('matches strict peers only to the admitted IP set and destination port', function (): void {
+    $url = 'https://example.test:8443/path';
+    $pin = 'example.test:8443:8.8.8.8,[2001:4860:4860::8888]';
+    expect(RequestSecurityGuard::matchesPeer($url, $pin, '8.8.8.8', 8443))->toBeTrue()
+        ->and(RequestSecurityGuard::matchesPeer($url, $pin, '2001:4860:4860:0:0:0:0:8888', 8443))->toBeTrue()
+        ->and(RequestSecurityGuard::matchesPeer($url, $pin, '8.8.4.4', 8443))->toBeFalse()
+        ->and(RequestSecurityGuard::matchesPeer($url, $pin, '8.8.8.8', 443))->toBeFalse()
+        ->and(RequestSecurityGuard::matchesPeer($url, 'example.test:8443:127.0.0.1', '127.0.0.1', 8443))->toBeFalse()
+        ->and(RequestSecurityGuard::matchesPeer('https://8.8.8.8', null, '::ffff:8.8.8.8', 443))->toBeTrue()
+        ->and(RequestSecurityGuard::matchesPeer('https://example.test', null, '8.8.8.8', 443))->toBeFalse();
+});
+
+it('rejects conflicting Host authority before strict network admission', function (): void {
+    $request = HttpRequest::get('https://8.8.8.8')->blockPrivateNetworks();
+    expect(fn() => RequestSecurityGuard::pinnedResolution($request->header('Host', 'other.example.test'), $request->buildUrl()))
+        ->toThrow(InvalidArgumentException::class, 'authority');
+    expect(RequestSecurityGuard::pinnedResolution($request->header('Host', '8.8.8.8:443'), $request->buildUrl()))->toBeNull();
+});
+
+it('aborts a mismatched connected peer before sending HTTP bytes', function (): void {
+    $server = stream_socket_server('tcp://127.0.0.1:0');
+    Assert::assertIsResource($server);
+    $handle = curl_init();
+    Assert::assertInstanceOf(CurlHandle::class, $handle);
+
+    try {
+        $address = stream_socket_get_name($server, false);
+        Assert::assertIsString($address);
+        $port = (int) substr($address, (int) strrpos($address, ':') + 1);
+        $request = HttpRequest::get('http://8.8.8.8:' . $port)->blockPrivateNetworks()->timeout(1);
+        $headers = new ResponseHeaderCollector();
+        $body = new ResponseBodyCollector($request, $headers);
+        $configurator = new CurlHandleConfigurator();
+        if (!defined('CURLOPT_PREREQFUNCTION') || !defined('CURL_PREREQFUNC_OK') || !defined('CURL_PREREQFUNC_ABORT')) {
+            expect(fn() => $configurator->configure($handle, $request, $headers, $body))->toThrow(InvalidArgumentException::class, 'prerequisite callback');
+
+            return;
+        }
+        $configurator->configure($handle, $request, $headers, $body);
+        expect(curl_setopt($handle, CURLOPT_CONNECT_TO, ['8.8.8.8:' . $port . ':127.0.0.1:' . $port]))->toBeTrue();
+        expect(curl_exec($handle))->toBeFalse()
+            ->and(curl_errno($handle))->toBe(CURLE_ABORTED_BY_CALLBACK);
+        $connection = stream_socket_accept($server, 1);
+        Assert::assertIsResource($connection);
+        try {
+            stream_set_timeout($connection, 1);
+            expect(stream_get_contents($connection))->toBe('');
+        } finally {
+            fclose($connection);
+        }
+    } finally {
+        fclose($server);
+        unset($handle);
+    }
 });

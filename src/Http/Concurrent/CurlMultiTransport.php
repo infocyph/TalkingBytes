@@ -448,12 +448,13 @@ final readonly class CurlMultiTransport
                 ?? curl_error($context['handle']),
             $info,
             $context['headerCollector']->headers(),
+            publishBufferedDownload: false,
         );
 
         $effectiveUrl = $info !== false ? $info['url'] : '';
         if ($effectiveUrl !== '') {
             try {
-                RequestSecurityGuard::assertAllowed($context['request'], $effectiveUrl);
+                RequestSecurityGuard::assertHostAllowed($context['request'], $effectiveUrl);
             } catch (InvalidArgumentException $exception) {
                 $result = CommunicationResult::failure(
                     $exception->getMessage(),
@@ -464,6 +465,13 @@ final readonly class CurlMultiTransport
             }
         }
 
+        if (!$result->successful) {
+            $context['bodyCollector']->abort();
+
+            return $result;
+        }
+
+        $result = CurlResultFactory::publishBufferedDownload($context['request'], $result);
         if (!$result->successful) {
             $context['bodyCollector']->abort();
 
