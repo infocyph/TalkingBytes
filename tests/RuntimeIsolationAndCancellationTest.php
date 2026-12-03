@@ -84,19 +84,19 @@ it('keeps injected event graphs isolated when Fibers interleave', function (): v
 });
 
 it('interrupts retry waiting when cancellation is requested', function (): void {
-    $attempts = 0;
     $sleptMicroseconds = [];
     $sleeper = new Sleeper(static function (int $microseconds) use (&$sleptMicroseconds): void {
         $sleptMicroseconds[] = $microseconds;
     });
-    $cancellation = new CancellationSignal(static function () use (&$attempts): bool {
-        return $attempts >= 1;
-    });
+    $state = new class {
+        public int $attempts = 0;
+    };
+    $cancellation = new CancellationSignal(static fn(): bool => $state->attempts >= 1);
 
     $result = RetryExecutor::run(
         new FixedDelayRetryPolicy(3, 250),
-        static function () use (&$attempts): CommunicationResult {
-            $attempts++;
+        static function () use ($state): CommunicationResult {
+            $state->attempts++;
 
             return CommunicationResult::failure('temporary', 503);
         },
@@ -107,7 +107,7 @@ it('interrupts retry waiting when cancellation is requested', function (): void 
     expect($result->successful)->toBeFalse()
         ->and($result->metadata['cancelled'] ?? false)->toBeTrue()
         ->and($result->metadata['attempts'] ?? null)->toBe(1)
-        ->and($attempts)->toBe(1)
+        ->and($state->attempts)->toBe(1)
         ->and($sleptMicroseconds)->toBe([]);
 });
 

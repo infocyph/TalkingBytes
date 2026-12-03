@@ -369,14 +369,18 @@ it('validates explicit generated method maps at adapter construction', function 
     ]))->toThrow(InvalidArgumentException::class, 'surrounding whitespace');
 });
 
+final class TalkingBytesGeneratedCancellationState
+{
+    public bool $requested = false;
+}
+
 it('cancels generated client streams between outbound writes', function (): void {
-    $state = (object) ['requested' => false];
+    $state = new TalkingBytesGeneratedCancellationState();
 
     $stub = new class($state) {
         public ?object $call = null;
 
-        /** @param object{requested: bool} $state */
-        public function __construct(private object $state) {}
+               public function __construct(private TalkingBytesGeneratedCancellationState $state) {}
 
         /**
          * @param array<string, list<string>> $metadata
@@ -392,8 +396,7 @@ it('cancels generated client streams between outbound writes', function (): void
 
                 public int $writes = 0;
 
-                /** @param object{requested: bool} $state */
-                public function __construct(private object $state) {}
+                               public function __construct(private TalkingBytesGeneratedCancellationState $state) {}
 
                 public function cancel(): void
                 {

@@ -27,7 +27,7 @@ if (!is_string($address) || !str_contains($address, ':')) {
 
     throw new RuntimeException('Unable to resolve proxy probe address.');
 }
-$port = (int) substr(strrchr($address, ':'), 1);
+$port = (int) substr($address, (int) strrpos($address, ':') + 1);
 publishProxyProbeState($reportPath, ['requests' => 0]);
 publishProxyProbeState($readyPath, ['port' => $port]);
 

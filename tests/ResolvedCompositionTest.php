@@ -27,6 +27,7 @@ use Infocyph\TalkingBytes\Webhook\Replay\InMemoryWebhookReplayStore;
 use Infocyph\TalkingBytes\Webhook\Support\WebhookHeaders;
 use Infocyph\TalkingBytes\Webhook\Webhook;
 use Infocyph\TalkingBytes\Webhook\WebhookMessage;
+use PHPUnit\Framework\Assert;
 
 it('builds resolved http protocol composition without host-side middleware construction', function (): void {
     $transport = new FakeHttpTransport();
@@ -144,7 +145,12 @@ it('reuses prevalidated typed HTTP config without losing resolved protocol compo
 
     $reflection = new ReflectionClass($client);
     $middleware = $reflection->getProperty('middlewares')->getValue($client);
-    $types = array_map(static fn(object $item): string => $item::class, $middleware);
+    Assert::assertIsArray($middleware);
+    $types = [];
+    foreach ($middleware as $item) {
+        Assert::assertIsObject($item);
+        $types[] = $item::class;
+    }
 
     expect($types)
         ->toContain(Infocyph\TalkingBytes\Http\Middleware\RetryMiddleware::class)
@@ -164,7 +170,7 @@ it('parses email limits and composes resolved sender transport decorators', func
         'private_key_bits' => 2048,
         'private_key_type' => OPENSSL_KEYTYPE_RSA,
     ]);
-    expect($key)->not->toBeFalse();
+    Assert::assertInstanceOf(OpenSSLAsymmetricKey::class, $key);
 
     $privateKey = '';
     expect(openssl_pkey_export($key, $privateKey))->toBeTrue();
@@ -237,6 +243,10 @@ it('builds grpc retry and generated stub clients from resolved protocol config',
     );
 
     $stub = new class {
+        /**
+         * @param array<string, list<string>> $metadata
+         * @param array<string, mixed> $options
+         */
         public function Ping(mixed $message, array $metadata = [], array $options = []): object
         {
             unset($metadata, $options);
@@ -244,6 +254,7 @@ it('builds grpc retry and generated stub clients from resolved protocol config',
             return new class($message) {
                 public function __construct(private readonly mixed $message) {}
 
+                /** @return array{array{echo: mixed}, array{code: int}} */
                 public function wait(): array
                 {
                     return [['echo' => $this->message], ['code' => 0]];
@@ -255,10 +266,11 @@ it('builds grpc retry and generated stub clients from resolved protocol config',
     $generated = GrpcClient::usingGeneratedStub($stub);
     $generatedResult = $generated->send(new GrpcRequest('/example.PingService/Ping', ['ping' => true]));
 
+    Assert::assertInstanceOf(GrpcResponse::class, $generatedResult->response);
     expect($result->successful)->toBeTrue()
         ->and($attempts)->toBe(2)
         ->and($generatedResult->successful)->toBeTrue()
-        ->and($generatedResult->response->message['echo']['ping'] ?? false)->toBeTrue();
+        ->and($generatedResult->response->message)->toBe(['echo' => ['ping' => true]]);
 });
 
 it('builds webhook signing retry and replay-aware receiver policies from resolved config', function (): void {

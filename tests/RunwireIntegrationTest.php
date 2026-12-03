@@ -506,9 +506,13 @@ it('uses a borrowed Runwire scope for retry waits without closing or driving it'
                 $events[] = 'peer';
             });
 
-            $transport = new class($events, $attempts) implements HttpTransport {
+            $record = static function (string $event) use (&$events): void {
+                $events[] = $event;
+            };
+            $transport = new class($record, $attempts) implements HttpTransport {
+                /** @param Closure(string): void $record */
                 public function __construct(
-                    private array &$events,
+                    private Closure $record,
                     private int &$attempts,
                 ) {}
 
@@ -517,7 +521,7 @@ it('uses a borrowed Runwire scope for retry waits without closing or driving it'
                 {
                     unset($request);
                     $this->attempts++;
-                    $this->events[] = 'attempt-' . $this->attempts;
+                    ($this->record)('attempt-' . $this->attempts);
 
                     return $this->attempts === 1
                         ? CommunicationResult::failure(

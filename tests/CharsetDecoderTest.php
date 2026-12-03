@@ -60,7 +60,7 @@ it('uses configured fallback charset when source charset is unknown', function (
 it('supports additional charset aliases and handles invalid byte payloads safely', function (): void {
     $decoder = new CharsetDecoder('WINDOWS-1252');
     if (! function_exists('iconv') && ! function_exists('mb_convert_encoding')) {
-        expect($decoder->toUtf8("\xFF\xFE\xFA", 'X-UNKNOWN'))->toBeString();
+        expect($decoder->toUtf8("\xFF\xFE\xFA", 'X-UNKNOWN'))->toBe("\xFF\xFE\xFA");
 
         return;
     }
@@ -87,7 +87,7 @@ it('supports additional charset aliases and handles invalid byte payloads safely
 
     $invalidBytes = "\xFF\xFE\xFA";
     $decoded = $decoder->toUtf8($invalidBytes, 'X-UNKNOWN');
-    expect($decoded)->toBeString();
+    expect($decoded)->toBe('ÿþú');
 });
 
 it('restores the error handler stack and original error mask after charset fallback', function (): void {

@@ -13,7 +13,7 @@ if (!is_string($address) || !str_contains($address, ':')) {
     throw new RuntimeException('Unable to resolve HTTP response fixture address.');
 }
 
-$port = (int) substr(strrchr($address, ':'), 1);
+$port = (int) substr($address, (int) strrpos($address, ':') + 1);
 fwrite(STDOUT, json_encode(['port' => $port], JSON_THROW_ON_ERROR) . "\n");
 fflush(STDOUT);
 
@@ -65,8 +65,12 @@ while ($handled < 32 && microtime(true) < $deadline) {
 
     $headerEnd = strpos($buffer, "\r\n\r\n");
     $requestBody = $headerEnd === false ? '' : substr($buffer, $headerEnd + 4);
-    while (strlen($requestBody) < $contentLength && !feof($client)) {
-        $chunk = fread($client, $contentLength - strlen($requestBody));
+    while (!feof($client)) {
+        $remaining = $contentLength - strlen($requestBody);
+        if ($remaining <= 0) {
+            break;
+        }
+        $chunk = fread($client, $remaining);
         if (!is_string($chunk) || $chunk === '') {
             break;
         }

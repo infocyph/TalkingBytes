@@ -18,6 +18,7 @@ use Infocyph\TalkingBytes\Email\Transport\SendmailTransport;
 use Infocyph\TalkingBytes\Email\Transport\SpoolEmailTransport;
 use Infocyph\TalkingBytes\Resilience\RateLimiter;
 use Infocyph\TalkingBytes\Retry\FixedDelayRetryPolicy;
+use PHPUnit\Framework\Assert;
 
 function baselineEmail(): EmailMessage
 {
@@ -110,6 +111,7 @@ it('builds sendmail command with envelope sender argument', function (): void {
     $reflection = new ReflectionMethod($transport, 'buildCommand');
     $command = $reflection->invoke($transport, baselineEmail()->returnPath('bounce@example.com'));
 
+    Assert::assertIsArray($command);
     expect($command[0])->toBe(PHP_BINARY);
     expect($command[1])->toBe('-v');
     expect($command[2])->toBe('-fbounce@example.com');
@@ -201,12 +203,18 @@ it('blocks when rate limited transport exceeds quota', function (): void {
 });
 
 
+final class TalkingBytesFallbackCancellationState
+{
+    public bool $cancelled = false;
+    public int $fallback_calls = 0;
+}
+
 it('does not enter an email fallback after cancellation is requested', function (): void {
-    $state = (object) ['cancelled' => false, 'fallback_calls' => 0];
+    $state = new TalkingBytesFallbackCancellationState();
 
     $primary = new class($state) implements EmailTransport
     {
-        public function __construct(private object $state) {}
+        public function __construct(private TalkingBytesFallbackCancellationState $state) {}
 
         #[\Override]
         public function send(EmailMessage $message): CommunicationResult
@@ -220,7 +228,7 @@ it('does not enter an email fallback after cancellation is requested', function 
 
     $fallback = new class($state) implements EmailTransport
     {
-        public function __construct(private object $state) {}
+        public function __construct(private TalkingBytesFallbackCancellationState $state) {}
 
         #[\Override]
         public function send(EmailMessage $message): CommunicationResult

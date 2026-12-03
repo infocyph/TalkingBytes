@@ -33,7 +33,7 @@ if (!is_string($address) || !str_contains($address, ':')) {
     throw new RuntimeException('Unable to resolve concurrent HTTP fixture server address.');
 }
 
-$port = (int) substr(strrchr($address, ':'), 1);
+$port = (int) substr($address, (int) strrpos($address, ':') + 1);
 file_put_contents($readyPath, json_encode(['port' => $port], JSON_THROW_ON_ERROR));
 
 $startedAt = microtime(true);

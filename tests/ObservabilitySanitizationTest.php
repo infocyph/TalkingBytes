@@ -18,6 +18,7 @@ use Infocyph\TalkingBytes\Http\Testing\SequenceHttpTransport;
 use Infocyph\TalkingBytes\Webhook\WebhookMessage;
 use Infocyph\TalkingBytes\Webhook\WebhookSender;
 
+/** @param array<array-key, mixed> $events */
 function observabilityJson(array $events): string
 {
     return json_encode($events, JSON_THROW_ON_ERROR);

@@ -55,28 +55,37 @@ final class HttpResponseParityServer
         $decoded = is_string($readyPayload) ? json_decode($readyPayload, true) : null;
         $port = is_array($decoded) ? ($decoded['port'] ?? null) : null;
         if (!is_int($port) || $port < 1) {
-            $status = proc_get_status($process);
-            if ($status['running']) {
-                proc_terminate($process);
-            }
-
-            $error = '';
-            if (is_resource($pipes[2] ?? null)) {
-                stream_set_blocking($pipes[2], false);
-                $error = trim((string) stream_get_contents($pipes[2]));
-                fclose($pipes[2]);
-                $pipes[2] = null;
-            }
-            proc_close($process);
-
-            throw new RuntimeException(
-                $error === ''
-                    ? 'HTTP response fixture did not become ready.'
-                    : 'HTTP response fixture failed: ' . $error,
-            );
+            self::failStartup($process, $pipes);
         }
 
         return new self($process, $pipes, $port);
+    }
+
+    /**
+     * @param resource $process
+     * @param array<int, resource|null> $pipes
+     */
+    private static function failStartup(mixed $process, array $pipes): never
+    {
+        $status = proc_get_status($process);
+        if ($status['running']) {
+            proc_terminate($process);
+        }
+
+        $error = '';
+        if (is_resource($pipes[2] ?? null)) {
+            stream_set_blocking($pipes[2], false);
+            $error = trim((string) stream_get_contents($pipes[2]));
+            fclose($pipes[2]);
+            $pipes[2] = null;
+        }
+        proc_close($process);
+
+        throw new RuntimeException(
+            $error === ''
+                ? 'HTTP response fixture did not become ready.'
+                : 'HTTP response fixture failed: ' . $error,
+        );
     }
 
     /** @param resource $process

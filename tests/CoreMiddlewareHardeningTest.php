@@ -20,9 +20,11 @@ use Infocyph\TalkingBytes\Resilience\CircuitBreaker;
 use Infocyph\TalkingBytes\Resilience\RateLimiter;
 use Infocyph\TalkingBytes\Retry\FixedDelayRetryPolicy;
 
+/** @param Closure(HttpRequest): CommunicationResult $send */
 function recordingHttpTransport(Closure $send): HttpTransport
 {
     return new class($send) implements HttpTransport {
+        /** @param Closure(HttpRequest): CommunicationResult $send */
         public function __construct(private Closure $send) {}
         #[\Override]
         public function send(HttpRequest $request): CommunicationResult

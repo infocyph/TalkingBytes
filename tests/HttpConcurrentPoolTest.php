@@ -141,6 +141,7 @@ final class ConcurrentHttpTestServer
     }
 
     /**
+     * @param resource $process
      * @param array<int, resource|null> $pipes
      */
     private static function waitForReadyPort(mixed $process, array $pipes, string $readyPath): int
@@ -148,12 +149,10 @@ final class ConcurrentHttpTestServer
         $deadline = microtime(true) + 2.0;
 
         while (microtime(true) < $deadline) {
-            if (is_file($readyPath)) {
-                $decoded = json_decode((string) file_get_contents($readyPath), true);
-                $port = is_array($decoded) ? ($decoded['port'] ?? null) : null;
-                if (is_int($port) && $port > 0) {
-                    return $port;
-                }
+            $decoded = is_file($readyPath) ? json_decode((string) file_get_contents($readyPath), true) : null;
+            $port = is_array($decoded) ? ($decoded['port'] ?? null) : null;
+            if (is_int($port) && $port > 0) {
+                return $port;
             }
 
             $status = proc_get_status($process);

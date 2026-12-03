@@ -14,6 +14,16 @@ if (getenv('RUN_GRPC_NATIVE_INTEGRATION') !== '1') {
     return;
 }
 
+/** @return class-string */
+function talkingBytesNativeDependency(string $class): string
+{
+    if (!class_exists($class)) {
+        throw new RuntimeException('Native gRPC dependency is unavailable: ' . $class);
+    }
+
+    return $class;
+}
+
 final class TalkingBytesNativeIntegrationStub
 {
     private object $stub;
@@ -27,7 +37,7 @@ final class TalkingBytesNativeIntegrationStub
             throw new RuntimeException('Native gRPC dependencies are unavailable.');
         }
 
-        $this->stub = (new ReflectionClass($baseStub))->newInstance(
+        $this->stub = (new ReflectionClass(talkingBytesNativeDependency($baseStub)))->newInstance(
             $target,
             ['credentials' => $credentials::createInsecure()],
         );
@@ -171,24 +181,33 @@ final class TalkingBytesNativeGrpcServer
         try {
             $port = self::waitForReadyPort($ready, $process, $pipes);
         } catch (\Throwable $exception) {
-            foreach ($pipes as $pipe) {
-                if (is_resource($pipe)) {
-                    fclose($pipe);
-                }
-            }
-            proc_terminate($process);
-            proc_close($process);
-            foreach (glob($directory . '/*') ?: [] as $path) {
-                if (is_file($path)) {
-                    unlink($path);
-                }
-            }
-            rmdir($directory);
+            self::cleanupStartup($process, $pipes, $directory);
 
             throw $exception;
         }
 
         return new self($process, $pipes, $directory, $port);
+    }
+
+    /**
+     * @param resource $process
+     * @param array<int, resource|null> $pipes
+     */
+    private static function cleanupStartup(mixed $process, array $pipes, string $directory): void
+    {
+        foreach ($pipes as $pipe) {
+            if (is_resource($pipe)) {
+                fclose($pipe);
+            }
+        }
+        proc_terminate($process);
+        proc_close($process);
+        foreach (glob($directory . '/*') ?: [] as $path) {
+            if (is_file($path)) {
+                unlink($path);
+            }
+        }
+        rmdir($directory);
     }
 
     /**
@@ -254,7 +273,7 @@ function talkingBytesNativeEmptyMessage(): object
         throw new RuntimeException('Native protobuf dependency is unavailable.');
     }
 
-    return (new ReflectionClass($class))->newInstance();
+    return (new ReflectionClass(talkingBytesNativeDependency($class)))->newInstance();
 }
 
 it('interoperates with real grpc php call objects for all four call shapes', function (): void {
@@ -279,7 +298,7 @@ it('interoperates with real grpc php call objects for all four call shapes', fun
         ));
         expect($unary->successful)->toBeTrue();
         Assert::assertInstanceOf(GrpcResponse::class, $unary->response);
-        expect($unary->response->message)->toBeInstanceOf($emptyClass);
+        expect($unary->response->message)->toBeInstanceOf($empty::class);
         expect($unary->response->trailers->first('x-trailer'))->toBe('unary-end');
 
         $serverMessages = [];
@@ -292,7 +311,7 @@ it('interoperates with real grpc php call objects for all four call shapes', fun
         expect($serverResult->successful)->toBeTrue();
         Assert::assertInstanceOf(GrpcResponse::class, $serverResult->response);
         expect($serverMessages)->toHaveCount(2);
-        expect($serverMessages[0])->toBeInstanceOf($emptyClass);
+        expect($serverMessages[0])->toBeInstanceOf($empty::class);
         expect($serverResult->response->trailers->first('x-trailer'))->toBe('server-end');
 
         $clientResult = $client->clientStream(
@@ -302,7 +321,7 @@ it('interoperates with real grpc php call objects for all four call shapes', fun
         );
         expect($clientResult->successful)->toBeTrue();
         Assert::assertInstanceOf(GrpcResponse::class, $clientResult->response);
-        expect($clientResult->response->message)->toBeInstanceOf($emptyClass);
+        expect($clientResult->response->message)->toBeInstanceOf($empty::class);
         expect($clientResult->response->trailers->first('x-count'))->toBe('2');
 
         $bidiMessages = [];
@@ -317,7 +336,7 @@ it('interoperates with real grpc php call objects for all four call shapes', fun
         expect($bidiResult->successful)->toBeTrue();
         Assert::assertInstanceOf(GrpcResponse::class, $bidiResult->response);
         expect($bidiMessages)->toHaveCount(2);
-        expect($bidiMessages[0])->toBeInstanceOf($emptyClass);
+        expect($bidiMessages[0])->toBeInstanceOf($empty::class);
         expect($bidiResult->response->trailers->first('x-count'))->toBe('2');
     } finally {
         $server->stop();

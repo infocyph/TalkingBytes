@@ -110,13 +110,16 @@ it('grpc client supports middleware extension', function (): void {
                 return $next($request->withHeaders($request->headers->withValue('x-trace', '1')));
             }
         })
-        ->withMiddleware(new class ($headerSeen) implements GrpcMiddleware {
-            public function __construct(private ?string &$headerSeen) {}
+        ->withMiddleware(new class (static function (?string $value) use (&$headerSeen): void {
+            $headerSeen = $value;
+        }) implements GrpcMiddleware {
+            /** @param Closure(?string): void $record */
+            public function __construct(private Closure $record) {}
 
             #[\Override]
             public function handle(GrpcRequest $request, Closure $next): CommunicationResult
             {
-                $this->headerSeen = $request->headers->first('x-trace');
+                ($this->record)($request->headers->first('x-trace'));
 
                 return $next($request);
             }
@@ -216,8 +219,6 @@ it('validates mailbox folder names', function (): void {
     expect(fn() => MailboxFolderNameGuard::assertValid(str_repeat('A', 256)))->toThrow(InvalidArgumentException::class);
 
     MailboxFolderNameGuard::assertValid('Archive/2026');
-
-    expect(true)->toBeTrue();
 });
 
 it('validates mailbox uid and pop3 message number guards', function (): void {
@@ -227,8 +228,6 @@ it('validates mailbox uid and pop3 message number guards', function (): void {
 
     MailboxUidGuard::assertValid(1);
     Pop3MessageNumberGuard::assertValid(1);
-
-    expect(true)->toBeTrue();
 });
 
 it('validates imap part number guard', function (): void {
