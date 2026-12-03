@@ -321,6 +321,7 @@ final readonly class HttpRequest
         return $this->body(new JsonBody($value, $flags))->acceptJson();
     }
 
+    /** @throws InvalidArgumentException */
     public function markSensitiveHeader(string $name): self
     {
         HeaderBag::assertValidHeaderName($name);
@@ -331,6 +332,7 @@ final readonly class HttpRequest
         return $this->withSensitiveName('_sensitive_headers', strtolower($name));
     }
 
+    /** @throws InvalidArgumentException */
     public function markSensitiveQuery(string $name): self
     {
         $name = trim($name);
@@ -433,6 +435,7 @@ final readonly class HttpRequest
         return $this->withOptions($this->options->withProxy($proxy));
     }
 
+    /** @throws InvalidArgumentException */
     public function proxyAuth(#[\SensitiveParameter] string $username, #[\SensitiveParameter] string $password): self
     {
         if ($username === '' || str_contains($username, ':')
@@ -568,6 +571,7 @@ final readonly class HttpRequest
         return $this->withOptions($this->options->withTimeoutSeconds($seconds));
     }
 
+    /** @throws InvalidArgumentException */
     public function uploadFromFile(string $path): self
     {
         if (!is_file($path) || !is_readable($path)) {
@@ -588,6 +592,8 @@ final readonly class HttpRequest
 
     /**
      * @param resource $stream
+     *
+     * @throws InvalidArgumentException
      */
     public function uploadFromStream(mixed $stream, int $size): self
     {
@@ -718,6 +724,7 @@ final readonly class HttpRequest
         return $this->withAuthenticator(new SignedRequestAuth($signer));
     }
 
+    /** @throws InvalidArgumentException */
     private function assertValidUrl(string $url): void
     {
         $trimmed = trim($url);
@@ -756,6 +763,8 @@ final readonly class HttpRequest
     /**
      * @param string|array<int, mixed> $value
      * @return string|list<string>
+     *
+     * @throws InvalidArgumentException
      */
     private function normalizeHeaderValue(string|array $value): string|array
     {
@@ -777,6 +786,8 @@ final readonly class HttpRequest
 
     /**
      * @return scalar|list<scalar>|null
+     *
+     * @throws InvalidArgumentException
      */
     private function normalizeQueryValue(mixed $value): mixed
     {
@@ -850,6 +861,7 @@ final readonly class HttpRequest
         );
     }
 
+    /** @throws InvalidArgumentException */
     private function withSensitiveName(string $metadataKey, string $name): self
     {
         $names = $this->sensitiveNames($metadataKey);

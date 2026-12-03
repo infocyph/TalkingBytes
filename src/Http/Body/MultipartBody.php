@@ -53,6 +53,7 @@ final readonly class MultipartBody implements HttpBody
         ]);
     }
 
+    /** @throws InvalidArgumentException */
     public function addFile(string $name, string $path, ?string $mimeType = null, ?string $postFilename = null): self
     {
         if (!is_file($path) || !is_readable($path)) {
@@ -68,7 +69,11 @@ final readonly class MultipartBody implements HttpBody
         ]);
     }
 
-    /** @param resource $stream */
+    /**
+     * @param resource $stream
+     *
+     * @throws InvalidArgumentException
+     */
     public function addStream(
         string $name,
         mixed $stream,
@@ -137,7 +142,11 @@ final readonly class MultipartBody implements HttpBody
         }
     }
 
-    /** @return array<string, string|CURLFile|CURLStringFile> */
+    /**
+     * @return array<string, string|CURLFile|CURLStringFile>
+     *
+     * @throws InvalidArgumentException
+     */
     public function toCurlPayload(): array
     {
         if (array_any($this->parts, static fn(array $part): bool => $part['type'] === 'stream')) {
@@ -174,6 +183,7 @@ final readonly class MultipartBody implements HttpBody
         return $key;
     }
 
+    /** @throws InvalidArgumentException */
     private static function validateFilename(string $filename): string
     {
         if ($filename === '' || preg_match('/[\x00-\x1F\x7F]/', $filename) === 1) {
@@ -183,6 +193,7 @@ final readonly class MultipartBody implements HttpBody
         return $filename;
     }
 
+    /** @throws InvalidArgumentException */
     private static function validateName(string $name): string
     {
         if ($name === '' || preg_match('/[\x00-\x1F\x7F]/', $name) === 1) {
@@ -195,6 +206,8 @@ final readonly class MultipartBody implements HttpBody
     /**
      * @param resource $source
      * @param resource $destination
+     *
+     * @throws InvalidArgumentException
      */
     private function copyStreamPart(mixed $source, mixed $destination, int $offset, int $remaining, ?int $knownSize): int
     {
@@ -221,6 +234,8 @@ final readonly class MultipartBody implements HttpBody
     /**
      * @param array{name: string, type: 'field'|'file'|'data'|'stream', value?: string, path?: string, stream?: resource, offset?: int, knownSize?: ?int, filename?: string, mimeType?: string} $part
      * @param list<string> $temporaryPaths
+     *
+     * @throws InvalidArgumentException
      */
     private function preparedPart(
         array $part,
@@ -256,6 +271,8 @@ final readonly class MultipartBody implements HttpBody
 
     /**
      * @param array{name: string, type: 'field'|'file'|'data'|'stream', value?: string, path?: string, stream?: resource, offset?: int, knownSize?: ?int, filename?: string, mimeType?: string} $part
+     *
+     * @throws InvalidArgumentException
      */
     private function spoolStreamPart(array $part, ?int $maxUploadBytes, int &$contentBytes): string
     {

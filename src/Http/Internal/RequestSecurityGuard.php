@@ -9,6 +9,7 @@ use InvalidArgumentException;
 
 final class RequestSecurityGuard
 {
+    /** @throws InvalidArgumentException */
     public static function assertAllowed(HttpRequest $request, ?string $url = null): void
     {
         $url ??= $request->buildUrl();
@@ -45,6 +46,7 @@ final class RequestSecurityGuard
         }
     }
 
+    /** @throws InvalidArgumentException */
     public static function pinnedResolution(HttpRequest $request, string $url): ?string
     {
         self::assertAllowed($request, $url);
@@ -211,6 +213,8 @@ final class RequestSecurityGuard
 
     /**
      * @return list<string>
+     *
+     * @throws InvalidArgumentException
      */
     private static function normalizeHosts(mixed $value): array
     {
@@ -276,6 +280,8 @@ final class RequestSecurityGuard
     /**
      * @param array<string, mixed> $policy
      * @return array<string, mixed>
+     *
+     * @throws InvalidArgumentException
      */
     private static function validatedSecurityPolicy(array $policy): array
     {

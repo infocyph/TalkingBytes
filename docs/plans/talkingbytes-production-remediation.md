@@ -57,3 +57,6 @@ Mapped 52 direct mailbox exception findings to 34 method-level throws annotation
 
 ### B13B
 Run 47119525954 job 144299530090 reproduced GCC 15 build error; version guard correctly rejected fallback 1.85.4. setup-php 2.40.0 source.sh invokes configure and make via sudo and passes extension-specific CONFIGURE_PREFIX_OPTS. Use GRPC_CONFIGURE_PREFIX_OPTS to pass compiler variables across sudo. Retain exact extension version check and native test exit status. Hosted result pending.
+
+### B05C
+Run 47119946422: PHPStan 356 (down 81), Psalm 1391 (down 76), all six QA lanes green. Targeted 59 direct HTTP request, multipart, curl configuration and request security exceptions with 26 method-level throws contracts. No generic Throwable declarations or runtime behavior changes. Hosted verification pending.

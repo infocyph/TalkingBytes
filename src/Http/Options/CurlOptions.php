@@ -56,7 +56,11 @@ namespace Infocyph\TalkingBytes\Http\Options;
  */
 final readonly class CurlOptions
 {
-    /** @param array<string, true> $explicit */
+    /**
+     * @param array<string, true> $explicit
+     *
+     * @throws \InvalidArgumentException
+     */
     public function __construct(
         public int $timeoutSeconds = 10,
         public int $connectTimeoutSeconds = 10,
@@ -231,6 +235,7 @@ final readonly class CurlOptions
         return $this->with(['userAgent' => $userAgent]);
     }
 
+    /** @throws \InvalidArgumentException */
     private static function assertNoControlCharacters(?string $value, string $field): void
     {
         if ($value !== null && preg_match('/[\x00-\x1F\x7F]/', $value) === 1) {
@@ -238,6 +243,7 @@ final readonly class CurlOptions
         }
     }
 
+    /** @throws \InvalidArgumentException */
     private static function assertPositiveLimit(?int $value, string $field): void
     {
         if ($value !== null && $value < 1) {
@@ -245,6 +251,7 @@ final readonly class CurlOptions
         }
     }
 
+    /** @throws \InvalidArgumentException */
     private static function assertReadableFileIfSet(?string $path, string $field): void
     {
         if ($path === null) {
@@ -256,6 +263,7 @@ final readonly class CurlOptions
         }
     }
 
+    /** @throws \InvalidArgumentException */
     private static function assertValidProxy(string $proxy): void
     {
         if (trim($proxy) === '') {
