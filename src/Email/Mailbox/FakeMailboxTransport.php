@@ -36,6 +36,7 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         $this->sleeper = $sleeper ?? Sleeper::system();
     }
 
+    /** @throws MailboxProtocolException */
     #[\Override]
     public function addFlag(string $folder, int $uid, string $flag): void
     {
@@ -178,6 +179,7 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         // no-op for fake transport
     }
 
+    /** @throws MailboxProtocolException */
     #[\Override]
     public function markSeen(string $folder, int $uid): void
     {
@@ -185,6 +187,7 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         $this->seen[$folder][$uid] = true;
     }
 
+    /** @throws MailboxProtocolException */
     #[\Override]
     public function markUnread(string $folder, int $uid): void
     {
@@ -214,6 +217,7 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         return MailboxRawHeaderMap::fromRawMessage($this->rawMessage($folder, $uid));
     }
 
+    /** @throws MailboxProtocolException */
     #[\Override]
     public function rawMessage(string $folder, int $uid): string
     {
@@ -222,6 +226,7 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
         return $this->messages[$folder][$uid];
     }
 
+    /** @throws MailboxProtocolException */
     #[\Override]
     public function removeFlag(string $folder, int $uid, string $flag): void
     {
@@ -405,6 +410,7 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
             && $this->matchesHeaderContains($criteria, 'FROM', $raw);
     }
 
+    /** @throws \InvalidArgumentException */
     private function normalizeFlag(string $flag): string
     {
         $trimmed = trim($flag);

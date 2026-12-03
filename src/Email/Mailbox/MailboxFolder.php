@@ -90,6 +90,8 @@ final readonly class MailboxFolder
 
     /**
      * @return list<ReceivedAttachment>
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
      */
     public function fetchAttachments(int $uid): array
     {
@@ -173,6 +175,7 @@ final readonly class MailboxFolder
         ]);
     }
 
+    /** @throws MailboxProtocolException */
     public function fetchRaw(int $uid): string
     {
         MailboxUidGuard::assertValid($uid);
@@ -299,6 +302,8 @@ final readonly class MailboxFolder
     /**
      * @param callable(string):void $onEvent
      * @param null|callable():bool $shouldStop
+     *
+     * @throws \RuntimeException
      */
     public function watch(callable $onEvent, int $timeoutSeconds = 30, ?callable $shouldStop = null): void
     {
@@ -309,6 +314,7 @@ final readonly class MailboxFolder
         $this->transport->watch($this->name, $onEvent, $timeoutSeconds, $shouldStop);
     }
 
+    /** @throws MailboxProtocolException */
     private function assertQueryCostLimits(MailboxSearch $search, int $matchedCount): void
     {
         if (
@@ -347,6 +353,8 @@ final readonly class MailboxFolder
     /**
      * @param list<MailboxMessageRef> $refs
      * @return list<MailboxMessageRef>
+     *
+     * @throws MailboxProtocolException
      */
     private function sortRefsByDateIfNeeded(array $refs, MailboxSearch $search): array
     {

@@ -57,6 +57,8 @@ final class Pop3SocketTransport implements Pop3Transport
 
     /**
      * @return list<string>
+     *
+     * @throws MailboxConnectionException
      */
     #[\Override]
     public function capabilities(): array
@@ -101,6 +103,7 @@ final class Pop3SocketTransport implements Pop3Transport
         }
     }
 
+    /** @throws MailboxConnectionException */
     #[\Override]
     public function delete(int $messageNumber): void
     {
@@ -111,6 +114,8 @@ final class Pop3SocketTransport implements Pop3Transport
 
     /**
      * @return array<int, int>
+     *
+     * @throws MailboxProtocolException
      */
     #[\Override]
     public function list(): array
@@ -151,6 +156,7 @@ final class Pop3SocketTransport implements Pop3Transport
         $this->closeConnection();
     }
 
+    /** @throws MailboxConnectionException */
     #[\Override]
     public function noop(): void
     {
@@ -158,6 +164,7 @@ final class Pop3SocketTransport implements Pop3Transport
         $this->expectOk($response, 'NOOP');
     }
 
+    /** @throws MailboxProtocolException */
     #[\Override]
     public function rawMessage(int $messageNumber): string
     {
@@ -169,6 +176,7 @@ final class Pop3SocketTransport implements Pop3Transport
         );
     }
 
+    /** @throws MailboxConnectionException */
     #[\Override]
     public function reset(): void
     {
@@ -204,7 +212,11 @@ final class Pop3SocketTransport implements Pop3Transport
         return $uids;
     }
 
-    /** @throws MailboxProtocolException */
+    /**
+     * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
+     */
     #[\Override]
     public function status(): MailboxStatus
     {
@@ -222,6 +234,8 @@ final class Pop3SocketTransport implements Pop3Transport
 
     /**
      * @return array<int, string>
+     *
+     * @throws MailboxProtocolException
      */
     #[\Override]
     public function uidl(): array
@@ -347,6 +361,7 @@ final class Pop3SocketTransport implements Pop3Transport
         return str_starts_with(strtoupper($response), '+OK');
     }
 
+    /** @throws MailboxConnectionException */
     private function login(): void
     {
         foreach ([
@@ -358,7 +373,11 @@ final class Pop3SocketTransport implements Pop3Transport
         }
     }
 
-    /** @throws MailboxConnectionException */
+    /**
+     * @throws MailboxConnectionException
+     *
+     * @throws MailboxProtocolException
+     */
     private function negotiateStartTls(): void
     {
         $mustUseTls = match ($this->config->security) {
@@ -516,6 +535,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @return list<string>
      *
      * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
      */
     private function runMultilineCommand(string $command, string $stage): array
     {

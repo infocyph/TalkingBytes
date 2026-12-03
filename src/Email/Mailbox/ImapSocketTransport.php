@@ -75,6 +75,7 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         return $this->responseParser->parseBodyStructure($response);
     }
 
+    /** @throws MailboxProtocolException */
     #[\Override]
     public function close(string $folder): void
     {
@@ -151,6 +152,7 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         return $this->responseParser->parseEnvelopeSummary($response, $uid);
     }
 
+    /** @throws MailboxProtocolException */
     #[\Override]
     public function expunge(string $folder): void
     {
@@ -159,6 +161,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
 
     /**
      * @return list<MailboxFolderInfo>
+     *
+     * @throws MailboxConnectionException
      */
     #[\Override]
     public function folderDetails(): array
@@ -179,6 +183,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
 
     /**
      * @return list<string>
+     *
+     * @throws MailboxConnectionException
      */
     #[\Override]
     public function folders(): array
@@ -216,7 +222,11 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         $this->runUidFetch($folder, $uid, 'UID STORE %d -FLAGS (\\Seen)', 'UID STORE -FLAGS \\Seen');
     }
 
-    /** @throws MailboxProtocolException */
+    /**
+     * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
+     */
     #[\Override]
     public function move(string $folder, int $uid, string $targetFolder): void
     {
@@ -246,7 +256,11 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         );
     }
 
-    /** @throws MailboxProtocolException */
+    /**
+     * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
+     */
     #[\Override]
     public function noop(): void
     {
@@ -314,7 +328,11 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         $this->runUidFetch($folder, $uid, sprintf('UID STORE %%d -FLAGS (%s)', $normalizedFlag), 'UID STORE -FLAGS');
     }
 
-    /** @throws MailboxProtocolException */
+    /**
+     * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
+     */
     #[\Override]
     public function renameFolder(string $folder, string $targetFolder): void
     {
@@ -331,6 +349,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @return list<int>
      *
      * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
      */
     #[\Override]
     public function search(string $folder, MailboxSearch $search): array
@@ -363,6 +383,7 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         return $uids;
     }
 
+    /** @throws MailboxProtocolException */
     #[\Override]
     public function status(string $folder): MailboxStatus
     {
@@ -495,7 +516,12 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         return in_array(strtoupper($capability), $this->capabilities, true);
     }
 
-    /** @throws MailboxAuthenticationException */
+    /**
+     * @throws MailboxAuthenticationException
+     *
+     * @throws MailboxConnectionException
+     * @throws MailboxProtocolException
+     */
     private function login(): void
     {
         $response = $this->runCommand(sprintf(
@@ -511,7 +537,11 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         }
     }
 
-    /** @throws MailboxConnectionException */
+    /**
+     * @throws MailboxConnectionException
+     *
+     * @throws MailboxProtocolException
+     */
     private function negotiateStartTls(): void
     {
         if (!in_array($this->config->security, [ImapSecurity::StartTlsOptional, ImapSecurity::StartTlsRequired], true)) {
@@ -546,6 +576,7 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         return $tag;
     }
 
+    /** @throws \InvalidArgumentException */
     private function normalizeFlag(string $flag): string
     {
         $trimmed = trim($flag);
@@ -701,7 +732,11 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         }
     }
 
-    /** @throws MailboxProtocolException */
+    /**
+     * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
+     */
     private function refreshCapabilities(): void
     {
         $this->capabilities = [];
@@ -761,7 +796,11 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         return $response;
     }
 
-    /** @throws MailboxProtocolException */
+    /**
+     * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
+     */
     private function runFolderCommand(
         string $folder,
         string $command,
@@ -776,6 +815,7 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         return $this->expectOk($this->runCommand($command), $stage);
     }
 
+    /** @throws MailboxProtocolException */
     private function runUidFetch(string $folder, int $uid, string $commandPattern, string $stage): ImapResponse
     {
         MailboxUidGuard::assertValid($uid);
@@ -783,6 +823,7 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         return $this->runFolderCommand($folder, sprintf($commandPattern, $uid), $stage);
     }
 
+    /** @throws MailboxProtocolException */
     private function runUnselectedFolderCommand(string $folder, string $verb, string $stage): ImapResponse
     {
         return $this->runFolderCommand(
@@ -793,7 +834,11 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         );
     }
 
-    /** @throws MailboxProtocolException */
+    /**
+     * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
+     */
     private function selectFolder(string $folder): void
     {
         if ($this->selectedFolder !== null && strcasecmp($this->selectedFolder, $folder) === 0) {
@@ -875,6 +920,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
     /**
      * @param callable(string):void $onEvent
      * @param callable():bool $stop
+     *
+     * @throws MailboxConnectionException
      */
     private function watchWithNoopFallback(callable $onEvent, int $timeoutSeconds, callable $stop): void
     {

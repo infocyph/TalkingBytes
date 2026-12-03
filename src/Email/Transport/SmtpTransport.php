@@ -46,6 +46,7 @@ final readonly class SmtpTransport implements EmailTransport
         $this->io = new SmtpIoRuntime($cancellation, $operationDeadline, $streamWaiter);
     }
 
+    /** @throws \LogicException */
     public function send(EmailMessage $message): CommunicationResult
     {
         $message = $message->prepare();
@@ -178,6 +179,8 @@ final readonly class SmtpTransport implements EmailTransport
     /**
      * @param resource $connection
      * @param list<string> $transcript
+     *
+     * @throws RuntimeException
      */
     private function authenticate($connection, SmtpCapabilities $capabilities, array &$transcript): ?string
     {
@@ -462,6 +465,8 @@ final readonly class SmtpTransport implements EmailTransport
 
     /**
      * @param resource $connection
+     *
+     * @throws RuntimeException
      */
     private function readResponseLine($connection, OperationDeadline $deadline): string
     {
@@ -659,6 +664,8 @@ final readonly class SmtpTransport implements EmailTransport
     /**
      * @param resource $connection
      * @param list<string> $transcript
+     *
+     * @throws RuntimeException
      */
     private function sendMailFrom(
         $connection,
@@ -761,6 +768,8 @@ final readonly class SmtpTransport implements EmailTransport
      * @param resource $connection
      * @param list<string> $transcript
      * @return array{accepted:list<string>,rejected:array<string,string>,results:list<EmailRecipientResult>}
+     *
+     * @throws RuntimeException
      */
     private function sendRecipients(
         $connection,
@@ -830,6 +839,8 @@ final readonly class SmtpTransport implements EmailTransport
     /**
      * @param resource $connection
      * @param list<string> $transcript
+     *
+     * @throws RuntimeException
      */
     private function write($connection, string $data, array &$transcript = [], bool $sensitive = false, bool $dataPayload = false): void
     {

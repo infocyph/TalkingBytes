@@ -19,6 +19,8 @@ final readonly class EmailHeaders
     /**
      * @param list<string> $references
      * @param array<string, string|list<string>> $customHeaders
+     *
+     * @throws InvalidArgumentException
      */
     public function __construct(
         public string $subject = '',
@@ -62,6 +64,8 @@ final readonly class EmailHeaders
 
     /**
      * @param string|list<string> $value
+     *
+     * @throws InvalidArgumentException
      */
     public function withCustomHeader(string $name, string|array $value): self
     {
@@ -76,6 +80,8 @@ final readonly class EmailHeaders
 
     /**
      * @param array<string, string|list<string>> $headers
+     *
+     * @throws InvalidArgumentException
      */
     public function withCustomHeaders(array $headers, bool $replace = false): self
     {
@@ -224,6 +230,8 @@ final readonly class EmailHeaders
 
     /**
      * @param array<string, mixed> $overrides
+     *
+     * @throws InvalidArgumentException
      */
     private function copy(array $overrides): self
     {
@@ -326,6 +334,8 @@ final readonly class EmailHeaders
 
     /**
      * @param array<string, mixed> $overrides
+     *
+     * @throws InvalidArgumentException
      */
     private function overrideBool(array $overrides, string $key, bool $current): bool
     {
@@ -369,6 +379,8 @@ final readonly class EmailHeaders
 
     /**
      * @param array<string, mixed> $overrides
+     *
+     * @throws InvalidArgumentException
      */
     private function overrideEmailAddress(array $overrides, string $key, ?EmailAddress $current): ?EmailAddress
     {
@@ -386,6 +398,8 @@ final readonly class EmailHeaders
 
     /**
      * @param array<string, mixed> $overrides
+     *
+     * @throws InvalidArgumentException
      */
     private function overrideNullableBool(array $overrides, string $key, ?bool $current): ?bool
     {
@@ -403,6 +417,8 @@ final readonly class EmailHeaders
 
     /**
      * @param array<string, mixed> $overrides
+     *
+     * @throws InvalidArgumentException
      */
     private function overrideNullableString(array $overrides, string $key, ?string $current): ?string
     {
@@ -420,6 +436,8 @@ final readonly class EmailHeaders
 
     /**
      * @param array<string, mixed> $overrides
+     *
+     * @throws InvalidArgumentException
      */
     private function overridePriority(array $overrides, string $key, ?Priority $current): ?Priority
     {
@@ -439,6 +457,8 @@ final readonly class EmailHeaders
      * @param array<string, mixed> $overrides
      * @param list<string> $current
      * @return list<string>
+     *
+     * @throws InvalidArgumentException
      */
     private function overrideReferences(array $overrides, string $key, array $current): array
     {
@@ -452,6 +472,8 @@ final readonly class EmailHeaders
 
     /**
      * @param array<string, mixed> $overrides
+     *
+     * @throws InvalidArgumentException
      */
     private function overrideString(array $overrides, string $key, string $current): string
     {
@@ -516,6 +538,7 @@ final readonly class EmailHeaders
         }
     }
 
+    /** @throws InvalidArgumentException */
     private function validateCustomHeaders(): void
     {
         foreach ($this->customHeaders as $name => $value) {

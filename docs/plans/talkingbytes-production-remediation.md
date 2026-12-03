@@ -84,3 +84,6 @@ Targeted 64 current native gRPC, Runwire, spool publication, configuration, DKIM
 
 ### B04D
 Targeted 58 current PHPStan gRPC fixture diagnostics across generated stub, native, inbound and transport tests. Assert runtime response shapes and fixture state, preserve optional native dependencies and reduce readiness complexity with startup cleanup. Hosted verification pending; native extension compilation remains outstanding.
+
+### B05I
+Run 47123114513: PHPStan 179 (-50), Psalm 1201 (-94) since prior measurement; all six QA lanes green. Targeted 68 precise direct and propagated exception diagnostics across mailbox transport, folder, header and SMTP contracts with 59 method annotations. Hosted verification pending. No generic Throwable declarations.
