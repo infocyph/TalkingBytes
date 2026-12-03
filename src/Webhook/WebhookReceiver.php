@@ -19,6 +19,7 @@ final readonly class WebhookReceiver
 {
     private EventDispatcher $events;
 
+    /** @throws InvalidArgumentException */
     public function __construct(
         private WebhookVerifier $verifier,
         private ?WebhookReplayStore $replayStore = null,
@@ -36,6 +37,9 @@ final readonly class WebhookReceiver
 
     /**
      * @param array<array-key, mixed> $headers
+     *
+     * @throws InvalidArgumentException
+     * @throws RuntimeException
      */
     public function receive(string $rawBody, array $headers): WebhookEvent
     {
@@ -103,6 +107,7 @@ final readonly class WebhookReceiver
         return $received;
     }
 
+    /** @throws InvalidArgumentException */
     public function withReplayStore(WebhookReplayStore $store, int $ttlSeconds = 86400, string $namespace = 'default'): self
     {
         if ($ttlSeconds < 1) {

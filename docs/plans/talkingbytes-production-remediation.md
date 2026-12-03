@@ -72,3 +72,6 @@ Targeted 73 PHPStan findings in cookie, signed-upload and streaming tests using 
 
 ### B04C
 Targeted 55 PHPStan diagnostics in DKIM, MIME parser, spool, message and SMTP fixtures: typed key-pair contract, real resource/array/object assertions, explicit OpenSSL output checks, ready-port validation and lower-complexity SMTP fixture readiness. No new skips or weakened protocol assertions; existing unavailable-socket skip retained. Hosted verification pending.
+
+### B05F
+Run 47121917746: PHPStan 229 (-127 since prior measurement), Psalm 1295 (-96), six QA lanes green. Targeted 75 direct and propagated exception diagnostics in configuration, attachment, signing, spool and webhook boundaries with 31 precise method annotations. Hosted verification pending.

@@ -54,6 +54,8 @@ final readonly class HttpClientFactory
      * and idempotency sections without reparsing the base configuration.
      *
      * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
      */
     public function fromConfig(
         HttpClientConfig $baseConfig,
@@ -153,6 +155,8 @@ final readonly class HttpClientFactory
 
     /**
      * @param array<string, mixed> $auth
+     *
+     * @throws InvalidArgumentException
      */
     private function applyAuth(HttpClient $client, array $auth): HttpClient
     {

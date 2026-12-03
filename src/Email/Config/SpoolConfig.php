@@ -8,6 +8,7 @@ use InvalidArgumentException;
 
 final readonly class SpoolConfig
 {
+    /** @throws InvalidArgumentException */
     public function __construct(
         public string $directory,
         public bool $writeMetadata = true,

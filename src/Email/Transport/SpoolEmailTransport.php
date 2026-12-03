@@ -51,6 +51,7 @@ final class SpoolEmailTransport extends AbstractRawEmailTransport implements Ema
         ]);
     }
 
+    /** @throws RuntimeException */
     private function ensureWritableDirectory(string $directory): void
     {
         if (!is_dir($directory) && !mkdir($directory, 0700, true) && !is_dir($directory)) {
@@ -62,6 +63,7 @@ final class SpoolEmailTransport extends AbstractRawEmailTransport implements Ema
         }
     }
 
+    /** @throws RuntimeException */
     private function finalizeEmailFile(string $tempPath, string $finalPath): void
     {
         if (rename($tempPath, $finalPath)) {
@@ -82,6 +84,8 @@ final class SpoolEmailTransport extends AbstractRawEmailTransport implements Ema
 
     /**
      * @return array{path:string,metadataError:?string,sizeBytes:int}
+     *
+     * @throws RuntimeException
      */
     private function spool(EmailMessage $message): array
     {
@@ -114,6 +118,7 @@ final class SpoolEmailTransport extends AbstractRawEmailTransport implements Ema
         return ['path' => $finalPath, 'metadataError' => $metadataError, 'sizeBytes' => $sizeBytes];
     }
 
+    /** @throws RuntimeException */
     private function writeMetadata(string $directory, string $id, EmailMessage $message, int $sizeBytes): void
     {
         $metadataPath = sprintf('%s/%s.json', $directory, $id);
@@ -138,6 +143,8 @@ final class SpoolEmailTransport extends AbstractRawEmailTransport implements Ema
 
     /**
      * @param resource $stream
+     *
+     * @throws RuntimeException
      */
     private function writeStreamChunk($stream, string $chunk): void
     {
@@ -154,6 +161,7 @@ final class SpoolEmailTransport extends AbstractRawEmailTransport implements Ema
         }
     }
 
+    /** @throws RuntimeException */
     private function writeTempFile(string $tempPath, EmailMessage $message): int
     {
         $stream = fopen($tempPath, 'w+b');

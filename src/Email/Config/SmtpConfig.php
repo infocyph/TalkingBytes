@@ -74,6 +74,7 @@ final readonly class SmtpConfig
         );
     }
 
+    /** @throws InvalidArgumentException */
     private function validateConnection(): void
     {
         if (trim($this->host) === '') {
@@ -96,6 +97,7 @@ final readonly class SmtpConfig
         }
     }
 
+    /** @throws InvalidArgumentException */
     private function validateSecurity(): void
     {
         if ($this->credentials !== null && $this->security === SmtpSecurity::None) {
@@ -106,6 +108,7 @@ final readonly class SmtpConfig
         }
     }
 
+    /** @throws InvalidArgumentException */
     private function validateTlsFiles(): void
     {
         foreach (['CA bundle' => $this->caBundle, 'client certificate' => $this->clientCertificate, 'client key' => $this->clientKey] as $label => $path) {

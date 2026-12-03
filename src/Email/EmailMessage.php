@@ -35,6 +35,7 @@ final readonly class EmailMessage
         return new self(new EmailEnvelope(), new EmailHeaders(), '', '', [], []);
     }
 
+    /** @throws \LogicException */
     public function assertReadyToSend(): void
     {
         $this->envelope->assertCanSend();
@@ -45,6 +46,7 @@ final readonly class EmailMessage
         }
     }
 
+    /** @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException */
     public function attach(string $filePath, ?string $filename = null, int $maxSizeBytes = 26214400): self
     {
         $attachments = $this->attachments;
@@ -53,6 +55,7 @@ final readonly class EmailMessage
         return new self($this->envelope, $this->headers, $this->htmlBody, $this->textBody, $attachments, $this->metadata);
     }
 
+    /** @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException */
     public function attachData(
         string $content,
         string $name,
@@ -65,6 +68,7 @@ final readonly class EmailMessage
         return new self($this->envelope, $this->headers, $this->htmlBody, $this->textBody, $attachments, $this->metadata);
     }
 
+    /** @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException */
     public function attachInline(string $filePath, string $contentId, ?string $filename = null, int $maxSizeBytes = 26214400): self
     {
         $attachments = $this->attachments;
@@ -73,6 +77,7 @@ final readonly class EmailMessage
         return new self($this->envelope, $this->headers, $this->htmlBody, $this->textBody, $attachments, $this->metadata);
     }
 
+    /** @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException */
     public function attachInlineData(
         string $content,
         string $name,
@@ -95,6 +100,9 @@ final readonly class EmailMessage
 
     /**
      * @param resource $stream
+     *
+     * @throws InvalidArgumentException
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
      */
     public function attachInlineStream(
         mixed $stream,
@@ -128,6 +136,9 @@ final readonly class EmailMessage
 
     /**
      * @param resource $stream
+     *
+     * @throws InvalidArgumentException
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
      */
     public function attachStream(
         mixed $stream,
@@ -347,6 +358,7 @@ final readonly class EmailMessage
         return $this->metadata;
     }
 
+    /** @throws \LogicException */
     public function mimeBoundary(string $role): string
     {
         $seed = $this->metadata['_mime_boundary_seed'] ?? null;
@@ -382,6 +394,7 @@ final readonly class EmailMessage
         return $this->withHeadersData($this->headers->withOneClickUnsubscribe($url));
     }
 
+    /** @throws \LogicException */
     public function prepare(): self
     {
         if (isset($this->metadata['_prepared_date'], $this->metadata['_mime_boundary_seed'])) {
@@ -525,6 +538,7 @@ final readonly class EmailMessage
         );
     }
 
+    /** @throws InvalidArgumentException */
     public function withDkimSignature(string $value): self
     {
         if ($value === '' || preg_match('/[\r\n\0]/', $value) === 1) {
