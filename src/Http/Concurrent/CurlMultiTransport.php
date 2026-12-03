@@ -584,13 +584,12 @@ final readonly class CurlMultiTransport
             $prepared->options->maxResponseHeaderBytes,
             $prepared->options->maxResponseHeaderCount,
         );
-        $bodyCollector = null;
+        $bodyCollector = new ResponseBodyCollector($prepared, $collector);
 
         try {
-            $bodyCollector = new ResponseBodyCollector($prepared, $collector);
             $prepared = $configurator->configure($handle, $prepared, $collector, $bodyCollector, $pinnedResolution);
         } catch (InvalidArgumentException $exception) {
-            $bodyCollector?->abort();
+            $bodyCollector->abort();
             UploadHandleManager::cleanup($prepared);
             unset($handle);
             $results[$index] = CommunicationResult::failure(

@@ -237,3 +237,6 @@ Run 47154015147 at 0e5b7d5: PHP 8.4 reported seven throws.unusedType errors for 
 
 ### B07B
 SEC/FLOW: trace 47152803822 taint paths from worker argv into production spool operations and HTTP fixture files. Authorize only canonical direct children of the runner temporary root with exact per-fixture directory-name pattern and filename allowlists; reject symlinks and unknown modes. Narrow file/SSRF taint escape to the validated reconstructed path, not production filesystem operations or arbitrary configuration. Existing worker protocol inputs, scenario data and assertions retained; added traversal, wrong-family and symlink regressions. Target the shared source of multiple spool and HTTP fixture diagnostics; hosted verification and remaining taint sinks pending.
+
+### B02T / B04N
+Run 47154948506 at a66f769: all QA lanes fail solely Pint blank_line_before_statement in SpoolEmailTransport; PHPStan 3 (SpoolConfig constructor complexity 14 and two now-redundant cURL collector nullsafe cleanup calls), Psalm 163. Move spool path validation into the existing path normalization boundary before filesystem lookup, initialize collectors with already-supplied header collectors before configuration try blocks, preserve abort behavior, and restore Pint formatting. No gates changed. Hosted verification pending.

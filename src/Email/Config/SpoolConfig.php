@@ -32,11 +32,6 @@ final readonly class SpoolConfig
         }
 
         $directories = array_filter([$this->directory, $this->processingDirectory], is_string(...));
-        foreach ($directories as $directory) {
-            if ($directory !== '') {
-                self::assertLocalPath($directory);
-            }
-        }
         $normalizedDirectories = array_map(self::normalizeDirectoryPath(...), $directories);
         if (count($normalizedDirectories) !== count(array_unique($normalizedDirectories))) {
             throw new InvalidArgumentException('Spool source and processing directories must not overlap.');
@@ -87,8 +82,13 @@ final readonly class SpoolConfig
         );
     }
 
+    /** @throws InvalidArgumentException */
     private static function normalizeDirectoryPath(string $path): string
     {
+        if ($path !== '') {
+            self::assertLocalPath($path);
+        }
+
         $normalized = rtrim(str_replace('\\', '/', $path), '/');
         $realPath = realpath($normalized);
 

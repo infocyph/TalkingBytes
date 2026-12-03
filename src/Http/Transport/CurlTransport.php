@@ -235,14 +235,13 @@ final readonly class CurlTransport implements HttpTransport
             $request->options->maxResponseHeaderBytes,
             $request->options->maxResponseHeaderCount,
         );
-        $bodyCollector = null;
+        $bodyCollector = new ResponseBodyCollector($request, $headerCollector);
 
         try {
-            $bodyCollector = new ResponseBodyCollector($request, $headerCollector);
             $configurator = new CurlHandleConfigurator();
             $request = $configurator->configure($handle, $request, $headerCollector, $bodyCollector, $pinnedResolution);
         } catch (InvalidArgumentException $exception) {
-            $bodyCollector?->abort();
+            $bodyCollector->abort();
 
             return CommunicationResult::failure($exception->getMessage(), metadata: ['transport' => 'curl']);
         }

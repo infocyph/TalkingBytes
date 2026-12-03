@@ -181,6 +181,7 @@ final class SpoolEmailTransport extends AbstractRawEmailTransport implements Ema
             throw new RuntimeException(sprintf('Unable to open spool temp file for writing: %s', $tempPath));
         }
         $complete = false;
+
         try {
             chmod($tempPath, 0600);
             if (!flock($stream, LOCK_EX)) {
