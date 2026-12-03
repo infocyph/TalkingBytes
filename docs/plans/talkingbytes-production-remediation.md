@@ -102,3 +102,6 @@ Targeted remaining 61 MissingOverrideAttribute findings from run 47124281802 acr
 
 ### B04F
 Targeted 52 PHPStan fixture findings in inbound authentication, mutable state isolation, streaming, MIME, spool and webhook/HTTP/mailbox redaction. Validate real types at test boundaries, assert rate limiter isolation with a second rejection rather than tautology, retain security expectations. Hosted verification pending.
+
+### B06A
+Run 47126162768: PHPStan 76 (-52), Psalm 1058 (-129), override queue zero, all six QA lanes and three benchmark lanes green. Targeted 35 uninitialized benchmark property findings and 22 precise exception diagnostics with 18 annotations. Move benchmark setup to constructor, verified upstream PhpBench local/remote/memory executors construct once before warmup and measurement, remove corresponding BeforeMethods hook to avoid duplicate setup. Benchmark inputs, revs, iterations and subjects unchanged. Hosted timing and memory checks pending.

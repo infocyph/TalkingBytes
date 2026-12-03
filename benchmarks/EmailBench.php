@@ -9,11 +9,9 @@ use Infocyph\TalkingBytes\Email\EmailMessage;
 use Infocyph\TalkingBytes\Email\Mailbox\FakeMailboxTransport;
 use Infocyph\TalkingBytes\Email\Parser\RawEmailParser;
 use Infocyph\TalkingBytes\Email\System\RawEmailBuilder;
-use PhpBench\Attributes\BeforeMethods;
 use PhpBench\Attributes\Iterations;
 use PhpBench\Attributes\Revs;
 
-#[BeforeMethods('setUp')]
 final class EmailBench
 {
     private RawEmailBuilder $builder;
@@ -30,7 +28,8 @@ final class EmailBench
 
     private string $rawMultipartEmail;
 
-    public function setUp(): void
+    /** @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException */
+    public function __construct()
     {
         $this->builder = new RawEmailBuilder();
         $this->parser = new RawEmailParser();
@@ -50,6 +49,7 @@ final class EmailBench
         $this->mailbox = (new FakeMailboxTransport())->withMessage('INBOX', 1, $this->rawMultipartEmail);
     }
 
+    /** @throws \LogicException */
     #[Iterations(5)]
     #[Revs(50)]
     public function benchBuildRawEmail(): void
@@ -57,6 +57,10 @@ final class EmailBench
         $this->builder->build($this->message);
     }
 
+    /**
+     * @throws \LogicException
+     * @throws \RuntimeException
+     */
     #[Iterations(5)]
     #[Revs(50)]
     public function benchBuildRawEmailToStream(): void
@@ -69,6 +73,7 @@ final class EmailBench
         );
     }
 
+    /** @throws \Infocyph\TalkingBytes\Email\Exception\MailboxProtocolException */
     #[Iterations(5)]
     #[Revs(100)]
     public function benchFakeMailboxAdapter(): void
@@ -92,6 +97,7 @@ final class EmailBench
         $this->nullEmailer->send($this->message);
     }
 
+    /** @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException */
     #[Iterations(5)]
     #[Revs(50)]
     public function benchParseMultipartEmail(): void
@@ -99,6 +105,7 @@ final class EmailBench
         $this->parser->parse($this->rawMultipartEmail);
     }
 
+    /** @throws \LogicException */
     #[Iterations(5)]
     #[Revs(50)]
     public function benchPrepareEmail(): void

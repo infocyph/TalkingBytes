@@ -8,11 +8,9 @@ use Infocyph\TalkingBytes\Webhook\Model\WebhookSignature;
 use Infocyph\TalkingBytes\Webhook\Replay\InMemoryWebhookReplayStore;
 use Infocyph\TalkingBytes\Webhook\Signing\WebhookSignatureParser;
 use Infocyph\TalkingBytes\Webhook\WebhookVerifier;
-use PhpBench\Attributes\BeforeMethods;
 use PhpBench\Attributes\Iterations;
 use PhpBench\Attributes\Revs;
 
-#[BeforeMethods('setUp')]
 final class WebhookBench
 {
     private WebhookSignatureParser $parser;
@@ -31,7 +29,7 @@ final class WebhookBench
 
     private WebhookVerifier $verifier;
 
-    public function setUp(): void
+    public function __construct()
     {
         $this->payload = json_encode([
             'id' => 1001,

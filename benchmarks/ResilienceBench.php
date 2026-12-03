@@ -7,18 +7,16 @@ namespace Infocyph\TalkingBytes\Benchmarks;
 use Infocyph\TalkingBytes\Core\Support\Clock;
 use Infocyph\TalkingBytes\Resilience\CircuitBreaker;
 use Infocyph\TalkingBytes\Resilience\RateLimiter;
-use PhpBench\Attributes\BeforeMethods;
 use PhpBench\Attributes\Iterations;
 use PhpBench\Attributes\Revs;
 
-#[BeforeMethods('setUp')]
 final class ResilienceBench
 {
     private CircuitBreaker $breaker;
 
     private RateLimiter $limiter;
 
-    public function setUp(): void
+    public function __construct()
     {
         $clock = Clock::fixed(1000.0);
         $this->breaker = new CircuitBreaker(clock: $clock);

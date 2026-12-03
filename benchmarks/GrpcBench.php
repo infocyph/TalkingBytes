@@ -14,11 +14,9 @@ use Infocyph\TalkingBytes\Grpc\Retry\GrpcRetryPolicy;
 use Infocyph\TalkingBytes\Grpc\Sender\GrpcRequest;
 use Infocyph\TalkingBytes\Grpc\Sender\GrpcResponse;
 use Infocyph\TalkingBytes\Grpc\Testing\FakeGrpcInboundSource;
-use PhpBench\Attributes\BeforeMethods;
 use PhpBench\Attributes\Iterations;
 use PhpBench\Attributes\Revs;
 
-#[BeforeMethods('setUp')]
 final class GrpcBench
 {
     private GrpcClient $client;
@@ -33,7 +31,8 @@ final class GrpcBench
 
     private GrpcClient $retryClient;
 
-    public function setUp(): void
+    /** @throws \InvalidArgumentException */
+    public function __construct()
     {
         $caller = static fn(GrpcRequest $request): GrpcResponse => new GrpcResponse(
             GrpcStatus::Ok,
@@ -125,6 +124,7 @@ final class GrpcBench
         $this->dispatcher->handle($this->inboundRequest);
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchRequestAndMetadata(): void

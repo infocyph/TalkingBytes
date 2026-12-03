@@ -19,11 +19,9 @@ use Infocyph\TalkingBytes\Http\HttpRequest;
 use Infocyph\TalkingBytes\Http\Support\HeaderBag;
 use Infocyph\TalkingBytes\Http\Support\QueryParams;
 use Infocyph\TalkingBytes\Http\Testing\FakeHttpTransport;
-use PhpBench\Attributes\BeforeMethods;
 use PhpBench\Attributes\Iterations;
 use PhpBench\Attributes\Revs;
 
-#[BeforeMethods('setUp')]
 final class HttpBench
 {
     private HttpClient $client;
@@ -41,7 +39,8 @@ final class HttpBench
 
     private HttpClientConfig $typedResolvedConfig;
 
-    public function setUp(): void
+    /** @throws \InvalidArgumentException */
+    public function __construct()
     {
         $middleware = new class implements HttpMiddleware {
             #[\Override]
@@ -111,6 +110,7 @@ final class HttpBench
             ->withApiKeyHeader('X-Api-Key', 'key-456');
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchApplyAuthenticators(): void
@@ -167,6 +167,7 @@ final class HttpBench
         new QueryParams(['a' => [1, 2], 'active' => true]);
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchPrepareRequest(): void
@@ -181,6 +182,7 @@ final class HttpBench
         (new HttpClientFactory())->fromArray($this->resolvedConfig, new FakeHttpTransport());
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(250)]
     public function benchResolvedTypedFactoryConstruction(): void
@@ -199,6 +201,7 @@ final class HttpBench
         (new HttpClientFactory())->withRunwire($this->runwireRuntime);
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(250)]
     public function benchRunwireBoundResolvedFactoryConstruction(): void
