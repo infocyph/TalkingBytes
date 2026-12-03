@@ -136,6 +136,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     #[\Override]
     public function list(): array
@@ -196,6 +198,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     #[\Override]
     public function rawMessage(int $messageNumber): string
@@ -286,6 +290,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     #[\Override]
     public function uidl(): array
@@ -322,6 +328,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     #[\Override]
     public function watch(callable $onEvent, int $timeoutSeconds = 30, ?callable $shouldStop = null): void

@@ -14,8 +14,8 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 | B01 | Latest dependencies, runtime/tool versions, secure gRPC | Implemented; hosted verification pending |
 | B02 | Rector and QA | All six QA lanes passed at 28c8287 |
 | B03 | MSG-001 IMAP authenticated capabilities, safe MOVE | Independent Dovecot MOVE, UID reconciliation, TLS and IDLE passed at 19b2022 |
-| B04 | PHPStan | One redundant benchmark assertion at 877ff44; B04R remediation pending hosted verification |
-| B05 | Psalm throws and overrides | 32 throws findings at 877ff44; B05AN targets 14 actual propagation sites, default-only findings separate |
+| B04 | PHPStan | Zero on PHP 8.5 at aeb38e4; final-head verification pending |
+| B05 | Psalm throws and overrides | 38 throws findings at aeb38e4: 20 transitive actual propagation sites targeted by B05AO, 18 default-only diagnostics remain separate |
 | B06 | Psalm types and control flow | No reported non-throws diagnostics at 877ff44; final-head verification pending |
 | B07 | Psalm taint and security boundaries | Zero reported taint at 877ff44; independent security qualification pending |
 | B08 | MSG-TB-002 mailbox and SMTP wire tests | Independent IMAP/POP3, TLS/STARTTLS/STLS/IDLE and Mailpit passed at 19b2022 |
@@ -300,3 +300,6 @@ Run 47164580108 at 877ff44: one PHPStan redundant benchmark assertion and 32 Psa
 
 ### B13D
 Extend the native gRPC hosted lane with an ephemeral fixture CA and localhost-only server certificate. Keep all existing cleartext call-shape and deadline/cancellation controls. Exercise actual trusted native unary TLS, untrusted CA rejection, hostname mismatch rejection, and UNIMPLEMENTED status from the independent Python peer. No disabled certificate verification, authority override, committed private key or production code changes. Hosted QA, analysis and native qualification pending.
+
+### B05AO
+Hosted run 47167037744 at aeb38e4: PHPStan zero on PHP 8.5, all six QA lanes passed; Psalm 38, comprising 18 unchanged default-only diagnostics and 20 newly exposed transitive propagation sites. Record actual Throwable propagation through UID fetch/unselected-folder commands, POP3 multiline commands and status polling, and sustained HTTP request-pool execution. Twenty methods in three files; no runtime behavior or gate changes. Default-object cases remain separate. FLOW-02/TYPE/COMPAT; hosted verification pending.

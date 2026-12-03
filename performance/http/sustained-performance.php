@@ -264,6 +264,8 @@ final readonly class SustainedHttpPerformance
      * @return WindowResult
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function executeWindow(
         RequestPool $pool,
