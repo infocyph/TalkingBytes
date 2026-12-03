@@ -346,8 +346,7 @@ jobs:
       - name: Setup PHP with native gRPC extension
         uses: shivammathur/setup-php@v2
         env:
-          CC: clang
-          CXX: clang++
+          GRPC_CONFIGURE_PREFIX_OPTS: CC=clang CXX=clang++
         with:
           php-version: "8.5"
           extensions: "curl, fileinfo, filter, openssl, grpc-1.86.0"

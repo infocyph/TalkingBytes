@@ -54,3 +54,6 @@ Run 47118390032 job 144295667840: GCC 15 rejects direct bmi2intrin.h inclusion w
 
 ### B05B
 Mapped 52 direct mailbox exception findings to 34 method-level throws annotations in IMAP, POP3 and socket runtime. Existing signatures and behavior preserved. Generic Throwable rethrow diagnostics remain pending precise trace; hosted verification pending.
+
+### B13B
+Run 47119525954 job 144299530090 reproduced GCC 15 build error; version guard correctly rejected fallback 1.85.4. setup-php 2.40.0 source.sh invokes configure and make via sudo and passes extension-specific CONFIGURE_PREFIX_OPTS. Use GRPC_CONFIGURE_PREFIX_OPTS to pass compiler variables across sudo. Retain exact extension version check and native test exit status. Hosted result pending.
