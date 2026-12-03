@@ -6,8 +6,8 @@ use Infocyph\TalkingBytes\Email\Config\DkimConfig;
 use Infocyph\TalkingBytes\Email\Config\SmtpConfig;
 use Infocyph\TalkingBytes\Email\Email;
 use Infocyph\TalkingBytes\Email\EmailMessage;
-use Infocyph\TalkingBytes\Email\Emailer;
 use Infocyph\TalkingBytes\Email\Enum\DkimAlgorithm;
+use Infocyph\TalkingBytes\Email\Transport\SmtpTransport;
 use Infocyph\TalkingBytes\Grpc\GrpcClient;
 use Infocyph\TalkingBytes\Grpc\GrpcStatus;
 use Infocyph\TalkingBytes\Grpc\Sender\GrpcRequest;
@@ -78,7 +78,7 @@ it('keeps unrelated protocol graphs usable without optional runtime extensions',
     )->successful)->toBeTrue();
 
     $smtp = Email::sender()->usingSmtp(new SmtpConfig('smtp.example.test'));
-    Assert::assertInstanceOf(Emailer::class, $smtp);
+    Assert::assertInstanceOf(SmtpTransport::class, $smtp->transport());
 
     $grpc = GrpcClient::using(
         static fn(GrpcRequest $request): GrpcResponse => new GrpcResponse(

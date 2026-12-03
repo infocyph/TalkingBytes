@@ -120,9 +120,9 @@ final class HttpBench
 
     #[Iterations(5)]
     #[Revs(1000)]
-    public function benchBuildUrl(): void
+    public function benchBuildUrl(): string
     {
-        $this->request->buildUrl();
+        return $this->request->buildUrl();
     }
 
     #[Iterations(5)]
@@ -217,8 +217,8 @@ final class HttpBench
 
     #[Iterations(5)]
     #[Revs(1000)]
-    public function benchUnboundFactoryConstruction(): void
+    public function benchUnboundFactoryConstruction(): HttpClientFactory
     {
-        new HttpClientFactory();
+        return new HttpClientFactory();
     }
 }

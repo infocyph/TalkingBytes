@@ -7,6 +7,7 @@ use Infocyph\TalkingBytes\Email\Email;
 use Infocyph\TalkingBytes\Email\EmailMessage;
 use Infocyph\TalkingBytes\Email\Enum\SmtpSecurity;
 use Infocyph\TalkingBytes\Email\Parser\RawEmailParser;
+use PHPUnit\Framework\Assert;
 
 if (getenv('RUN_MAILPIT_INTEGRATION') !== '1') {
     return;
@@ -43,7 +44,7 @@ it('verifies outbound and inbound-style SMTP flows against Mailpit API', functio
     $firstBatch = waitForMailpitMessages($this->mailpitApiBase, 1);
     $welcomeMessage = messageBySubject($firstBatch, 'Welcome to TalkingBytes');
 
-    expect($welcomeMessage)->not->toBeNull();
+    Assert::assertNotNull($welcomeMessage);
     expect(messageHasRecipient($welcomeMessage, 'user@example.com'))->toBeTrue();
 
     $reply = EmailMessage::new()
@@ -58,7 +59,7 @@ it('verifies outbound and inbound-style SMTP flows against Mailpit API', functio
     $secondBatch = waitForMailpitMessages($this->mailpitApiBase, 2);
     $replyMessage = messageBySubject($secondBatch, 'Re: Welcome to TalkingBytes');
 
-    expect($replyMessage)->not->toBeNull();
+    Assert::assertNotNull($replyMessage);
     expect(messageFromAddress($replyMessage))->toBe('user@example.com');
     expect(messageHasRecipient($replyMessage, 'support@talkingbytes.local'))->toBeTrue();
 });
@@ -209,6 +210,10 @@ it('keeps multipart alternative plain and html bodies parseable', function (): v
  */
 function mailpitRequest(string $baseUrl, string $method, string $path, bool $expectJson = true): array
 {
+    if ($method === '') {
+        throw new RuntimeException('Mailpit API method must not be empty.');
+    }
+
     $handle = curl_init($baseUrl . $path);
     if ($handle === false) {
         throw new RuntimeException('Unable to initialize cURL for Mailpit API.');
@@ -224,7 +229,7 @@ function mailpitRequest(string $baseUrl, string $method, string $path, bool $exp
     $rawBody = curl_exec($handle);
     $statusCode = (int) curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
     $curlError = curl_error($handle);
-    if ($rawBody === false) {
+    if (!is_string($rawBody)) {
         throw new RuntimeException(sprintf('Mailpit API request failed: %s', $curlError));
     }
 
@@ -246,7 +251,15 @@ function mailpitRequest(string $baseUrl, string $method, string $path, bool $exp
         ));
     }
 
-    return $decoded;
+    $payload = [];
+    foreach ($decoded as $key => $value) {
+        if (!is_string($key)) {
+            throw new RuntimeException('Mailpit API returned a non-object JSON response.');
+        }
+        $payload[$key] = $value;
+    }
+
+    return $payload;
 }
 
 function waitForMailpitApiReady(string $baseUrl, float $timeoutSeconds = 10.0): void
@@ -311,7 +324,10 @@ function waitForMailpitMessages(string $baseUrl, int $atLeastTotal, float $timeo
     while (microtime(true) < $deadline) {
         $payload = mailpitRequest($baseUrl, 'GET', '/api/v1/messages');
         $messages = $payload['messages'] ?? [];
-        $total = (int) ($payload['total'] ?? (is_array($messages) ? count($messages) : 0));
+        $total = $payload['total'] ?? (is_array($messages) ? count($messages) : 0);
+        if (!is_int($total)) {
+            throw new RuntimeException('Mailpit API returned an invalid message count.');
+        }
 
         if ($total >= $atLeastTotal && is_array($messages)) {
             /** @var list<array<string, mixed>> $messages */
@@ -364,29 +380,15 @@ function messageHasRecipient(array $message, string $email): bool
     $needle = strtolower($email);
     $to = $message['To'] ?? $message['to'] ?? null;
 
-    if (is_string($to)) {
-        return strtolower($to) === $needle;
+    if (messageFromAddress(['From' => $to]) === $needle) {
+        return true;
     }
 
-    if (is_array($to)) {
-        $singleAddress = $to['Address'] ?? $to['address'] ?? null;
-        if (is_string($singleAddress) && strtolower($singleAddress) === $needle) {
-            return true;
-        }
-
-        foreach ($to as $recipient) {
-            if (! is_array($recipient)) {
-                continue;
-            }
-
-            $address = $recipient['Address'] ?? $recipient['address'] ?? null;
-            if (is_string($address) && strtolower($address) === $needle) {
-                return true;
-            }
-        }
-    }
-
-    return false;
+    return is_array($to) && array_any(
+        $to,
+        static fn(mixed $recipient): bool => is_array($recipient)
+            && messageFromAddress(['From' => $recipient]) === $needle,
+    );
 }
 
 /**

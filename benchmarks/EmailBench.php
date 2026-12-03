@@ -7,6 +7,7 @@ namespace Infocyph\TalkingBytes\Benchmarks;
 use Infocyph\TalkingBytes\Email\Emailer;
 use Infocyph\TalkingBytes\Email\EmailMessage;
 use Infocyph\TalkingBytes\Email\Mailbox\FakeMailboxTransport;
+use Infocyph\TalkingBytes\Email\Mailbox\MailboxStatus;
 use Infocyph\TalkingBytes\Email\Parser\RawEmailParser;
 use Infocyph\TalkingBytes\Email\System\RawEmailBuilder;
 use PhpBench\Attributes\Iterations;
@@ -76,11 +77,11 @@ final class EmailBench
     /** @throws \Infocyph\TalkingBytes\Email\Exception\MailboxProtocolException */
     #[Iterations(5)]
     #[Revs(100)]
-    public function benchFakeMailboxAdapter(): void
+    public function benchFakeMailboxAdapter(): MailboxStatus
     {
         $this->mailbox->rawMessage('INBOX', 1);
         $this->mailbox->rawHeaders('INBOX', 1);
-        $this->mailbox->status('INBOX');
+        return $this->mailbox->status('INBOX');
     }
 
     #[Iterations(5)]

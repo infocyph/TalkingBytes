@@ -222,10 +222,6 @@ final readonly class SustainedHttpPerformance
                 $concurrency,
             ),
         );
-        if (!is_array($result)) {
-            throw new RuntimeException('Runwire sustained HTTP trial returned an invalid result.');
-        }
-
         /** @var TrialResult $result */
         return $result;
     }

@@ -108,3 +108,6 @@ Run 47126162768: PHPStan 76 (-52), Psalm 1058 (-129), override queue zero, all s
 
 ### B04G
 Targeted 50 remaining PHPStan diagnostics across protocol fixtures, readiness/cleanup, runtime cancellation state, typed callbacks, config composition, optional capability and charset checks. Retain runtime guards and strengthen actual behavioral assertions; no exclusions or suppression. Hosted verification pending.
+
+### B04H
+Run 47127601765 PHP 8.5: PHPStan 27, Psalm 1008. Targeted all 27 remaining PHPStan findings through benchmark result consumption, concrete transport and fake-safe behavior assertions, Mailpit response validation and recipient matching. Sustained trial retains its array return contract. Hosted verification pending.

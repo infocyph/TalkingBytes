@@ -8,23 +8,28 @@ use Infocyph\TalkingBytes\Email\Config\SmtpConfig;
 use Infocyph\TalkingBytes\Email\Email;
 use Infocyph\TalkingBytes\Email\Emailer;
 use Infocyph\TalkingBytes\Email\EmailMessage;
+use Infocyph\TalkingBytes\Email\Mailbox\ImapSocketTransport;
 use Infocyph\TalkingBytes\Email\Mailbox\Mailbox;
 use Infocyph\TalkingBytes\Email\Mailbox\MailboxSearch;
 use Infocyph\TalkingBytes\Email\Mailbox\Pop3Mailbox;
+use Infocyph\TalkingBytes\Email\Mailbox\Pop3SocketTransport;
 use Infocyph\TalkingBytes\Email\Parser\AuthenticationResultsParser;
 use Infocyph\TalkingBytes\Email\Parser\BounceParser;
 use Infocyph\TalkingBytes\Email\Parser\RawEmailParser;
+use Infocyph\TalkingBytes\Email\Transport\MailFunctionTransport;
+use Infocyph\TalkingBytes\Email\Transport\NullEmailTransport;
+use Infocyph\TalkingBytes\Email\Transport\SmtpTransport;
 use Infocyph\TalkingBytes\Grpc\GrpcClient;
 use Infocyph\TalkingBytes\Grpc\Sender\GrpcRequest;
 use Infocyph\TalkingBytes\Grpc\Sender\GrpcResponse;
 use Infocyph\TalkingBytes\Grpc\GrpcStatus;
 use Infocyph\TalkingBytes\Grpc\Retry\GrpcRetryPolicy;
 use Infocyph\TalkingBytes\Grpc\Testing\FakeGrpcCaller;
-use Infocyph\TalkingBytes\Http\Concurrent\RequestPool;
 use Infocyph\TalkingBytes\Http\Cookie\CookieJar;
 use Infocyph\TalkingBytes\Http\HttpClient;
 use Infocyph\TalkingBytes\Http\HttpRequest;
 use Infocyph\TalkingBytes\Http\Retry\HttpRetryPolicy;
+use Infocyph\TalkingBytes\Webhook\WebhookMessage;
 use Infocyph\TalkingBytes\Webhook\WebhookSender;
 
 it('contains core usage examples in README', function (): void {
@@ -72,20 +77,22 @@ it('keeps release-level README examples syntactically valid in fake-safe mode', 
     $grpcFakeClient->send(new GrpcRequest('Orders/Create', ['order_id' => 1002]));
 
     expect($message->headersData()->subject)->toBe('README smoke');
-    expect($smtp)->toBeInstanceOf(Emailer::class);
-    expect($mail)->toBeInstanceOf(Emailer::class);
-    expect($null)->toBeInstanceOf(Emailer::class);
-    expect($imap)->toBeInstanceOf(Mailbox::class);
-    expect($pop3)->toBeInstanceOf(Pop3Mailbox::class);
+    expect($smtp->transport())->toBeInstanceOf(SmtpTransport::class);
+    expect($mail->transport())->toBeInstanceOf(MailFunctionTransport::class);
+    expect($null->transport())->toBeInstanceOf(NullEmailTransport::class);
+    expect($imap->transport())->toBeInstanceOf(ImapSocketTransport::class);
+    expect($pop3->transport())->toBeInstanceOf(Pop3SocketTransport::class);
     expect($search->limit)->toBe(10);
     expect($auth->passedDkim())->toBeTrue();
     expect($bounce)->toBeNull();
-    expect($http)->toBeInstanceOf(HttpClient::class);
-    expect($pool->maxConcurrency(2))->toBeInstanceOf(RequestPool::class);
-    expect($webhookSender)->toBeInstanceOf(WebhookSender::class);
+    expect($http->hasRetryMiddleware())->toBeTrue();
+    expect($pool->maxConcurrency(2)->sendMany([])->all())->toBe([]);
+    expect($webhookSender->send(
+        WebhookMessage::new('readme.smoke')->url('https://example.com/webhook'),
+    )->result->successful)->toBeTrue();
     expect($httpRequest->buildUrl())->toContain('page=1');
     expect($grpcResult->successful)->toBeTrue();
     $grpcFake->assert()->assertCallCount(1);
-    expect(Email::mailbox()->usingPop3(new Pop3Config('pop.example.com', username: 'u', password: 'p')))
-        ->toBeInstanceOf(Pop3Mailbox::class);
+    expect(Email::mailbox()->usingPop3(new Pop3Config('pop.example.com', username: 'u', password: 'p'))->transport())
+        ->toBeInstanceOf(Pop3SocketTransport::class);
 });
