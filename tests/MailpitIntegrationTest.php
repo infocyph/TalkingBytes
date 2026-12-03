@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Infocyph\TalkingBytes\Email\Config\SmtpConfig;
 use Infocyph\TalkingBytes\Email\Email;
+use Infocyph\TalkingBytes\Email\Emailer;
 use Infocyph\TalkingBytes\Email\EmailMessage;
 use Infocyph\TalkingBytes\Email\Enum\SmtpSecurity;
 use Infocyph\TalkingBytes\Email\Parser\RawEmailParser;
@@ -13,15 +14,22 @@ if (getenv('RUN_MAILPIT_INTEGRATION') !== '1') {
     return;
 }
 
-beforeEach(function (): void {
+function mailpitApiBase(): string
+{
     $apiBase = getenv('MAILPIT_API_BASE');
-    $host = getenv('SMTP_HOST');
-    $port = getenv('SMTP_PORT');
-    $this->mailpitApiBase = rtrim(match ($apiBase) {
+
+    return rtrim(match ($apiBase) {
         false, '', '0' => 'http://127.0.0.1:8025',
         default => $apiBase,
     }, '/');
-    $this->emailer = Email::sender()->usingSmtp(new SmtpConfig(
+}
+
+function mailpitEmailer(): Emailer
+{
+    $host = getenv('SMTP_HOST');
+    $port = getenv('SMTP_PORT');
+
+    return Email::sender()->usingSmtp(new SmtpConfig(
         host: match ($host) {
             false, '', '0' => '127.0.0.1',
             default => $host,
@@ -34,26 +42,32 @@ beforeEach(function (): void {
         timeoutSeconds: 10,
         localDomain: 'localhost',
     ));
+}
 
-    waitForMailpitApiReady($this->mailpitApiBase);
-    mailpitRequest($this->mailpitApiBase, 'DELETE', '/api/v1/messages', expectJson: false);
+beforeEach(function (): void {
+    $apiBase = mailpitApiBase();
+    waitForMailpitApiReady($apiBase);
+    mailpitRequest($apiBase, 'DELETE', '/api/v1/messages', expectJson: false);
 });
 
 afterEach(function (): void {
-    mailpitRequest($this->mailpitApiBase, 'DELETE', '/api/v1/messages', expectJson: false);
+    mailpitRequest(mailpitApiBase(), 'DELETE', '/api/v1/messages', expectJson: false);
 });
 
 it('verifies outbound and inbound-style SMTP flows against Mailpit API', function (): void {
+    $apiBase = mailpitApiBase();
+    $emailer = mailpitEmailer();
+
     $outbound = EmailMessage::new()
         ->from('system@talkingbytes.local')
         ->to('user@example.com')
         ->subject('Welcome to TalkingBytes')
         ->text('Thank you for joining.');
 
-    $outboundResult = $this->emailer->send($outbound);
+    $outboundResult = $emailer->send($outbound);
     expect($outboundResult->successful)->toBeTrue();
 
-    $firstBatch = waitForMailpitMessages($this->mailpitApiBase, 1);
+    $firstBatch = waitForMailpitMessages($apiBase, 1);
     $welcomeMessage = messageBySubject($firstBatch, 'Welcome to TalkingBytes');
 
     Assert::assertNotNull($welcomeMessage);
@@ -65,10 +79,10 @@ it('verifies outbound and inbound-style SMTP flows against Mailpit API', functio
         ->subject('Re: Welcome to TalkingBytes')
         ->text('Signup worked great.');
 
-    $replyResult = $this->emailer->send($reply);
+    $replyResult = $emailer->send($reply);
     expect($replyResult->successful)->toBeTrue();
 
-    $secondBatch = waitForMailpitMessages($this->mailpitApiBase, 2);
+    $secondBatch = waitForMailpitMessages($apiBase, 2);
     $replyMessage = messageBySubject($secondBatch, 'Re: Welcome to TalkingBytes');
 
     Assert::assertNotNull($replyMessage);
@@ -77,6 +91,9 @@ it('verifies outbound and inbound-style SMTP flows against Mailpit API', functio
 });
 
 it('parses raw MIME message from Mailpit for inbound-style verification', function (): void {
+    $apiBase = mailpitApiBase();
+    $emailer = mailpitEmailer();
+
     $message = EmailMessage::new()
         ->from('billing@talkingbytes.local')
         ->to('customer@example.com')
@@ -88,11 +105,11 @@ it('parses raw MIME message from Mailpit for inbound-style verification', functi
         ->attachData('invoice-content', 'invoice.txt', 'text/plain')
         ->attachInlineData('inline-image-content', 'logo.png', 'invoice-logo', 'image/png');
 
-    $result = $this->emailer->send($message);
+    $result = $emailer->send($message);
     expect($result->successful)->toBeTrue();
 
-    waitForMailpitMessages($this->mailpitApiBase, 1);
-    $raw = mailpitRawMessage($this->mailpitApiBase, 'latest');
+    waitForMailpitMessages($apiBase, 1);
+    $raw = mailpitRawMessage($apiBase, 'latest');
 
     expect($raw)->toContain('Subject: Invoice with attachment');
     expect($raw)->toContain('multipart/');
@@ -108,6 +125,9 @@ it('parses raw MIME message from Mailpit for inbound-style verification', functi
 });
 
 it('keeps BCC out of raw headers while preserving To and Cc', function (): void {
+    $apiBase = mailpitApiBase();
+    $emailer = mailpitEmailer();
+
     $message = EmailMessage::new()
         ->from('sender@talkingbytes.local')
         ->to('to@example.com')
@@ -116,11 +136,11 @@ it('keeps BCC out of raw headers while preserving To and Cc', function (): void 
         ->subject('Header visibility')
         ->text('Header visibility body');
 
-    $result = $this->emailer->send($message);
+    $result = $emailer->send($message);
     expect($result->successful)->toBeTrue();
 
-    waitForMailpitMessages($this->mailpitApiBase, 1);
-    $raw = mailpitRawMessage($this->mailpitApiBase, 'latest');
+    waitForMailpitMessages($apiBase, 1);
+    $raw = mailpitRawMessage($apiBase, 'latest');
     $parsed = (new RawEmailParser())->parse($raw);
 
     expect($raw)->not->toContain("\r\nBcc:");
@@ -129,6 +149,9 @@ it('keeps BCC out of raw headers while preserving To and Cc', function (): void 
 });
 
 it('preserves list and custom headers in real SMTP delivery', function (): void {
+    $apiBase = mailpitApiBase();
+    $emailer = mailpitEmailer();
+
     $message = EmailMessage::new()
         ->from('sender@talkingbytes.local')
         ->to('user@example.com')
@@ -142,11 +165,11 @@ it('preserves list and custom headers in real SMTP delivery', function (): void 
         ->oneClickUnsubscribe('https://example.com/unsub')
         ->header('X-Correlation-Id', 'tb-mailpit-1');
 
-    $result = $this->emailer->send($message);
+    $result = $emailer->send($message);
     expect($result->successful)->toBeTrue();
 
-    waitForMailpitMessages($this->mailpitApiBase, 1);
-    $raw = mailpitRawMessage($this->mailpitApiBase, 'latest');
+    waitForMailpitMessages($apiBase, 1);
+    $raw = mailpitRawMessage($apiBase, 'latest');
     $parsed = (new RawEmailParser())->parse($raw);
 
     expect((string) $parsed->header('List-ID'))->toContain('talkingbytes.list');
@@ -156,17 +179,20 @@ it('preserves list and custom headers in real SMTP delivery', function (): void 
 });
 
 it('round-trips utf8 subject and display names through real SMTP', function (): void {
+    $apiBase = mailpitApiBase();
+    $emailer = mailpitEmailer();
+
     $message = EmailMessage::new()
         ->from('billing@talkingbytes.local', 'রিপোর্ট টিম')
         ->to('user@example.com')
         ->subject('ফেব্রুয়ারি রিপোর্ট')
         ->text('UTF-8 content');
 
-    $result = $this->emailer->send($message);
+    $result = $emailer->send($message);
     expect($result->successful)->toBeTrue();
 
-    waitForMailpitMessages($this->mailpitApiBase, 1);
-    $raw = mailpitRawMessage($this->mailpitApiBase, 'latest');
+    waitForMailpitMessages($apiBase, 1);
+    $raw = mailpitRawMessage($apiBase, 'latest');
     $parsed = (new RawEmailParser())->parse($raw);
 
     expect($parsed->subjectOrEmpty())->toBe('ফেব্রুয়ারি রিপোর্ট');
@@ -174,6 +200,9 @@ it('round-trips utf8 subject and display names through real SMTP', function (): 
 });
 
 it('extracts inline and regular attachments from real SMTP raw source', function (): void {
+    $apiBase = mailpitApiBase();
+    $emailer = mailpitEmailer();
+
     $message = EmailMessage::new()
         ->from('sender@talkingbytes.local')
         ->to('user@example.com')
@@ -183,11 +212,11 @@ it('extracts inline and regular attachments from real SMTP raw source', function
         ->attachInlineData('inline-image-data', 'logo.png', 'logo-cid', 'image/png')
         ->attachData('pdf-content', 'invoice.pdf', 'application/pdf');
 
-    $result = $this->emailer->send($message);
+    $result = $emailer->send($message);
     expect($result->successful)->toBeTrue();
 
-    waitForMailpitMessages($this->mailpitApiBase, 1);
-    $raw = mailpitRawMessage($this->mailpitApiBase, 'latest');
+    waitForMailpitMessages($apiBase, 1);
+    $raw = mailpitRawMessage($apiBase, 'latest');
     $parsed = (new RawEmailParser())->parse($raw);
 
     expect($parsed->attachmentCount())->toBeGreaterThanOrEqual(2);
@@ -196,6 +225,9 @@ it('extracts inline and regular attachments from real SMTP raw source', function
 });
 
 it('keeps multipart alternative plain and html bodies parseable', function (): void {
+    $apiBase = mailpitApiBase();
+    $emailer = mailpitEmailer();
+
     $message = EmailMessage::new()
         ->from('sender@talkingbytes.local')
         ->to('user@example.com')
@@ -203,11 +235,11 @@ it('keeps multipart alternative plain and html bodies parseable', function (): v
         ->text('This is plain body.')
         ->html('<p>This is <strong>HTML</strong> body.</p>');
 
-    $result = $this->emailer->send($message);
+    $result = $emailer->send($message);
     expect($result->successful)->toBeTrue();
 
-    waitForMailpitMessages($this->mailpitApiBase, 1);
-    $raw = mailpitRawMessage($this->mailpitApiBase, 'latest');
+    waitForMailpitMessages($apiBase, 1);
+    $raw = mailpitRawMessage($apiBase, 'latest');
     $parsed = (new RawEmailParser())->parse($raw);
 
     $hasPlainPart = parsedPartTreeHasContentType($parsed->parts, 'text/plain');

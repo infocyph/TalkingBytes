@@ -62,8 +62,10 @@ final class FakeImapServerProcess
             throw new RuntimeException('Unable to start fake IMAP server process.');
         }
 
-        if (is_resource($pipes[0] ?? null)) {
-            fclose($pipes[0]);
+        $input = $pipes[0] ?? null;
+        $pipes = [1 => $pipes[1] ?? null, 2 => $pipes[2] ?? null];
+        if (is_resource($input)) {
+            fclose($input);
         }
 
         $port = talkingBytesWaitForMailReadyPort($readyPath, $process, $pipes, 'IMAP');
@@ -112,12 +114,11 @@ final class FakeImapServerProcess
     public function stop(): void
     {
         foreach ([1, 2] as $index) {
-            if (! is_resource($this->pipes[$index] ?? null)) {
-                continue;
-            }
-
-            fclose($this->pipes[$index]);
+            $pipe = $this->pipes[$index] ?? null;
             $this->pipes[$index] = null;
+            if (is_resource($pipe)) {
+                fclose($pipe);
+            }
         }
 
         if (is_resource($this->process)) {
@@ -127,6 +128,7 @@ final class FakeImapServerProcess
             }
 
             proc_close($this->process);
+            $this->process = null;
         }
 
         self::cleanupDirectory($this->workDir);

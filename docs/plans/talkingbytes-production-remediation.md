@@ -135,3 +135,6 @@ Targeted 50 precise exception diagnostics from run 47132219782 across 25 methods
 
 ### B05P
 Targeted 51 exact exception diagnostics from run 47132927562 across 35 methods in gRPC and webhook validation, signing, replay and test contracts. Default empty metadata instantiation diagnostics excluded from this batch pending accurate contract review. No generic Throwable annotations or runtime changes. At 296b032 PHPStan zero, Psalm 844, six QA and three benchmark lanes green. Hosted verification pending.
+
+### B06E
+Targeted 51 current non-throws diagnostics from run 47133406711: replace dynamically bound Mailpit state with typed per-test local fixtures and retain readiness/cleanup hooks; detach process pipe ownership before closing, normalize pipe arrays, narrow readiness/error pipes and OpenSSL signing key. Preserve all protocol assertions and existing skip policy; check upload ownership with an actual stream operation. No production changes. Hosted verification pending.

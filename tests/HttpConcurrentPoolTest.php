@@ -110,9 +110,10 @@ final class ConcurrentHttpTestServer
     public function stop(): void
     {
         foreach ([1, 2] as $index) {
-            if (is_resource($this->pipes[$index] ?? null)) {
-                fclose($this->pipes[$index]);
-                $this->pipes[$index] = null;
+            $pipe = $this->pipes[$index] ?? null;
+            $this->pipes[$index] = null;
+            if (is_resource($pipe)) {
+                fclose($pipe);
             }
         }
 
@@ -165,9 +166,10 @@ final class ConcurrentHttpTestServer
             usleep(10_000);
         }
 
-        $stderr = is_resource($pipes[2] ?? null) ? stream_get_contents($pipes[2]) : '';
+        $errorPipe = $pipes[2] ?? null;
+        $stderr = is_resource($errorPipe) ? stream_get_contents($errorPipe) : '';
 
-        throw new RuntimeException('Concurrent HTTP test server did not start: ' . $stderr);
+        throw new RuntimeException('Concurrent HTTP test server did not start: ' . (string) $stderr);
     }
 }
 

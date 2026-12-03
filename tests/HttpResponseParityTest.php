@@ -43,16 +43,17 @@ final class HttpResponseParityServer
             $pipes[0] = null;
         }
 
-        if (!is_resource($pipes[1] ?? null)) {
+        $readyPipe = $pipes[1] ?? null;
+        if (!is_resource($readyPipe)) {
             proc_terminate($process);
             proc_close($process);
 
             throw new RuntimeException('HTTP response fixture readiness pipe is unavailable.');
         }
 
-        $readyPayload = self::readReadyPayload($process, $pipes[1]);
-        fclose($pipes[1]);
         $pipes[1] = null;
+        $readyPayload = self::readReadyPayload($process, $readyPipe);
+        fclose($readyPipe);
 
         $decoded = is_string($readyPayload) ? json_decode($readyPayload, true) : null;
         $port = is_array($decoded) ? ($decoded['port'] ?? null) : null;
@@ -75,11 +76,11 @@ final class HttpResponseParityServer
         }
 
         $error = '';
-        if (is_resource($pipes[2] ?? null)) {
-            stream_set_blocking($pipes[2], false);
-            $error = trim((string) stream_get_contents($pipes[2]));
-            fclose($pipes[2]);
-            $pipes[2] = null;
+        $errorPipe = $pipes[2] ?? null;
+        if (is_resource($errorPipe)) {
+            stream_set_blocking($errorPipe, false);
+            $error = trim((string) stream_get_contents($errorPipe));
+            fclose($errorPipe);
         }
         proc_close($process);
 
@@ -119,9 +120,10 @@ final class HttpResponseParityServer
     public function stop(): void
     {
         foreach ([1, 2] as $index) {
-            if (is_resource($this->pipes[$index] ?? null)) {
-                fclose($this->pipes[$index]);
-                $this->pipes[$index] = null;
+            $pipe = $this->pipes[$index] ?? null;
+            $this->pipes[$index] = null;
+            if (is_resource($pipe)) {
+                fclose($pipe);
             }
         }
 
@@ -330,7 +332,7 @@ it('sends no upload bytes after a 303 redirect converts the request to GET', fun
 
             expect($result->successful)->toBeTrue()
                 ->and(talkingBytesParityBody($result->response))->toBe('GET:')
-                ->and(is_resource($stream))->toBeTrue();
+                ->and(ftell($stream))->toBeInt();
 
             fclose($stream);
         }

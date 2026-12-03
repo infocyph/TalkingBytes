@@ -74,8 +74,10 @@ final class FakeSmtpServerProcess
             throw new RuntimeException('Unable to start fake SMTP server process.');
         }
 
-        if (is_resource($pipes[0] ?? null)) {
-            fclose($pipes[0]);
+        $input = $pipes[0] ?? null;
+        $pipes = [1 => $pipes[1] ?? null, 2 => $pipes[2] ?? null];
+        if (is_resource($input)) {
+            fclose($input);
         }
 
         $port = talkingBytesWaitForMailReadyPort($readyPath, $process, $pipes, 'SMTP');
@@ -86,12 +88,11 @@ final class FakeSmtpServerProcess
     public function stop(): void
     {
         foreach ([1, 2] as $index) {
-            if (! is_resource($this->pipes[$index] ?? null)) {
-                continue;
-            }
-
-            fclose($this->pipes[$index]);
+            $pipe = $this->pipes[$index] ?? null;
             $this->pipes[$index] = null;
+            if (is_resource($pipe)) {
+                fclose($pipe);
+            }
         }
 
         if (is_resource($this->process)) {
@@ -101,6 +102,7 @@ final class FakeSmtpServerProcess
             }
 
             proc_close($this->process);
+            $this->process = null;
         }
 
         self::cleanupDirectory($this->workDir);
@@ -188,7 +190,7 @@ CONFIG);
         $options = ['config' => $configPath, 'req_extensions' => 'extensions', 'x509_extensions' => 'extensions'];
         $privateKey = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
         $request = $privateKey === false ? false : openssl_csr_new([], $privateKey, $options);
-        $certificate = $request instanceof OpenSSLCertificateSigningRequest
+        $certificate = $privateKey !== false && $request instanceof OpenSSLCertificateSigningRequest
             ? openssl_csr_sign($request, null, $privateKey, 1, $options, 1)
             : false;
         if ($privateKey === false || !$request instanceof OpenSSLCertificateSigningRequest || $certificate === false) {

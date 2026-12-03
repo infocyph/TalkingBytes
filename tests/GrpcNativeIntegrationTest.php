@@ -225,7 +225,8 @@ final class TalkingBytesNativeGrpcServer
         $deadline = microtime(true) + 10.0;
         while (!is_file($ready) && microtime(true) < $deadline) {
             if (!proc_get_status($process)['running']) {
-                $stderr = is_resource($pipes[2] ?? null) ? stream_get_contents($pipes[2]) : '';
+                $errorPipe = $pipes[2] ?? null;
+                $stderr = is_resource($errorPipe) ? stream_get_contents($errorPipe) : '';
 
                 throw new RuntimeException('Native gRPC integration server exited early: ' . trim((string) $stderr));
             }
@@ -245,9 +246,10 @@ final class TalkingBytesNativeGrpcServer
     public function stop(): void
     {
         foreach ([1, 2] as $index) {
-            if (is_resource($this->pipes[$index] ?? null)) {
-                fclose($this->pipes[$index]);
-                $this->pipes[$index] = null;
+            $pipe = $this->pipes[$index] ?? null;
+            $this->pipes[$index] = null;
+            if (is_resource($pipe)) {
+                fclose($pipe);
             }
         }
 
