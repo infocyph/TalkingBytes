@@ -144,7 +144,7 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
                 }
 
                 return $this->moveFileToDirectory($file, $this->config->processingDirectory, ensureUnique: true);
-            } catch (RuntimeException | \InvalidArgumentException) {
+            } catch (RuntimeException|\InvalidArgumentException) {
                 return null;
             }
         }
@@ -313,7 +313,7 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
         if ($file !== $sourceFile && file_exists($file)) {
             try {
                 SpoolFilePublisher::move($file, dirname($sourceFile), targetBasename: basename($sourceFile));
-            } catch (RuntimeException | \InvalidArgumentException) {
+            } catch (RuntimeException|\InvalidArgumentException) {
                 // Preserve the claimed file if a replacement was already published.
             }
         }

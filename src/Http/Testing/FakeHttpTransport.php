@@ -82,9 +82,7 @@ final class FakeHttpTransport implements HttpTransport
             );
         }
 
-        $result = array_shift($this->queuedResults);
-
-        return $result;
+        return array_shift($this->queuedResults);
     }
 
     /**

@@ -258,3 +258,6 @@ Isolate CURLOPT_RESOLVE in a constant-option helper rather than feeding DNS pin 
 
 ### B09D / B11A / B15A
 Cover previously unexercised public API paths without deleting supported APIs: positive/negative DKIM cache expiry and capacity, folded headers, attachment re-read limits, spy transport identity, signature tampering, transfer stats and explicit no-retry policy. Use monotonic time for DKIM TTLs so wall-clock jumps cannot evict or prolong cached entries. Add explicit close/destructor regression for Sendmail cleanup after a failing injected wait. Hosted verification pending.
+
+### B02W
+Run 47158788753 QA at cad1bcd: Pest passed; Pint three files, PHPCS forbidden echo and Rector redundant temporary in FakeHttpTransport. Use existing permitted printf for summary, align indentation, union spacing and try blank lines, return queue shift directly. No changes to measured workload or assertions. Hosted verification pending.

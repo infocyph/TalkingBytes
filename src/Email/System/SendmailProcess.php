@@ -125,6 +125,7 @@ final class SendmailProcess
 
         $process = $this->process;
         $status = proc_get_status($process);
+
         try {
             if ($status['running']) {
                 $this->terminate();
@@ -377,6 +378,7 @@ final class SendmailProcess
         }
 
         $this->signal(self::GRACEFUL_SIGNAL);
+
         try {
             $this->sleeper->milliseconds(self::TERMINATION_GRACE_MS);
         } finally {
