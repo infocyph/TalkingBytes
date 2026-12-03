@@ -133,8 +133,7 @@ it('reuses prevalidated typed HTTP config without losing resolved protocol compo
 
     $requests = $transport->sentRequests();
     Assert::assertCount(2, $requests);
-    $first = $requests[0] ?? throw new RuntimeException('First request was not recorded.');
-    $second = $requests[1] ?? throw new RuntimeException('Second request was not recorded.');
+    [$first, $second] = $requests;
 
     expect($client->hasRetryMiddleware())->toBeTrue()
         ->and($first->options->timeoutSeconds)->toBe(7)

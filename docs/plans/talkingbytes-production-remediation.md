@@ -156,3 +156,6 @@ Targeted 58 exception diagnostics across 35 methods from run 47136776144: valida
 
 ### B05S
 Targeted 50 precise exception diagnostics across 21 email configuration, factory, MIME construction, SMTP runtime, Sendmail, DKIM and attachment resolver methods from run 47136776144. Default SendmailConfig construction excluded pending dedicated review. No runtime changes or broad Throwable contracts. Hosted verification pending.
+
+### B04K
+Run 47139858072 at c07f893: PHPStan 4, Psalm 595; all benchmarks passed; Pint reported one trailing class separation issue. Restore cURL native by-reference output narrowing, use explicit two-request assertion before destructuring, use exact replay expiration timestamp in the test and remove extra class whitespace. Hosted verification pending.

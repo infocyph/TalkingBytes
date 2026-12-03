@@ -334,6 +334,7 @@ final readonly class CurlMultiTransport
      */
     private function executeMulti(\CurlMultiHandle $multiHandle): array
     {
+        $running = 0;
         $status = curl_multi_exec($multiHandle, $running);
         if ($status !== CURLM_OK) {
             return [
@@ -342,7 +343,7 @@ final readonly class CurlMultiTransport
             ];
         }
 
-        return ['error' => null, 'running' => $running];
+        return ['error' => null, 'running' => is_int($running) ? $running : 0];
     }
 
     /**

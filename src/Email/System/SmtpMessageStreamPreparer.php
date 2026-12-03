@@ -65,5 +65,4 @@ final readonly class SmtpMessageStreamPreparer
             $offset += $written;
         }
     }
-
 }

@@ -324,7 +324,7 @@ it('uses monotonic retention for in-memory replay claims across wall-clock jumps
     Assert::assertSame($mono, $clock->monotonic());
     expect($store->claim('tenant-a', 'evt_clock_jump', 60))->toBeFalse();
 
-    $mono += 1.0;
+    $mono = 160.0;
     Assert::assertSame($mono, $clock->monotonic());
     expect($store->claim('tenant-a', 'evt_clock_jump', 60))->toBeTrue();
 });
