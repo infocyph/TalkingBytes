@@ -270,6 +270,8 @@ it('does not reinvoke a stream method when the stub throws an internal type erro
         /**
          * @param array<string, list<string>> $metadata
          * @param array<string, mixed> $options
+         *
+         * @throws \TypeError
          */
         public function Upload(array $metadata = [], array $options = []): never
         {
@@ -664,6 +666,7 @@ it('documents that generated bidi flow is write-then-read rather than interactiv
                     return null;
                 }
 
+                /** @throws \RuntimeException */
                 public function write(mixed $message): void
                 {
                     unset($message);
@@ -732,6 +735,8 @@ it('does not open generated grpc streams when cancellation is already requested'
         /**
          * @param array<string, list<string>> $metadata
          * @param array<string, mixed> $options
+         *
+         * @throws \RuntimeException
          */
         public function Chat(array $metadata = [], array $options = []): never
         {
@@ -744,6 +749,8 @@ it('does not open generated grpc streams when cancellation is already requested'
         /**
          * @param array<string, list<string>> $metadata
          * @param array<string, mixed> $options
+         *
+         * @throws \RuntimeException
          */
         public function List(mixed $message, array $metadata = [], array $options = []): never
         {
@@ -756,6 +763,8 @@ it('does not open generated grpc streams when cancellation is already requested'
         /**
          * @param array<string, list<string>> $metadata
          * @param array<string, mixed> $options
+         *
+         * @throws \RuntimeException
          */
         public function Upload(array $metadata = [], array $options = []): never
         {

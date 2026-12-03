@@ -191,6 +191,7 @@ it('moves unreadable spool files to failed directory', function (): void {
         new SpoolConfig($directory),
         parser: new class implements EmailParser
         {
+            /** @throws \RuntimeException */
             #[\Override]
             public function parse(string $rawEmail, array $metadata = []): never
             {
@@ -615,6 +616,13 @@ it('prevents overlapping spool consumers from returning the same message', funct
 
         public function __construct(private string $directory) {}
 
+        /**
+         * @throws \InvalidArgumentException
+         *
+         * @throws \RuntimeException
+         *
+         * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
+         */
         #[\Override]
         public function parse(string $rawEmail, array $metadata = []): ParsedEmail
         {
@@ -859,6 +867,7 @@ it('keeps spool peek non-destructive across oversized unreadable and parser fail
         file_put_contents($rejected, "From: sender@example.com\r\nTo: a@example.com\r\nSubject: Rejected\r\n\r\nBody");
         $rejectingParser = new class implements EmailParser
         {
+            /** @throws \RuntimeException */
             #[\Override]
             public function parse(string $rawEmail, array $metadata = []): never
             {

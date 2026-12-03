@@ -16,7 +16,11 @@ if (getenv('RUN_GRPC_NATIVE_INTEGRATION') !== '1') {
     return;
 }
 
-/** @return class-string */
+/**
+ * @return class-string
+ *
+ * @throws \RuntimeException
+ */
 function talkingBytesNativeDependency(string $class): string
 {
     if (!class_exists($class)) {
@@ -30,6 +34,7 @@ final class TalkingBytesNativeIntegrationStub
 {
     private object $stub;
 
+    /** @throws \RuntimeException */
     public function __construct(string $target)
     {
         $baseStub = 'Grpc\\BaseStub';
@@ -120,6 +125,8 @@ final class TalkingBytesNativeIntegrationStub
 
     /**
      * @param list<mixed> $arguments
+     *
+     * @throws \RuntimeException
      */
     private function invokeBase(string $method, array $arguments): object
     {
@@ -147,6 +154,11 @@ final class TalkingBytesNativeGrpcServer
         $this->stop();
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \ReflectionException
+     */
     public function client(?CancellationSignal $cancellation = null): GrpcClient
     {
         return GrpcClient::usingGeneratedStub(
@@ -155,6 +167,7 @@ final class TalkingBytesNativeGrpcServer
         );
     }
 
+    /** @throws \RuntimeException */
     public static function start(): self
     {
         $directory = sys_get_temp_dir() . '/tb-grpc-native-' . bin2hex(random_bytes(6));
@@ -219,6 +232,8 @@ final class TalkingBytesNativeGrpcServer
     /**
      * @param resource $process
      * @param array<int, resource|null> $pipes
+     *
+     * @throws \RuntimeException
      */
     private static function waitForReadyPort(string $ready, mixed $process, array $pipes): int
     {
@@ -273,6 +288,7 @@ final class TalkingBytesNativeGrpcServer
     }
 }
 
+/** @throws \RuntimeException */
 function talkingBytesNativeEmptyMessage(): object
 {
     $class = 'Google\\Protobuf\\GPBEmpty';

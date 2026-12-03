@@ -16,7 +16,11 @@ use Infocyph\TalkingBytes\Email\Testing\FakeEmailTransport;
 use Infocyph\TalkingBytes\Email\Transport\DkimSigningTransport;
 use PHPUnit\Framework\Assert;
 
-/** @return array{string, string} */
+/**
+ * @return array{string, string}
+ *
+ * @throws \RuntimeException
+ */
 function dkimBuildKeyPair(): array
 {
     $configPath = sys_get_temp_dir().'/tb-openssl-'.bin2hex(random_bytes(6)).'.cnf';

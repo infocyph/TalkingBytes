@@ -203,6 +203,7 @@ it('tracks native and custom authentication fields for redirects and observabili
 it('lets custom authenticators mark nonstandard credentials as sensitive', function (): void {
     $authenticator = new class implements AuthenticatorInterface
     {
+        /** @throws \InvalidArgumentException */
         #[\Override]
         public function apply(HttpRequest $request): HttpRequest
         {

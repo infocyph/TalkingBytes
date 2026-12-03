@@ -24,6 +24,7 @@ function mailpitApiBase(): string
     }, '/');
 }
 
+/** @throws \InvalidArgumentException */
 function mailpitEmailer(): Emailer
 {
     $host = getenv('SMTP_HOST');
@@ -251,6 +252,8 @@ it('keeps multipart alternative plain and html bodies parseable', function (): v
 
 /**
  * @return array<string, mixed>
+ *
+ * @throws \RuntimeException
  */
 function mailpitRequest(string $baseUrl, string $method, string $path, bool $expectJson = true): array
 {
@@ -306,6 +309,7 @@ function mailpitRequest(string $baseUrl, string $method, string $path, bool $exp
     return $payload;
 }
 
+/** @throws \RuntimeException */
 function waitForMailpitApiReady(string $baseUrl, float $timeoutSeconds = 10.0): void
 {
     $deadline = microtime(true) + $timeoutSeconds;
@@ -326,6 +330,7 @@ function waitForMailpitApiReady(string $baseUrl, float $timeoutSeconds = 10.0): 
     throw new RuntimeException('Mailpit API did not become ready in time.');
 }
 
+/** @throws \RuntimeException */
 function mailpitRawMessage(string $baseUrl, string $messageId = 'latest'): string
 {
     $handle = curl_init($baseUrl . '/api/v1/message/' . rawurlencode($messageId) . '/raw');
@@ -360,6 +365,8 @@ function mailpitRawMessage(string $baseUrl, string $messageId = 'latest'): strin
 
 /**
  * @return list<array<string, mixed>>
+ *
+ * @throws \RuntimeException
  */
 function waitForMailpitMessages(string $baseUrl, int $atLeastTotal, float $timeoutSeconds = 10.0): array
 {

@@ -38,6 +38,7 @@ use Infocyph\TalkingBytes\Resilience\RateLimiter;
 use Infocyph\TalkingBytes\Webhook\Webhook;
 use Infocyph\TalkingBytes\Webhook\WebhookMessage;
 
+/** @throws \InvalidArgumentException */
 function talkingBytesRunwireContext(bool $cooperative = false): RuntimeContext
 {
     return RuntimeContext::fromCapabilities(
@@ -55,6 +56,11 @@ function talkingBytesRunwireContext(bool $cooperative = false): RuntimeContext
     );
 }
 
+/**
+ * @throws \InvalidArgumentException
+ *
+ * @throws \LogicException
+ */
 function talkingBytesRunwireRequest(
     RuntimeContext $runtime,
     ?float $maxExecutionSeconds = null,
@@ -67,6 +73,7 @@ function talkingBytesRunwireRequest(
     );
 }
 
+/** @throws \InvalidArgumentException */
 function talkingBytesRunwireMessage(): EmailMessage
 {
     return EmailMessage::new()

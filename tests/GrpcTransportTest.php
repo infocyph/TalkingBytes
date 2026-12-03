@@ -116,6 +116,7 @@ it('maps native grpc invoker contract and propagates deadline and metadata', fun
         /** @var array{method: string, message: mixed, headers: array<string, list<string>>, deadline: float|null}|null */
         public ?array $captured = null;
 
+        /** @throws \InvalidArgumentException */
         #[\Override]
         public function invoke(
             string $method,
@@ -180,6 +181,7 @@ it('supports native grpc streaming for server/client/bidi calls', function (): v
             return new NativeGrpcResult(GrpcStatus::Ok->value, ['done' => true]);
         }
 
+        /** @throws \InvalidArgumentException */
         #[\Override]
         public function clientStream(
             string $method,
@@ -216,6 +218,7 @@ it('supports native grpc streaming for server/client/bidi calls', function (): v
             ]);
         }
 
+        /** @throws \InvalidArgumentException */
         #[\Override]
         public function serverStream(
             string $method,

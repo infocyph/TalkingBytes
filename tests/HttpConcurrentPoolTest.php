@@ -39,6 +39,8 @@ final class ConcurrentHttpTestServer
 
     /**
      * @param array<string, int> $delays
+     *
+     * @throws \RuntimeException
      */
     public static function start(array $delays): self
     {
@@ -146,6 +148,8 @@ final class ConcurrentHttpTestServer
     /**
      * @param resource $process
      * @param array<int, resource|null> $pipes
+     *
+     * @throws \RuntimeException
      */
     private static function waitForReadyPort(mixed $process, array $pipes, string $readyPath): int
     {
@@ -326,6 +330,7 @@ it('cancels active curl handles cooperatively', function (): void {
 });
 
 
+/** @throws \InvalidArgumentException */
 function concurrentHttpRunwireContext(): RuntimeContext
 {
     return RuntimeContext::fromCapabilities(

@@ -195,3 +195,6 @@ Targeted 50 concrete MissingThrowsDocblock diagnostics from run 47146883133 acro
 
 ### B05AC
 Run 47148355622 at d67444f: PHPStan zero and Psalm 412 across PHP 8.4/8.5/8.6; six QA, three benchmark, sustained HTTP, Mailpit, Runwire and docs green. Targeted 64 concrete MissingThrowsDocblock findings across 57 methods in email message, mailbox, IMAP, POP3, MIME and spool. Valid default-only diagnostics and generic rethrows excluded. Existing behavior and gates preserved; FLOW-02/TYPE-01. Hosted verification pending.
+
+### B05AD
+Targeted 72 concrete MissingThrowsDocblock diagnostics from run 47148355622 across 40 named fixture/helper methods in 12 test files, including native gRPC, Mailpit, SMTP, Runwire, email parsing and HTTP test infrastructure. No test execution, assertions, scope or gates changed. Generic Throwable rethrows excluded. FLOW-02/TYPE-01; hosted verification pending.

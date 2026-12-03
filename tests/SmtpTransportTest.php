@@ -42,6 +42,8 @@ final class FakeSmtpServerProcess
 
     /**
      * @param  array<string, mixed>  $scenario
+     *
+     * @throws \RuntimeException
      */
     public static function start(array $scenario): self
     {
@@ -161,7 +163,11 @@ final class FakeSmtpServerProcess
         }
     }
 
-    /** @return array{certificate:string,privateKey:string} */
+    /**
+     * @return array{certificate:string,privateKey:string}
+     *
+     * @throws \RuntimeException
+     */
     private static function createTlsMaterial(string $directory): array
     {
         $configPath = $directory.'/openssl.cnf';
@@ -372,6 +378,7 @@ PHP;
 
 }
 
+/** @throws \InvalidArgumentException */
 function smtpRunwireContext(): RuntimeContext
 {
     return RuntimeContext::fromCapabilities(
@@ -389,6 +396,7 @@ function smtpRunwireContext(): RuntimeContext
     );
 }
 
+/** @throws \InvalidArgumentException */
 function smtpMessage(string $text = 'Body'): EmailMessage
 {
     return EmailMessage::new()
@@ -398,6 +406,7 @@ function smtpMessage(string $text = 'Body'): EmailMessage
         ->text($text);
 }
 
+/** @throws \InvalidArgumentException */
 function smtpTransportFor(
     FakeSmtpServerProcess $server,
     SmtpSecurity $security = SmtpSecurity::None,

@@ -27,6 +27,7 @@ final class HttpResponseParityServer
         $this->stop();
     }
 
+    /** @throws \RuntimeException */
     public static function start(): self
     {
         $process = proc_open(
@@ -67,6 +68,8 @@ final class HttpResponseParityServer
     /**
      * @param resource $process
      * @param array<int, resource|null> $pipes
+     *
+     * @throws \RuntimeException
      */
     private static function failStartup(mixed $process, array $pipes): never
     {

@@ -23,6 +23,7 @@ use PHPUnit\Framework\Assert;
 
 require_once __DIR__ . '/Fixtures/filesystem.php';
 
+/** @throws \InvalidArgumentException */
 function sendmailRunwireContext(): RuntimeContext
 {
     return RuntimeContext::fromCapabilities(
@@ -291,6 +292,7 @@ PHP
     return $script;
 }
 
+/** @throws \InvalidArgumentException */
 function testMessage(): EmailMessage
 {
     return EmailMessage::new()
