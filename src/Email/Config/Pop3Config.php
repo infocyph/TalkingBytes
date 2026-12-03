@@ -9,6 +9,7 @@ use InvalidArgumentException;
 
 final readonly class Pop3Config
 {
+    /** @throws InvalidArgumentException */
     public function __construct(
         public string $host,
         public int $port = 110,
@@ -26,6 +27,8 @@ final readonly class Pop3Config
 
     /**
      * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
      */
     public static function fromArray(array $config): self
     {

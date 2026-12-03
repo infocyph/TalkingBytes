@@ -35,6 +35,7 @@ final readonly class SendmailTransport implements EmailTransport
         $this->sleeper = $sleeper ?? Sleeper::system();
     }
 
+    /** @throws \LogicException */
     #[\Override]
     public function send(EmailMessage $message): CommunicationResult
     {
@@ -85,6 +86,11 @@ final readonly class SendmailTransport implements EmailTransport
         return $command;
     }
 
+    /**
+     * @throws RuntimeException
+     *
+     * @throws \LogicException
+     */
     private function executeSendmail(EmailMessage $message): int
     {
         $process = SendmailProcess::start(

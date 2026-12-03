@@ -19,6 +19,13 @@ final readonly class DkimSigningTransport implements EmailTransport
         private DkimSigner $signer = new DkimSigner(),
     ) {}
 
+    /**
+     * @throws \LogicException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\DkimException
+     *
+     * @throws \InvalidArgumentException
+     */
     #[\Override]
     public function send(EmailMessage $message): CommunicationResult
     {

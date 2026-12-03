@@ -181,6 +181,11 @@ final readonly class EmailSenderFactory
         );
     }
 
+    /**
+     * @throws \LogicException
+     *
+     * @throws \RuntimeException
+     */
     public function withRunwire(
         RuntimeContext $runtime,
         ?RequestContext $request = null,

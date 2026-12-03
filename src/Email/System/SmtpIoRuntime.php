@@ -33,6 +33,8 @@ final readonly class SmtpIoRuntime
 
     /**
      * @param resource $connection
+     *
+     * @throws RuntimeException
      */
     public function readLine(mixed $connection, OperationDeadline $deadline): string
     {
@@ -191,6 +193,8 @@ final readonly class SmtpIoRuntime
 
     /**
      * @param resource $connection
+     *
+     * @throws RuntimeException
      */
     private function writeFailure(
         mixed $connection,

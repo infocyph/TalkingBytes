@@ -153,3 +153,6 @@ At 288c0ef run 47136776144: PHPStan zero, Psalm 695; six QA and three benchmark 
 
 ### B05R
 Targeted 58 exception diagnostics across 35 methods from run 47136776144: validated email limits, immutable message construction, HTTP defaults and aliases, and webhook delivery. Existing runtime behavior and precise propagation preserved; default CurlOptions constructor case deferred. Hosted verification pending.
+
+### B05S
+Targeted 50 precise exception diagnostics across 21 email configuration, factory, MIME construction, SMTP runtime, Sendmail, DKIM and attachment resolver methods from run 47136776144. Default SendmailConfig construction excluded pending dedicated review. No runtime changes or broad Throwable contracts. Hosted verification pending.

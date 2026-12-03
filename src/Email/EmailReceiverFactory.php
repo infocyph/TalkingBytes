@@ -36,6 +36,7 @@ final readonly class EmailReceiverFactory
         $this->clock = $clock ?? Clock::system();
     }
 
+    /** @throws \InvalidArgumentException */
     public function usingSpool(
         SpoolConfig $config,
         ?EmailParser $parser = null,
@@ -56,6 +57,11 @@ final readonly class EmailReceiverFactory
         );
     }
 
+    /**
+     * @throws \LogicException
+     *
+     * @throws \RuntimeException
+     */
     public function withRunwire(
         RuntimeContext $runtime,
         ?RequestContext $request = null,

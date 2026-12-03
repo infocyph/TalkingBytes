@@ -17,6 +17,7 @@ final readonly class EmailHeaderBuilder
         private HeaderFolder $headerFolder = new HeaderFolder(),
     ) {}
 
+    /** @throws InvalidArgumentException */
     public function build(EmailMessage $message, MimeMessage $mimeMessage, bool $includeSubject = true): string
     {
         $headerLines = $this->baseHeaders($message, $mimeMessage, $includeSubject);
@@ -33,6 +34,7 @@ final readonly class EmailHeaderBuilder
         return $rendered;
     }
 
+    /** @throws InvalidArgumentException */
     public function resolveMessageId(EmailMessage $message): ?string
     {
         $from = $message->envelope()->from;
