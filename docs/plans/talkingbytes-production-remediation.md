@@ -14,9 +14,9 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 | B01 | Latest dependencies, runtime/tool versions, secure gRPC | Implemented; hosted verification pending |
 | B02 | Rector and QA | Six QA lanes green at 933dc8f |
 | B03 | MSG-001 IMAP authenticated capabilities, safe MOVE | Source fix and scripted regression implemented; hosted and independent Dovecot verification pending |
-| B04 | PHPStan | Zero on PHP 8.5 at 933dc8f; all three lanes require final confirmation |
+| B04 | PHPStan | Zero across PHP 8.4–8.6 at 8695837; final qualification pending |
 | B05 | Psalm throws and overrides | Override queue previously zero; exception contracts active |
-| B06 | Psalm types and control flow | Active; latest measured Psalm 509 on PHP 8.5 |
+| B06 | Psalm types and control flow | Active; latest measured Psalm 259 on PHP 8.5 at 342cf1f |
 | B07 | Psalm taint and security boundaries | Pending |
 | B08 | MSG-TB-002 mailbox and SMTP wire tests | Pending |
 | B09 | MIME, DKIM, spool | Pending |
@@ -207,3 +207,6 @@ Run 47150150013 at 8695837: PHPStan zero and Psalm 298 on PHP 8.6 (net -114 from
 
 ### B05AG
 Targeted 53 concrete MissingThrowsDocblock diagnostics from run 47150150013 across 38 named methods in 19 PHP files, including benchmark subjects, sustained HTTP harness, native gRPC fixtures, transport and retry/clock boundaries. Generic Throwable rethrows and default-only expressions excluded. No runtime behavior or gates changed. FLOW-02/TYPE-01; hosted verification pending.
+
+### B05AH
+Run 47150983551 at 342cf1f: PHPStan zero and Psalm 259 on PHP 8.5 (net -39 from 298); 148 MissingThrowsDocblock findings. Targeted 58 concrete diagnostics across 34 methods in 19 PHP files: SMTP and mailbox protocol boundaries, MIME, deadlines, retries and resilience, gRPC and webhook verification. Destructor, default-only expressions and generic rethrows excluded. No runtime behavior or gate changes; FLOW-02/TYPE-01. Hosted verification pending.

@@ -74,6 +74,8 @@ final class RetryExecutor
 
     /**
      * @return array{delay_ms:int,deadline_limited:bool}|null
+     *
+     * @throws \InvalidArgumentException
      */
     private static function boundedWaitMs(int $delayMs, ?OperationDeadline $deadline): ?array
     {

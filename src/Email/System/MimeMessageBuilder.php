@@ -12,7 +12,11 @@ final readonly class MimeMessageBuilder
 {
     public function __construct(private AttachmentEncoder $attachmentEncoder = new AttachmentEncoder()) {}
 
-    /** @throws \LogicException */
+    /**
+     * @throws \LogicException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
+     */
     public function build(EmailMessage $message): MimeMessage
     {
         $message = $message->prepare();
@@ -199,6 +203,8 @@ final readonly class MimeMessageBuilder
      * @throws \LogicException
      *
      * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
+     *
+     * @throws \RuntimeException
      */
     private function wrapMultipart(
         EmailMessage $message,

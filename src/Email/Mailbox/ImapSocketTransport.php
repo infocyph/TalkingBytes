@@ -247,6 +247,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxConnectionException
      *
      * @throws \Infocyph\TalkingBytes\Email\Exception\MailboxProtocolException
+     *
+     * @throws \InvalidArgumentException
      */
     #[\Override]
     public function folderExists(string $folder): bool
@@ -586,6 +588,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @param resource $connection
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     private function applyReadDeadline(mixed $connection, OperationDeadline $deadline): void
     {

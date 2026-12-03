@@ -91,6 +91,8 @@ final readonly class SmtpIoRuntime
      * @param resource $connection
      *
      * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
      */
     private function applyBlockingTimeout(mixed $connection, OperationDeadline $deadline): void
     {

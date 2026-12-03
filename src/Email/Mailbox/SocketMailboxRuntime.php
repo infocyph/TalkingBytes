@@ -143,6 +143,8 @@ final class SocketMailboxRuntime
      * @param resource $connection
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     public static function enableTls(
         mixed $connection,
@@ -299,6 +301,8 @@ final class SocketMailboxRuntime
      * @param resource $connection
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     private static function applyBlockingTimeout(
         mixed $connection,

@@ -60,6 +60,7 @@ final readonly class WebhookVerifier
         $this->clock = $clock ?? Clock::system();
     }
 
+    /** @throws \InvalidArgumentException */
     public function verify(
         string $payload,
         string $signatureHeader,

@@ -61,6 +61,7 @@ final readonly class GrpcRetryPolicy implements RetryPolicy
         return new self($attempts, $baseDelayMs, maxDelayMs: $maxDelayMs, jitterRatio: $jitterRatio);
     }
 
+    /** @throws \InvalidArgumentException */
     #[\Override]
     public function decide(RetryContext $context): RetryDecision
     {

@@ -22,6 +22,7 @@ final readonly class ExponentialBackoffRetryPolicy implements RetryPolicy
         }
     }
 
+    /** @throws \InvalidArgumentException */
     #[\Override]
     public function decide(RetryContext $context): RetryDecision
     {

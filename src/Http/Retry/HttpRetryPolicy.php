@@ -62,6 +62,7 @@ final readonly class HttpRetryPolicy implements RetryPolicy
         );
     }
 
+    /** @throws \InvalidArgumentException */
     #[\Override]
     public function decide(RetryContext $context): RetryDecision
     {

@@ -486,7 +486,11 @@ final readonly class EmailMessage
         return $this->withMailboxAddressHeader($mailbox, static fn(EmailHeaders $headers, EmailAddress $address): EmailHeaders => $headers->withReplyTo($address));
     }
 
-    /** @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException */
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function returnPath(string $mailbox): self
     {
         return new self(
@@ -763,6 +767,8 @@ final readonly class EmailMessage
      * @return list<EmailAddress>
      *
      * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
      */
     private function parseMailboxes(string ...$mailboxes): array
     {
@@ -791,6 +797,8 @@ final readonly class EmailMessage
      * @param callable(EmailHeaders, EmailAddress):EmailHeaders $apply
      *
      * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
      */
     private function withMailboxAddressHeader(string $mailbox, callable $apply): self
     {

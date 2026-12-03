@@ -155,6 +155,7 @@ final readonly class GrpcClient
         return $this->runOutboundStream('client', $method, $messages, $headers, $deadlineSeconds, $metadata);
     }
 
+    /** @throws \InvalidArgumentException */
     public function send(GrpcRequest $request): CommunicationResult
     {
         if ($this->cancellation?->isRequested() === true) {

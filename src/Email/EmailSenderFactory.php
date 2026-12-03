@@ -125,6 +125,7 @@ final readonly class EmailSenderFactory
         );
     }
 
+    /** @throws \InvalidArgumentException */
     public function usingMailFunction(): Emailer
     {
         return $this->bindExecution(
