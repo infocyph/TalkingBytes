@@ -150,3 +150,6 @@ Run 47135813900 at 795fcd0 reported PHPStan 12, Psalm 694; Rector requested dire
 
 ### B06G
 At 288c0ef run 47136776144: PHPStan zero, Psalm 695; six QA and three benchmark lanes and sustained HTTP passed. Targeted approximately 50 diagnostics in mailbox and HTTP resource ownership, lazy attachment resolver typing, delimiter parsing, timing conversion, integration fixture clocks and native callback contracts. Defensive public input checks retained; existing replay and isolation assertions strengthened. Hosted verification pending.
+
+### B05R
+Targeted 58 exception diagnostics across 35 methods from run 47136776144: validated email limits, immutable message construction, HTTP defaults and aliases, and webhook delivery. Existing runtime behavior and precise propagation preserved; default CurlOptions constructor case deferred. Hosted verification pending.

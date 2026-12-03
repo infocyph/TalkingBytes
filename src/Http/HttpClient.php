@@ -189,6 +189,8 @@ final readonly class HttpClient
 
     /**
      * @param array<string, mixed> $payload
+     *
+     * @throws \InvalidArgumentException
      */
     public function patch(string $url, array $payload): CommunicationResult
     {
@@ -207,6 +209,8 @@ final readonly class HttpClient
 
     /**
      * @param array<string, mixed> $payload
+     *
+     * @throws \InvalidArgumentException
      */
     public function post(string $url, array $payload): CommunicationResult
     {
@@ -247,6 +251,8 @@ final readonly class HttpClient
 
     /**
      * @param array<string, mixed> $payload
+     *
+     * @throws \InvalidArgumentException
      */
     public function put(string $url, array $payload): CommunicationResult
     {
@@ -298,6 +304,7 @@ final readonly class HttpClient
         return new self($this->transport, $this->middlewares, $this->defaultOptions->withTimeoutSeconds($seconds), $this->defaultHeaders, $this->authenticators, $this->cookieJar);
     }
 
+    /** @throws \InvalidArgumentException */
     public function withApiKey(string $header, #[\SensitiveParameter] string $value): self
     {
         return $this->withApiKeyHeader($header, $value);
@@ -412,6 +419,7 @@ final readonly class HttpClient
         return $this->withMiddleware(new OperationDeadlineMiddleware($seconds, $clock));
     }
 
+    /** @throws \InvalidArgumentException */
     public function withQueryAuth(string $key, string $value): self
     {
         return $this->withApiKeyQuery($key, $value);
@@ -440,6 +448,7 @@ final readonly class HttpClient
         return $this->withMiddleware(new TimeoutMiddleware($seconds));
     }
 
+    /** @throws \InvalidArgumentException */
     private function applyCoreOptionDefaults(HttpRequest $request): HttpRequest
     {
         if (!$request->options->isExplicit('timeoutSeconds')) {
@@ -509,6 +518,7 @@ final readonly class HttpClient
         return $request;
     }
 
+    /** @throws \InvalidArgumentException */
     private function applyOptionalOptionDefaults(HttpRequest $request): HttpRequest
     {
         $request = $this->applyOptionalConnectionDefaults($request);
@@ -516,6 +526,7 @@ final readonly class HttpClient
         return $this->applyResponseLimitDefaults($request);
     }
 
+    /** @throws \InvalidArgumentException */
     private function applyRedirectDefaults(HttpRequest $request): HttpRequest
     {
         if (
@@ -535,6 +546,7 @@ final readonly class HttpClient
         return $request;
     }
 
+    /** @throws \InvalidArgumentException */
     private function applyResponseLimitDefaults(HttpRequest $request): HttpRequest
     {
         if (
@@ -561,6 +573,7 @@ final readonly class HttpClient
         return $request;
     }
 
+    /** @throws \InvalidArgumentException */
     private function applyTlsDefaults(HttpRequest $request): HttpRequest
     {
         if (

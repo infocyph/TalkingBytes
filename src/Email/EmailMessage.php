@@ -201,6 +201,7 @@ final readonly class EmailMessage
         );
     }
 
+    /** @throws InvalidArgumentException */
     public function deliveryNotification(
         bool $success = false,
         bool $failure = true,
@@ -229,6 +230,7 @@ final readonly class EmailMessage
         return array_values(array_filter($values, is_string(...)));
     }
 
+    /** @throws InvalidArgumentException */
     public function dsnEnvelopeId(?string $envelopeId): self
     {
         return new self(
@@ -245,6 +247,8 @@ final readonly class EmailMessage
      * @return array{0:self,1:string}
      *
      * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
+     *
+     * @throws InvalidArgumentException
      */
     public function embed(
         string $filePath,
@@ -272,6 +276,7 @@ final readonly class EmailMessage
         return new self($this->envelope->withFrom($from), $this->headers, $this->htmlBody, $this->textBody, $this->attachments, $this->metadata);
     }
 
+    /** @throws InvalidArgumentException */
     public function generalHeaders(string $language = '', ?Priority $priority = null, string $mailer = ''): self
     {
         return new self(
@@ -333,6 +338,7 @@ final readonly class EmailMessage
         return $this->htmlBody;
     }
 
+    /** @throws InvalidArgumentException */
     public function listHeaders(
         ?string $listId = null,
         ?string $unsubscribe = null,
@@ -352,6 +358,8 @@ final readonly class EmailMessage
 
     /**
      * @param list<string> $references
+     *
+     * @throws InvalidArgumentException
      */
     public function messageDetails(?string $messageId = null, ?string $inReplyTo = null, array $references = []): self
     {
@@ -384,6 +392,7 @@ final readonly class EmailMessage
         return substr(hash_hmac('sha256', $role, $seed), 0, 32);
     }
 
+    /** @throws InvalidArgumentException */
     public function miscHeaders(
         ?bool $confirmedOptIn = null,
         ?string $spamStatus = null,
@@ -404,6 +413,7 @@ final readonly class EmailMessage
         );
     }
 
+    /** @throws InvalidArgumentException */
     public function oneClickUnsubscribe(string $url): self
     {
         return $this->withHeadersData($this->headers->withOneClickUnsubscribe($url));
@@ -475,6 +485,7 @@ final readonly class EmailMessage
         return $this->withMailboxAddressHeader($mailbox, static fn(EmailHeaders $headers, EmailAddress $address): EmailHeaders => $headers->withSender($address));
     }
 
+    /** @throws InvalidArgumentException */
     public function subject(string $subject): self
     {
         return new self($this->envelope, $this->headers->withSubject($subject), $this->htmlBody, $this->textBody, $this->attachments, $this->metadata);
@@ -604,6 +615,7 @@ final readonly class EmailMessage
         );
     }
 
+    /** @throws InvalidArgumentException */
     public function withoutDeliveryNotification(): self
     {
         return new self(
@@ -616,6 +628,7 @@ final readonly class EmailMessage
         );
     }
 
+    /** @throws InvalidArgumentException */
     public function withoutHeader(string $name): self
     {
         return new self(
@@ -628,6 +641,7 @@ final readonly class EmailMessage
         );
     }
 
+    /** @throws InvalidArgumentException */
     public function withoutListHeaders(): self
     {
         return new self(
@@ -640,6 +654,7 @@ final readonly class EmailMessage
         );
     }
 
+    /** @throws InvalidArgumentException */
     public function withoutReadReceipt(): self
     {
         return new self(
@@ -652,6 +667,7 @@ final readonly class EmailMessage
         );
     }
 
+    /** @throws InvalidArgumentException */
     public function withoutReplyTo(): self
     {
         return new self(
@@ -676,6 +692,7 @@ final readonly class EmailMessage
         );
     }
 
+    /** @throws InvalidArgumentException */
     public function withoutSender(): self
     {
         return new self(
