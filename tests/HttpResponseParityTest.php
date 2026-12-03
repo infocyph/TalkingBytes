@@ -11,6 +11,8 @@ use Infocyph\TalkingBytes\Http\Transport\CurlTransport;
 use Infocyph\TalkingBytes\Http\HttpResponse;
 use PHPUnit\Framework\Assert;
 
+require_once __DIR__ . '/Fixtures/filesystem.php';
+
 final class HttpResponseParityServer
 {
     /** @param array<int, resource|null> $pipes */
@@ -262,9 +264,9 @@ it('publishes buffered downloads only after the redirect transaction succeeds', 
         );
         expect($success->successful)->toBeTrue()
             ->and(file_get_contents($target))->toBe('FINAL-BODY')
-            ->and(glob($directory . '/tb-http-download-*') ?: [])->toBe([]);
+            ->and(talkingBytesFixtureGlob($directory . '/tb-http-download-*'))->toBe([]);
     } finally {
-        foreach (glob($directory . '/*') ?: [] as $path) {
+        foreach (talkingBytesFixtureGlob($directory . '/*') as $path) {
             if (is_file($path)) {
                 unlink($path);
             }

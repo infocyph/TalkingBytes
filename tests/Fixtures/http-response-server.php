@@ -39,7 +39,8 @@ while ($handled < 32 && microtime(true) < $deadline) {
         $buffer .= $chunk;
     }
 
-    $requestLine = strtok($buffer, "\r\n") ?: '';
+    $requestLine = strtok($buffer, "\r\n");
+    $requestLine = $requestLine === false ? '' : $requestLine;
     $method = 'GET';
     $path = '/';
     if (preg_match('/^(?<method>[A-Z]+)\s+(?<target>\S+)\s+HTTP\//', $requestLine, $m) === 1) {

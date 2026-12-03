@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use PHPUnit\Framework\Assert;
 
+require_once __DIR__ . '/Fixtures/filesystem.php';
+
 /**
  * @param resource $process
  * @param array<int, resource|null> $pipes
@@ -53,7 +55,7 @@ function stopHttpProxyProbe(mixed $process, array $pipes, string $directory): vo
         }
         proc_close($process);
     }
-    foreach (glob($directory . '/*') ?: [] as $path) {
+    foreach (talkingBytesFixtureGlob($directory . '/*') as $path) {
         if (is_file($path)) {
             unlink($path);
         }

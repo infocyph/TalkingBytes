@@ -19,6 +19,7 @@ use Infocyph\TalkingBytes\Email\Mailbox\Pop3Mailbox;
 use Infocyph\TalkingBytes\Email\Mailbox\Pop3Transport;
 use PHPUnit\Framework\SkippedWithMessageException;
 
+require_once __DIR__ . '/Fixtures/filesystem.php';
 require_once __DIR__ . '/Fixtures/mail-server-readiness.php';
 
 final class FakePop3ServerProcess
@@ -137,7 +138,7 @@ final class FakePop3ServerProcess
 
     private static function cleanupDirectory(string $directory): void
     {
-        foreach (glob($directory . '/*') ?: [] as $path) {
+        foreach (talkingBytesFixtureGlob($directory . '/*') as $path) {
             if (is_file($path)) {
                 unlink($path);
             }

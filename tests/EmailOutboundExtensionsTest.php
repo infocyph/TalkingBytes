@@ -18,6 +18,8 @@ use Infocyph\TalkingBytes\Email\Transport\EmailTransport;
 use Infocyph\TalkingBytes\Email\Transport\LogEmailTransport;
 use Infocyph\TalkingBytes\Email\Transport\LoggingEmailTransport;
 
+require_once __DIR__ . '/Fixtures/filesystem.php';
+
 it('adds sender, one-click unsubscribe and custom headers to built headers', function (): void {
     $message = EmailMessage::new()
         ->from('sender@example.com', 'Sender')
@@ -109,7 +111,7 @@ it('receives queued .eml files from spool receiver', function (): void {
     expect($received?->subject)->toBe('Spool Test');
     expect($received?->textBody)->toContain('Queued body');
 
-    array_map(static fn ($path): bool => unlink($path), glob($directory.'/*') ?: []);
+    array_map(static fn ($path): bool => unlink($path), talkingBytesFixtureGlob($directory.'/*'));
     if (is_dir($directory)) {
         rmdir($directory);
     }
@@ -127,7 +129,7 @@ it('does not overwrite an existing spool destination with the same message name'
         file_put_contents($destination.'/message.eml', 'existing delivery must not be replaced');
 
         $received = (new SpoolEmailReceiver(new SpoolConfig($source), moveAfterRead: $destination))->receive();
-        $published = glob($destination.'/*.eml') ?: [];
+        $published = talkingBytesFixtureGlob($destination.'/*.eml');
 
         expect($received?->subject)->toBe('New delivery')
             ->and(file_get_contents($destination.'/message.eml'))->toBe('existing delivery must not be replaced')
@@ -139,7 +141,7 @@ it('does not overwrite an existing spool destination with the same message name'
             ->and(file_get_contents($newFiles[0]))->toContain('Subject: New delivery');
     } finally {
         foreach ([$source, $destination] as $directory) {
-            foreach (glob($directory.'/*') ?: [] as $path) {
+            foreach (talkingBytesFixtureGlob($directory.'/*') as $path) {
                 unlink($path);
             }
             rmdir($directory);
@@ -241,7 +243,7 @@ it('keeps spool success when metadata sidecar encoding fails', function (): void
     expect($result->metadata['metadata_write_failed'] ?? null)->toBeTrue();
     expect($result->metadata['metadata_write_error'] ?? null)->toBeString();
 
-    array_map(static fn ($path): bool => unlink($path), glob($directory.'/*') ?: []);
+    array_map(static fn ($path): bool => unlink($path), talkingBytesFixtureGlob($directory.'/*'));
     if (is_dir($directory)) {
         rmdir($directory);
     }

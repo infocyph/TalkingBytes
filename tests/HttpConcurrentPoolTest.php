@@ -17,6 +17,8 @@ use Infocyph\TalkingBytes\Http\HttpClient;
 use Infocyph\TalkingBytes\Http\HttpRequest;
 use Infocyph\TalkingBytes\Http\Transport\CurlTransport;
 
+require_once __DIR__ . '/Fixtures/filesystem.php';
+
 
 final class ConcurrentHttpTestServer
 {
@@ -129,7 +131,7 @@ final class ConcurrentHttpTestServer
 
     private static function cleanupDirectory(string $directory): void
     {
-        foreach (glob($directory . '/*') ?: [] as $path) {
+        foreach (talkingBytesFixtureGlob($directory . '/*') as $path) {
             if (is_file($path)) {
                 unlink($path);
             }

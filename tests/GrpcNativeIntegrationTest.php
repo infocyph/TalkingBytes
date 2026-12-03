@@ -10,6 +10,8 @@ use ReflectionMethod;
 use RuntimeException;
 use PHPUnit\Framework\Assert;
 
+require_once __DIR__ . '/Fixtures/filesystem.php';
+
 if (getenv('RUN_GRPC_NATIVE_INTEGRATION') !== '1') {
     return;
 }
@@ -161,7 +163,11 @@ final class TalkingBytesNativeGrpcServer
         }
 
         $ready = $directory . '/ready.json';
-        $python = (string) (getenv('GRPC_PYTHON_BINARY') ?: 'python3');
+        $python = getenv('GRPC_PYTHON_BINARY');
+        $python = match ($python) {
+            false, '', '0' => 'python3',
+            default => $python,
+        };
         $process = proc_open(
             [$python, __DIR__ . '/Fixtures/grpc-native-server.py', $ready],
             [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
@@ -202,7 +208,7 @@ final class TalkingBytesNativeGrpcServer
         }
         proc_terminate($process);
         proc_close($process);
-        foreach (glob($directory . '/*') ?: [] as $path) {
+        foreach (talkingBytesFixtureGlob($directory . '/*') as $path) {
             if (is_file($path)) {
                 unlink($path);
             }
@@ -254,7 +260,7 @@ final class TalkingBytesNativeGrpcServer
             $this->process = null;
         }
 
-        foreach (glob($this->directory . '/*') ?: [] as $path) {
+        foreach (talkingBytesFixtureGlob($this->directory . '/*') as $path) {
             if (is_file($path)) {
                 unlink($path);
             }

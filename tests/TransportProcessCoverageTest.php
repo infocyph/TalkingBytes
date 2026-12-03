@@ -21,6 +21,8 @@ use Infocyph\TalkingBytes\Email\Transport\SendmailTransport;
 use Infocyph\TalkingBytes\Email\Transport\SpoolEmailTransport;
 use PHPUnit\Framework\Assert;
 
+require_once __DIR__ . '/Fixtures/filesystem.php';
+
 function sendmailRunwireContext(): RuntimeContext
 {
     return RuntimeContext::fromCapabilities(
@@ -178,7 +180,7 @@ it('streams large attachment payload to spool temp file path', function (): void
     expect($result->successful)->toBeTrue();
     expect(($result->metadata['size_bytes'] ?? 0))->toBeGreaterThan(1024 * 1024);
 
-    foreach (glob($directory.'/*') ?: [] as $path) {
+    foreach (talkingBytesFixtureGlob($directory.'/*') as $path) {
         if (is_file($path)) {
             unlink($path);
         }
@@ -237,7 +239,7 @@ function createSendmailTestScript(): string
     $dir = sys_get_temp_dir().'/talkingbytes-sendmail-'.bin2hex(random_bytes(6));
     mkdir($dir, 0775, true);
     register_shutdown_function(static function () use ($dir): void {
-        foreach (glob($dir.'/*') ?: [] as $file) {
+        foreach (talkingBytesFixtureGlob($dir.'/*') as $file) {
             if (is_file($file)) {
                 unlink($file);
             }

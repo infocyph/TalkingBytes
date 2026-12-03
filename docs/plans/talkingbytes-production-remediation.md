@@ -111,3 +111,6 @@ Targeted 50 remaining PHPStan diagnostics across protocol fixtures, readiness/cl
 
 ### B04H
 Run 47127601765 PHP 8.5: PHPStan 27, Psalm 1008. Targeted all 27 remaining PHPStan findings through benchmark result consumption, concrete transport and fake-safe behavior assertions, Mailpit response validation and recipient matching. Sustained trial retains its array return contract. Hosted verification pending.
+
+### B06B
+Run 47127601765 completed: native ext-grpc 1.86.0 built with Clang; job 144328397693 passed 2 tests / 25 assertions and exited cleanly. Six QA lanes, three benchmark lanes, sustained HTTP, Mailpit, Runwire and docs passed. B13 native build blocker resolved at 3441649; remaining protocol qualification pending. Targeted 51 RiskyTruthyFalsyComparison findings in test fixtures: shared explicit glob assertion prevents filesystem errors masquerading as empty results; environment and token fallbacks use strict checks. No production changes. Hosted verification pending.

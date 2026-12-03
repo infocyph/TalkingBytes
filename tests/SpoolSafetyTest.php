@@ -10,6 +10,8 @@ use Infocyph\TalkingBytes\Email\Receiver\SpoolEmailReceiver;
 use Infocyph\TalkingBytes\Email\ValueObject\ParsedEmail;
 use PHPUnit\Framework\Assert;
 
+require_once __DIR__ . '/Fixtures/filesystem.php';
+
 function spoolSafetyMessage(string $subject): string
 {
     return "From: sender@example.test\r\nTo: recipient@example.test\r\nSubject: {$subject}\r\n\r\nPayload";
@@ -55,7 +57,7 @@ it('does not overwrite a freshly arrived spool file while restoring a claimed me
         expect(fn() => (new SpoolEmailReceiver(new SpoolConfig($root), parser: $parser))->receiveParsed())
             ->toThrow(RuntimeException::class, 'without overwriting');
         expect(file_get_contents($root.'/queued.eml'))->toBe($replacement);
-        $claimed = glob($root.'/.*.processing') ?: [];
+        $claimed = talkingBytesFixtureGlob($root.'/.*.processing');
         expect($claimed)->toHaveCount(1)
             ->and(file_get_contents($claimed[0]))->toBe($first);
     } finally {
@@ -124,7 +126,7 @@ it('publishes spool messages across filesystems without clobbering an existing d
             moveAfterRead: $destinationRoot,
         ))->receiveParsed();
 
-        $files = glob($destinationRoot.'/*.eml') ?: [];
+        $files = talkingBytesFixtureGlob($destinationRoot.'/*.eml');
         expect($received?->subject)->toBe('cross filesystem')
             ->and(file_get_contents($destinationRoot.'/queued.eml'))->toBe($existing)
             ->and($files)->toHaveCount(2)
@@ -187,12 +189,12 @@ it('claims a spool file for only one process and preserves a crashed worker clai
                 $decoded = json_decode((string) file_get_contents($a), true, 512, JSON_THROW_ON_ERROR);
                 Assert::assertIsArray($decoded);
                 expect($decoded['subject'])->toBe('hold');
-                expect(glob($processing.'/*.eml') ?: [])->toHaveCount(0);
+                expect(talkingBytesFixtureGlob($processing.'/*.eml'))->toHaveCount(0);
             } else {
-                expect(glob($processing.'/*.eml') ?: [])->toHaveCount(1);
+                expect(talkingBytesFixtureGlob($processing.'/*.eml'))->toHaveCount(1);
             }
 
-            foreach (glob($processing.'/*.eml') ?: [] as $path) {
+            foreach (talkingBytesFixtureGlob($processing.'/*.eml') as $path) {
                 unlink($path);
             }
         }

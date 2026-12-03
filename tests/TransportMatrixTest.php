@@ -20,6 +20,8 @@ use Infocyph\TalkingBytes\Resilience\RateLimiter;
 use Infocyph\TalkingBytes\Retry\FixedDelayRetryPolicy;
 use PHPUnit\Framework\Assert;
 
+require_once __DIR__ . '/Fixtures/filesystem.php';
+
 function baselineEmail(): EmailMessage
 {
     return EmailMessage::new()
@@ -42,7 +44,7 @@ it('writes log email payload to configured directory', function (): void {
     $transport = new LogEmailTransport(new LogEmailConfig($directory, filenamePrefix: 'mail', dailyFiles: false));
 
     $result = $transport->send(baselineEmail());
-    $files = glob($directory.'/*') ?: [];
+    $files = talkingBytesFixtureGlob($directory.'/*');
 
     expect($result->successful)->toBeTrue();
     expect($files)->toHaveCount(1);
@@ -64,7 +66,7 @@ it('fails log transport when configured max message size is exceeded', function 
     expect($result->error)->toContain('exceeds configured limit');
 
     if (is_dir($directory)) {
-        foreach (glob($directory.'/*') ?: [] as $file) {
+        foreach (talkingBytesFixtureGlob($directory.'/*') as $file) {
             unlink($file);
         }
         rmdir($directory);
@@ -76,7 +78,7 @@ it('writes spool eml and metadata sidecar when enabled', function (): void {
     $transport = new SpoolEmailTransport(new SpoolConfig($directory, writeMetadata: true));
 
     $result = $transport->send(baselineEmail()->tag('batch', 'alpha'));
-    $files = glob($directory.'/*') ?: [];
+    $files = talkingBytesFixtureGlob($directory.'/*');
 
     expect($result->successful)->toBeTrue();
     expect($files)->toHaveCount(2);
@@ -99,7 +101,7 @@ it('fails spool transport when configured max message size is exceeded', functio
     expect($result->error)->toContain('exceeds configured limit');
 
     if (is_dir($directory)) {
-        foreach (glob($directory.'/*') ?: [] as $file) {
+        foreach (talkingBytesFixtureGlob($directory.'/*') as $file) {
             unlink($file);
         }
         rmdir($directory);

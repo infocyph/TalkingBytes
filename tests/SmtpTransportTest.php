@@ -19,6 +19,7 @@ use Infocyph\TalkingBytes\Email\Transport\SmtpTransport;
 use PHPUnit\Framework\SkippedWithMessageException;
 use PHPUnit\Framework\Assert;
 
+require_once __DIR__ . '/Fixtures/filesystem.php';
 require_once __DIR__ . '/Fixtures/mail-server-readiness.php';
 
 final class FakeSmtpServerProcess
@@ -147,7 +148,7 @@ final class FakeSmtpServerProcess
 
     private static function cleanupDirectory(string $directory): void
     {
-        foreach (glob($directory.'/*') ?: [] as $path) {
+        foreach (talkingBytesFixtureGlob($directory.'/*') as $path) {
             if (is_file($path)) {
                 unlink($path);
             }

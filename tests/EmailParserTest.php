@@ -14,6 +14,8 @@ use Infocyph\TalkingBytes\Email\ValueObject\ParsedEmailPart;
 use Infocyph\TalkingBytes\Email\ValueObject\ReceivedAttachment;
 use PHPUnit\Framework\Assert;
 
+require_once __DIR__ . '/Fixtures/filesystem.php';
+
 it('parses folded and duplicate headers', function (): void {
     $raw = implode("\r\n", [
         'From: "Sender Name" <sender@example.com>',
@@ -173,7 +175,7 @@ it('supports spool receiver peek and receiveMany with parser-backed output', fun
     expect($emails)->toHaveCount(2);
     expect($emails[0]->subject)->toBe('A');
     expect($emails[1]->subject)->toBe('B');
-    expect(glob($directory.'/*.eml') ?: [])->toHaveCount(0);
+    expect(talkingBytesFixtureGlob($directory.'/*.eml'))->toHaveCount(0);
 
     rmdir($directory);
 });
@@ -203,10 +205,10 @@ it('moves unreadable spool files to failed directory', function (): void {
     $email = $receiver->receiveParsed();
 
     expect($email)->toBeNull();
-    expect(glob($failed.'/*.eml') ?: [])->toHaveCount(1);
-    expect(glob($failed.'/*.error.txt') ?: [])->toHaveCount(1);
+    expect(talkingBytesFixtureGlob($failed.'/*.eml'))->toHaveCount(1);
+    expect(talkingBytesFixtureGlob($failed.'/*.error.txt'))->toHaveCount(1);
 
-    foreach (glob($failed.'/*') ?: [] as $path) {
+    foreach (talkingBytesFixtureGlob($failed.'/*') as $path) {
         unlink($path);
     }
     rmdir($failed);
@@ -444,11 +446,11 @@ it('supports processing directory flow and metadata on spool receive', function 
     expect($email?->metadata['source'] ?? null)->toBe('spool');
     expect($email?->metadata['original_path'] ?? null)->toContain('.eml');
     expect($email?->metadata['processing_path'] ?? null)->toContain('/processing/');
-    expect(glob($baseDirectory.'/*.eml') ?: [])->toHaveCount(0);
-    expect(glob($processingDirectory.'/*.eml') ?: [])->toHaveCount(0);
-    expect(glob($processedDirectory.'/*.eml') ?: [])->toHaveCount(1);
+    expect(talkingBytesFixtureGlob($baseDirectory.'/*.eml'))->toHaveCount(0);
+    expect(talkingBytesFixtureGlob($processingDirectory.'/*.eml'))->toHaveCount(0);
+    expect(talkingBytesFixtureGlob($processedDirectory.'/*.eml'))->toHaveCount(1);
 
-    foreach (glob($processedDirectory.'/*') ?: [] as $path) {
+    foreach (talkingBytesFixtureGlob($processedDirectory.'/*') as $path) {
         unlink($path);
     }
     rmdir($processedDirectory);
@@ -633,8 +635,8 @@ it('prevents overlapping spool consumers from returning the same message', funct
 
     expect($received?->subject)->toBe('A');
     expect($parser->nested)->toBeNull();
-    expect(glob($directory.'/*.eml') ?: [])->toBe([]);
-    expect(glob($directory.'/*.processing') ?: [])->toBe([]);
+    expect(talkingBytesFixtureGlob($directory.'/*.eml'))->toBe([]);
+    expect(talkingBytesFixtureGlob($directory.'/*.processing'))->toBe([]);
 
     rmdir($directory);
 });
@@ -687,10 +689,10 @@ it('keeps a claimed spool message exclusive across independent processes', funct
     Assert::assertIsArray($secondResult);
     expect($firstResult['subject'] ?? null)->toBe('A');
     expect($secondResult['subject'] ?? null)->toBeNull();
-    expect(glob($directory.'/*.eml') ?: [])->toBe([]);
-    expect(glob($directory.'/*.processing') ?: [])->toBe([]);
+    expect(talkingBytesFixtureGlob($directory.'/*.eml'))->toBe([]);
+    expect(talkingBytesFixtureGlob($directory.'/*.processing'))->toBe([]);
 
-    foreach (glob($directory.'/*') ?: [] as $path) {
+    foreach (talkingBytesFixtureGlob($directory.'/*') as $path) {
         if (is_file($path)) {
             unlink($path);
         }
@@ -719,7 +721,7 @@ it('leaves a crash-time spool claim recoverable without duplicating consumption'
     }
     expect(proc_close($process))->toBe(0);
 
-    $claims = glob($directory.'/.'.'*.processing') ?: [];
+    $claims = talkingBytesFixtureGlob($directory.'/.'.'*.processing');
     expect($claims)->toHaveCount(1);
     expect(is_file($source))->toBeFalse();
 
@@ -732,7 +734,7 @@ it('leaves a crash-time spool claim recoverable without duplicating consumption'
     expect($recovered?->subject)->toBe('Crash');
     expect(is_file($source))->toBeFalse();
 
-    foreach (glob($directory.'/*') ?: [] as $path) {
+    foreach (talkingBytesFixtureGlob($directory.'/*') as $path) {
         if (is_file($path)) {
             unlink($path);
         }
@@ -783,9 +785,9 @@ it('avoids success target collisions and preserves sources when cross-device cla
 
     expect($received?->subject)->toBe('Collision');
     expect(file_get_contents($success.'/20260101_000001_a.eml'))->toBe('existing');
-    expect(glob($success.'/20260101_000001_a-*.eml') ?: [])->toHaveCount(1);
+    expect(talkingBytesFixtureGlob($success.'/20260101_000001_a-*.eml'))->toHaveCount(1);
 
-    foreach (glob($success.'/*') ?: [] as $path) {
+    foreach (talkingBytesFixtureGlob($success.'/*') as $path) {
         unlink($path);
     }
     rmdir($success);
@@ -834,7 +836,7 @@ it('keeps spool peek non-destructive across oversized unreadable and parser fail
 
         expect($oversizedReceiver->peek())->toBeNull()
             ->and(is_file($oversized))->toBeTrue()
-            ->and(is_dir($failed) ? (glob($failed.'/*') ?: []) : [])->toBe([]);
+            ->and(is_dir($failed) ? (talkingBytesFixtureGlob($failed.'/*')) : [])->toBe([]);
 
         unlink($oversized);
 
@@ -850,7 +852,7 @@ it('keeps spool peek non-destructive across oversized unreadable and parser fail
             );
             expect($unreadableReceiver->peek())->toBeNull()
                 ->and(is_file($unreadable))->toBeTrue()
-                ->and(is_dir($failed) ? (glob($failed.'/*') ?: []) : [])->toBe([]);
+                ->and(is_dir($failed) ? (talkingBytesFixtureGlob($failed.'/*')) : [])->toBe([]);
         } finally {
             chmod($unreadable, 0600);
         }
@@ -878,9 +880,9 @@ it('keeps spool peek non-destructive across oversized unreadable and parser fail
 
         expect($rejectedReceiver->peek())->toBeNull()
             ->and(is_file($rejected))->toBeTrue()
-            ->and(is_dir($failed) ? (glob($failed.'/*') ?: []) : [])->toBe([]);
+            ->and(is_dir($failed) ? (talkingBytesFixtureGlob($failed.'/*')) : [])->toBe([]);
     } finally {
-        foreach (glob($failed.'/*') ?: [] as $path) {
+        foreach (talkingBytesFixtureGlob($failed.'/*') as $path) {
             if (is_file($path)) {
                 unlink($path);
             }
@@ -888,7 +890,7 @@ it('keeps spool peek non-destructive across oversized unreadable and parser fail
         if (is_dir($failed)) {
             rmdir($failed);
         }
-        foreach (glob($directory.'/*') ?: [] as $path) {
+        foreach (talkingBytesFixtureGlob($directory.'/*') as $path) {
             if (is_file($path)) {
                 chmod($path, 0600);
                 unlink($path);

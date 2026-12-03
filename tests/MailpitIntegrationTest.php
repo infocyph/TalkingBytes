@@ -14,10 +14,22 @@ if (getenv('RUN_MAILPIT_INTEGRATION') !== '1') {
 }
 
 beforeEach(function (): void {
-    $this->mailpitApiBase = rtrim((string) (getenv('MAILPIT_API_BASE') ?: 'http://127.0.0.1:8025'), '/');
+    $apiBase = getenv('MAILPIT_API_BASE');
+    $host = getenv('SMTP_HOST');
+    $port = getenv('SMTP_PORT');
+    $this->mailpitApiBase = rtrim(match ($apiBase) {
+        false, '', '0' => 'http://127.0.0.1:8025',
+        default => $apiBase,
+    }, '/');
     $this->emailer = Email::sender()->usingSmtp(new SmtpConfig(
-        host: (string) (getenv('SMTP_HOST') ?: '127.0.0.1'),
-        port: (int) (getenv('SMTP_PORT') ?: 1025),
+        host: match ($host) {
+            false, '', '0' => '127.0.0.1',
+            default => $host,
+        },
+        port: match ($port) {
+            false, '', '0' => 1025,
+            default => (int) $port,
+        },
         security: SmtpSecurity::None,
         timeoutSeconds: 10,
         localDomain: 'localhost',
