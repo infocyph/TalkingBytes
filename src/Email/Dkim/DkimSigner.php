@@ -110,9 +110,9 @@ final readonly class DkimSigner
         $fields = [];
         foreach (preg_split('/\r\n/', $headers) ?: [] as $line) {
             if (($line[0] ?? '') === ' ' || ($line[0] ?? '') === "\t") {
-                $index = array_key_last($fields);
-                if ($index !== null) {
-                    $fields[$index] .= "\r\n" . $line;
+                $previous = array_pop($fields);
+                if ($previous !== null) {
+                    $fields[] = $previous . "\r\n" . $line;
                 }
 
                 continue;
@@ -120,7 +120,7 @@ final readonly class DkimSigner
             $fields[] = $line;
         }
 
-        return array_values($fields);
+        return $fields;
     }
 
     /** @throws DkimException */
@@ -141,6 +141,10 @@ final readonly class DkimSigner
 
         if (!$result) {
             throw new DkimException('Failed to generate DKIM signature.');
+        }
+
+        if (!is_string($signature)) {
+            throw new DkimException('DKIM signer produced a non-string signature.');
         }
 
         return base64_encode($signature);

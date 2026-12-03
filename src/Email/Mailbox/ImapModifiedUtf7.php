@@ -13,15 +13,11 @@ final class ImapModifiedUtf7
         }
 
         if (function_exists('mb_convert_encoding')) {
-            $decoded = mb_convert_encoding($value, 'UTF-8', 'UTF7-IMAP');
-
-            return $decoded === false ? $value : $decoded;
+            return self::converted(mb_convert_encoding($value, 'UTF-8', 'UTF7-IMAP'), $value);
         }
 
         if (function_exists('imap_utf7_decode')) {
-            $decoded = imap_utf7_decode($value);
-
-            return $decoded === false ? $value : $decoded;
+            return self::converted(imap_utf7_decode($value), $value);
         }
 
         return $value;
@@ -34,15 +30,18 @@ final class ImapModifiedUtf7
         }
 
         if (function_exists('mb_convert_encoding')) {
-            $encoded = mb_convert_encoding($value, 'UTF7-IMAP', 'UTF-8');
-
-            return $encoded === false ? $value : $encoded;
+            return self::converted(mb_convert_encoding($value, 'UTF7-IMAP', 'UTF-8'), $value);
         }
 
         if (function_exists('imap_utf7_encode')) {
-            return imap_utf7_encode($value);
+            return self::converted(imap_utf7_encode($value), $value);
         }
 
         return $value;
+    }
+
+    private static function converted(string|false $converted, string $original): string
+    {
+        return $converted === false ? $original : $converted;
     }
 }

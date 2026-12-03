@@ -249,9 +249,9 @@ final readonly class DkimVerifier
         $groups = [];
         foreach (preg_split('/\r\n/', $headers) ?: [] as $line) {
             if (($line[0] ?? '') === ' ' || ($line[0] ?? '') === "\t") {
-                $index = array_key_last($groups);
-                if ($index !== null) {
-                    $groups[$index] .= "\r\n" . $line;
+                $previous = array_pop($groups);
+                if ($previous !== null) {
+                    $groups[] = $previous . "\r\n" . $line;
                 }
 
                 continue;
@@ -259,7 +259,7 @@ final readonly class DkimVerifier
             $groups[] = $line;
         }
 
-        return array_values($groups);
+        return $groups;
     }
 
     /**

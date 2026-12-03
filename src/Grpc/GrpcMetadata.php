@@ -64,9 +64,7 @@ final readonly class GrpcMetadata
             ));
         }
 
-        $values = $this->headers[$normalizedName] ?? [];
-
-        return $values;
+        return $this->headers[$normalizedName] ?? [];
     }
 
     /** @throws InvalidArgumentException */
@@ -106,9 +104,7 @@ final readonly class GrpcMetadata
             ));
         }
 
-        $values = $this->headers[$normalizedName] ?? [];
-
-        return $values;
+        return $this->headers[$normalizedName] ?? [];
     }
 
     /**

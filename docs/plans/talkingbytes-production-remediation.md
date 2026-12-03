@@ -144,3 +144,6 @@ Targeted 62 non-throws diagnostics from run 47134549764: explicit delimiter spli
 
 ### B05Q
 Targeted 57 exception findings across 51 HTTP client/request methods from run 47134549764. Concrete validation exception propagation only; no broad Throwable contracts, no runtime changes. Default CurlOptions construction deferred for separate review. Hosted verification pending.
+
+### B04J
+Run 47135813900 at 795fcd0 reported PHPStan 12, Psalm 694; Rector requested direct gRPC metadata returns. Correct cross-analyzer list inference at construction (pop/append folded lines rather than mutate offsets or reindex entire arrays), restore native OpenSSL output checks required by PHPStan, share explicit false handling for IMAP encoding conversion, and simplify metadata access. Native OpenSSL output guards retained despite Psalm disagreement; do not remove defensive validation merely for an analyzer. Hosted verification pending.

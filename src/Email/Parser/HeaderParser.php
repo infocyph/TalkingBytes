@@ -165,9 +165,9 @@ final readonly class HeaderParser
 
         foreach ($lines as $line) {
             if (($line[0] ?? '') === ' ' || ($line[0] ?? '') === "\t") {
-                $last = array_key_last($unfolded);
-                if ($last !== null) {
-                    $unfolded[$last] .= ' ' . ltrim($line);
+                $previous = array_pop($unfolded);
+                if ($previous !== null) {
+                    $unfolded[] = $previous . ' ' . ltrim($line);
                 } elseif ($mode === self::MODE_STRICT) {
                     throw new EmailParseException(sprintf('Malformed folded header line: %s', $line));
                 } else {
@@ -180,6 +180,6 @@ final readonly class HeaderParser
             $unfolded[] = $line;
         }
 
-        return array_values($unfolded);
+        return $unfolded;
     }
 }

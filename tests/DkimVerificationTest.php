@@ -53,6 +53,8 @@ function dkimBuildKeyPair(): array
 
     unlink($configPath);
 
+    Assert::assertIsString($privateKey);
+
     return [$privateKey, $details['key']];
 }
 
@@ -89,9 +91,9 @@ function dkimUnfoldedHeaders(string $headers): array
         }
 
         if (($line[0] ?? '') === ' ' || ($line[0] ?? '') === "\t") {
-            $last = array_key_last($result);
-            if ($last !== null) {
-                $result[$last] .= ' '.ltrim($line);
+            $previous = array_pop($result);
+            if ($previous !== null) {
+                $result[] = $previous . ' '.ltrim($line);
             }
 
             continue;
@@ -100,7 +102,7 @@ function dkimUnfoldedHeaders(string $headers): array
         $result[] = $line;
     }
 
-    return array_values($result);
+    return $result;
 }
 
 function dkimFindHeaderValue(string $headers, string $name): ?string
@@ -298,6 +300,8 @@ function dkimBuildIndependentRsaSignature(
     $input = implode("\r\n", $canonicalized);
     $signature = '';
     expect(openssl_sign($input, $signature, $privateKey, OPENSSL_ALGO_SHA256))->toBeTrue();
+    Assert::assertIsString($signature);
+
     return 'DKIM-Signature: ' . $value . base64_encode($signature);
 }
 
