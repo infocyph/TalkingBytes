@@ -192,3 +192,6 @@ Targeted 56 concrete MissingThrowsDocblock diagnostics (including two default ex
 
 ### B05AB
 Targeted 50 concrete MissingThrowsDocblock diagnostics from run 47146883133 across 40 methods in 24 PHP files: email transport, MIME building, SMTP, Sendmail, attachment and address validation, core clocks/deadline/retry. Default-only diagnostics and generic rethrows excluded. Source documentation only; no runtime changes, assertions or gates weakened. FLOW-02/TYPE-01; hosted verification pending.
+
+### B05AC
+Run 47148355622 at d67444f: PHPStan zero and Psalm 412 across PHP 8.4/8.5/8.6; six QA, three benchmark, sustained HTTP, Mailpit, Runwire and docs green. Targeted 64 concrete MissingThrowsDocblock findings across 57 methods in email message, mailbox, IMAP, POP3, MIME and spool. Valid default-only diagnostics and generic rethrows excluded. Existing behavior and gates preserved; FLOW-02/TYPE-01. Hosted verification pending.

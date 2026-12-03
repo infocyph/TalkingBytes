@@ -60,7 +60,11 @@ final readonly class EmailMessage
         return new self($this->envelope, $this->headers, $this->htmlBody, $this->textBody, $attachments, $this->metadata);
     }
 
-    /** @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException */
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function attachData(
         string $content,
         string $name,
@@ -86,7 +90,11 @@ final readonly class EmailMessage
         return new self($this->envelope, $this->headers, $this->htmlBody, $this->textBody, $attachments, $this->metadata);
     }
 
-    /** @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException */
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function attachInlineData(
         string $content,
         string $name,
@@ -269,6 +277,11 @@ final readonly class EmailMessage
         return $this->envelope;
     }
 
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function from(string $email, ?string $name = null): self
     {
         $from = new EmailAddress($email, $name);
@@ -468,6 +481,7 @@ final readonly class EmailMessage
         return $this->withMailboxAddressHeader($mailbox, static fn(EmailHeaders $headers, EmailAddress $address): EmailHeaders => $headers->withReplyTo($address));
     }
 
+    /** @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException */
     public function returnPath(string $mailbox): self
     {
         return new self(
@@ -737,6 +751,8 @@ final readonly class EmailMessage
 
     /**
      * @return list<EmailAddress>
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
      */
     private function parseMailboxes(string ...$mailboxes): array
     {
@@ -763,6 +779,8 @@ final readonly class EmailMessage
 
     /**
      * @param callable(EmailHeaders, EmailAddress):EmailHeaders $apply
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
      */
     private function withMailboxAddressHeader(string $mailbox, callable $apply): self
     {

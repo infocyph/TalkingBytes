@@ -35,6 +35,8 @@ final readonly class AttachmentEncoder
      * @param callable(string):void $write
      *
      * @throws AttachmentException
+     *
+     * @throws \RuntimeException
      */
     public function encodeToStream(EmailAttachment $attachment, callable $write, bool $includeHeaders = true): void
     {

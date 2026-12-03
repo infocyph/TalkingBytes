@@ -47,12 +47,14 @@ final readonly class Pop3Mailbox
         $this->transport->connect();
     }
 
+    /** @throws \InvalidArgumentException */
     public function delete(int $messageNumber): void
     {
         Pop3MessageNumberGuard::assertValid($messageNumber);
         $this->transport->delete($messageNumber);
     }
 
+    /** @throws \InvalidArgumentException */
     public function fetchParsed(int $messageNumber): ParsedEmail
     {
         Pop3MessageNumberGuard::assertValid($messageNumber);
@@ -65,6 +67,7 @@ final readonly class Pop3Mailbox
         ]);
     }
 
+    /** @throws \InvalidArgumentException */
     public function fetchRaw(int $messageNumber): string
     {
         Pop3MessageNumberGuard::assertValid($messageNumber);

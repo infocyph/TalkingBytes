@@ -224,6 +224,8 @@ final class FakeMailboxTransport implements BodyStructureMailboxTransport, Envel
      * @return array<string, list<string>>
      *
      * @throws MailboxProtocolException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
      */
     #[\Override]
     public function rawHeaders(string $folder, int $uid): array

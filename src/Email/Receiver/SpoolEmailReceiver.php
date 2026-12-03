@@ -53,12 +53,17 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
         }
     }
 
-    /** @throws \RuntimeException */
+    /**
+     * @throws \RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function peek(): ?ParsedEmail
     {
         return $this->readNext(consume: false);
     }
 
+    /** @throws \RuntimeException */
     #[\Override]
     public function receive(): ?ParsedEmail
     {
@@ -67,6 +72,8 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
 
     /**
      * @return list<ParsedEmail>
+     *
+     * @throws \RuntimeException
      */
     public function receiveMany(?int $limit = null): array
     {
@@ -90,7 +97,11 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
         return $received;
     }
 
-    /** @throws \RuntimeException */
+    /**
+     * @throws \RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function receiveParsed(): ?ParsedEmail
     {
         return $this->readNext(consume: true);

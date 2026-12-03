@@ -78,6 +78,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxProtocolException
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     #[\Override]
     public function bodyStructure(string $folder, int $uid): string
@@ -159,6 +161,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxProtocolException
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     #[\Override]
     public function createFolder(string $folder): void
@@ -170,6 +174,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxProtocolException
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     #[\Override]
     public function delete(string $folder, int $uid): void
@@ -181,6 +187,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxProtocolException
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     #[\Override]
     public function deleteFolder(string $folder): void
@@ -194,6 +202,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxConnectionException
      *
      * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
+     *
+     * @throws \InvalidArgumentException
      */
     #[\Override]
     public function envelopeSummary(string $folder, int $uid): MailboxMessageRef
@@ -220,6 +230,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @return list<MailboxFolderInfo>
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\MailboxProtocolException
      */
     #[\Override]
     public function folderDetails(): array
@@ -243,6 +255,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @return list<string>
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\MailboxProtocolException
      */
     #[\Override]
     public function folders(): array
@@ -272,6 +286,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxProtocolException
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     #[\Override]
     public function markSeen(string $folder, int $uid): void
@@ -283,6 +299,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxProtocolException
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     #[\Override]
     public function markUnread(string $folder, int $uid): void
@@ -344,6 +362,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxProtocolException
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     #[\Override]
     public function rawHeaders(string $folder, int $uid): array
@@ -357,6 +377,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxProtocolException
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     #[\Override]
     public function rawMessage(string $folder, int $uid): string
@@ -502,6 +524,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxProtocolException
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     #[\Override]
     public function subscribeFolder(string $folder): void
@@ -513,6 +537,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxProtocolException
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     #[\Override]
     public function unsubscribeFolder(string $folder): void
@@ -526,6 +552,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      *
      * @throws MailboxConnectionException
      * @throws MailboxProtocolException
+     *
+     * @throws \InvalidArgumentException
      */
     #[\Override]
     public function watch(string $folder, callable $onEvent, int $timeoutSeconds = 30, ?callable $shouldStop = null): void
@@ -754,6 +782,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @param resource $socket
      *
      * @throws \Infocyph\TalkingBytes\Email\Exception\MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     private function readIdleLineIfAvailable(mixed $socket): ?string
     {
@@ -874,6 +904,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @return resource
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     private function requireConnection()
     {
@@ -899,6 +931,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxConnectionException
      *
      * @throws \Infocyph\TalkingBytes\Email\Exception\MailboxProtocolException
+     *
+     * @throws \InvalidArgumentException
      */
     private function runCommand(string $command): ImapResponse
     {
@@ -1070,6 +1104,8 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      * @throws MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\MailboxProtocolException
      */
     private function watchWithNoopFallback(callable $onEvent, int $timeoutSeconds, callable $stop): void
     {

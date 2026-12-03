@@ -18,6 +18,7 @@ final readonly class MimePartParser
         private EmailLimits $limits = new EmailLimits(),
     ) {}
 
+    /** @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException */
     public function parse(string $rawPart, ?string $partNumber = null): ParsedEmailPart
     {
         $partCount = 0;
@@ -26,6 +27,7 @@ final readonly class MimePartParser
         return $this->parseRawPart($rawPart, $partNumber, 1, $partCount, $decodedBytes);
     }
 
+    /** @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException */
     public function parseFromHeadersAndBody(HeaderBag $headers, string $body, ?string $partNumber = null): ParsedEmailPart
     {
         $partCount = 0;

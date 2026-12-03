@@ -207,6 +207,8 @@ final class SocketMailboxRuntime
      * @param positive-int $maxLength
      *
      * @throws \Infocyph\TalkingBytes\Email\Exception\MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     public static function readLine(
         mixed $connection,
@@ -251,6 +253,8 @@ final class SocketMailboxRuntime
      * @param resource $connection
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     public static function write(
         mixed $connection,

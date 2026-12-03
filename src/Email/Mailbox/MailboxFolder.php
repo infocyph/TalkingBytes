@@ -30,6 +30,7 @@ final readonly class MailboxFolder
         MailboxFolderNameGuard::assertValid($name);
     }
 
+    /** @throws \InvalidArgumentException */
     public function addFlag(int $uid, string $flag): void
     {
         MailboxUidGuard::assertValid($uid);
@@ -71,6 +72,7 @@ final readonly class MailboxFolder
         }
     }
 
+    /** @throws \InvalidArgumentException */
     public function delete(int $uid): void
     {
         MailboxUidGuard::assertValid($uid);
@@ -98,6 +100,8 @@ final readonly class MailboxFolder
      * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
      *
      * @throws MailboxProtocolException
+     *
+     * @throws \InvalidArgumentException
      */
     public function fetchAttachments(int $uid): array
     {
@@ -143,6 +147,7 @@ final readonly class MailboxFolder
         ])->attachments;
     }
 
+    /** @throws \InvalidArgumentException */
     public function fetchBodyStructure(int $uid): string
     {
         MailboxUidGuard::assertValid($uid);
@@ -157,6 +162,10 @@ final readonly class MailboxFolder
      * @return array<string, list<string>>
      *
      * @throws MailboxProtocolException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
      */
     public function fetchHeaders(int $uid): array
     {
@@ -168,7 +177,11 @@ final readonly class MailboxFolder
         return MailboxRawHeaderMap::fromRawMessage($this->fetchRaw($uid));
     }
 
-    /** @throws MailboxProtocolException */
+    /**
+     * @throws MailboxProtocolException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function fetchParsed(int $uid): ParsedEmail
     {
         MailboxUidGuard::assertValid($uid);
@@ -181,7 +194,11 @@ final readonly class MailboxFolder
         ]);
     }
 
-    /** @throws MailboxProtocolException */
+    /**
+     * @throws MailboxProtocolException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function fetchRaw(int $uid): string
     {
         MailboxUidGuard::assertValid($uid);
@@ -197,7 +214,11 @@ final readonly class MailboxFolder
         return $raw;
     }
 
-    /** @throws MailboxProtocolException */
+    /**
+     * @throws MailboxProtocolException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function fetchSummary(int $uid): MailboxMessageRef
     {
         MailboxUidGuard::assertValid($uid);
@@ -217,6 +238,7 @@ final readonly class MailboxFolder
         );
     }
 
+    /** @throws \InvalidArgumentException */
     public function markSeen(int $uid): void
     {
         MailboxUidGuard::assertValid($uid);
@@ -233,6 +255,7 @@ final readonly class MailboxFolder
         }
     }
 
+    /** @throws \InvalidArgumentException */
     public function markUnread(int $uid): void
     {
         MailboxUidGuard::assertValid($uid);
@@ -290,6 +313,7 @@ final readonly class MailboxFolder
         return $refs;
     }
 
+    /** @throws \InvalidArgumentException */
     public function removeFlag(int $uid, string $flag): void
     {
         MailboxUidGuard::assertValid($uid);

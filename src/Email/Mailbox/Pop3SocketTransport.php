@@ -68,7 +68,11 @@ final class Pop3SocketTransport implements Pop3Transport
         return $this->capabilities;
     }
 
-    /** @throws MailboxConnectionException */
+    /**
+     * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
+     */
     #[\Override]
     public function connect(): void
     {
@@ -103,7 +107,11 @@ final class Pop3SocketTransport implements Pop3Transport
         }
     }
 
-    /** @throws MailboxConnectionException */
+    /**
+     * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
+     */
     #[\Override]
     public function delete(int $messageNumber): void
     {
@@ -170,6 +178,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @throws MailboxProtocolException
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     #[\Override]
     public function rawMessage(int $messageNumber): string
@@ -393,6 +403,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @throws MailboxConnectionException
      *
      * @throws MailboxProtocolException
+     *
+     * @throws \InvalidArgumentException
      */
     private function negotiateStartTls(): void
     {
@@ -422,7 +434,11 @@ final class Pop3SocketTransport implements Pop3Transport
         $this->refreshCapabilities();
     }
 
-    /** @throws MailboxConnectionException */
+    /**
+     * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
+     */
     private function readLine(): string
     {
         return $this->readLineUntil($this->commandDeadline());
@@ -491,6 +507,8 @@ final class Pop3SocketTransport implements Pop3Transport
     /**
      * @throws MailboxConnectionException
      * @throws MailboxProtocolException
+     *
+     * @throws \InvalidArgumentException
      */
     private function refreshCapabilities(): void
     {
@@ -553,6 +571,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @throws MailboxProtocolException
      *
      * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     private function runMultilineCommand(string $command, string $stage): array
     {
@@ -568,7 +588,11 @@ final class Pop3SocketTransport implements Pop3Transport
         }
     }
 
-    /** @throws MailboxConnectionException */
+    /**
+     * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
+     */
     private function runSingleCommand(string $command, ?OperationDeadline $deadline = null): string
     {
         $this->assertExecutionAllowed();
@@ -591,7 +615,11 @@ final class Pop3SocketTransport implements Pop3Transport
         return $response;
     }
 
-    /** @throws MailboxConnectionException */
+    /**
+     * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
+     */
     private function write(string $value): void
     {
         $this->assertExecutionAllowed();
