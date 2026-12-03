@@ -185,6 +185,11 @@ final readonly class CurlMultiTransport
         );
     }
 
+    private static function normalizeRunningCount(mixed $running): int
+    {
+        return is_int($running) ? $running : 0;
+    }
+
     /**
      * @param array<int, array{key:int|string, handle:\CurlHandle, request:HttpRequest, headerCollector:ResponseHeaderCollector, bodyCollector:ResponseBodyCollector}> $contexts
      */
@@ -349,7 +354,7 @@ final readonly class CurlMultiTransport
             ];
         }
 
-        return ['error' => null, 'running' => (int) $running];
+        return ['error' => null, 'running' => self::normalizeRunningCount($running)];
     }
 
     /**

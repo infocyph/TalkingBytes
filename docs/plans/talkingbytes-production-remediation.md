@@ -273,3 +273,6 @@ Run 47159817062 at 1da651b: all six QA and three benchmarks, corrected sustained
 
 ### B05AK
 Target remaining concrete runtime/propagated callback exception diagnostics from 47159817062 (86 Psalm). Map 28 exception contracts to actual benchmark, runtime retry, mailbox reconnection, raw MIME, SMTP/Sendmail/spool and cURL/multipart call boundaries. Throwable is retained only where the called API explicitly propagates arbitrary collaborator exceptions or cleanup rethrows; default-object-only analyzer disagreement left separate. Existing runtime behavior, public signatures and gate policy unchanged. Hosted verification pending.
+
+### B02X / B04P / B06K
+Run 47160793538 at 4d91db6: Dovecot IMAP/POP3 and independent message-identity reconciliation passed (job 144447648030); Psalm 77, PHPStan 1. All six QA lanes passed Pest and other checks but Rector rejected the JSON output cast. Model the real native JSON success/failure union and cURL running-count boundary using typed consumers rather than casts or analyzer-specific directives. No changes to payload flags, connection scheduling, or quality gates. Hosted verification pending.
