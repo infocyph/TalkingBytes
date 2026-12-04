@@ -204,6 +204,18 @@ it('supports pool result helper methods', function (): void {
     expect($pool->get('missing'))->toBeNull();
 });
 
+it('counts pool results without changing filtered key order', function (): void {
+    $ok = CommunicationResult::success(statusCode: 200);
+    $bad = CommunicationResult::failure('boom', statusCode: 500);
+    foreach ([[], [7 => $ok], ['bad' => $bad], [7 => $ok, 'bad' => $bad, 2 => $ok]] as $results) {
+        $pool = new PoolResult($results);
+        expect($pool->successfulCount())->toBe(count($pool->successful()))
+            ->and($pool->failedCount())->toBe(count($pool->failed()))
+            ->and($pool->successfulCount() + $pool->failedCount())->toBe(count($results))
+            ->and($pool->all())->toBe($results);
+    }
+});
+
 it('stops scheduling new work after a failure when enabled', function (): void {
     $poolClient = HttpClient::multi(maxConcurrency: 1)->stopSchedulingOnFailure();
     $requests = [

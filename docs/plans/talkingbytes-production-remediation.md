@@ -26,7 +26,7 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 | B13 | MSG-TB-004 native gRPC and inbound dispatch | Verified at 26df1fa: all native call shapes, TLS trust/hostname, UNIMPLEMENTED, deadlines/cancellation and clean shutdown; 3 tests / 55 assertions |
 | B14 | Webhook signing and replay | Verified webhook signing/tamper/replay regressions at 26df1fa |
 | B15 | Structural simplification and complexity | Active: pool failure lifecycle consolidation (B15E) |
-| B16 | Hot-path and sustained performance | 2.3.1 sustained gate passed at 6b79999; final-head verification pending |
+| B16 | Hot-path and sustained performance | Prior green 26df1fa baseline; allocation reduction B16C pending hosted comparison |
 | B17 | Docs and migration | Active: Runwire 4 and spool trust-boundary documentation |
 | B18 | All hosted CI, consumer qualification, release | Pending |
 
@@ -339,3 +339,6 @@ Run [47262959400](https://github.com/infocyph/TalkingBytes/actions/runs/47262959
 
 ### B15E / STRUCT-01/02, OPS
 At df164a8, inventory remains 305 production source files (same as 2.3.1); size review identified CurlMultiTransport as a cohesive resource-owning scheduler with three duplicated cancellation/deadline/scheduler-failure settlement loops. Consolidate into one private settlement method with typed result factory callable used only on failure/cancellation/deadline paths; preserve active/unstarted metadata, request event ordering, original keys, cleanup and already completed results. Remove stray duplicate docblock. No public API or production type/file additions; net two private methods removed. Existing active/pre-admission cancellation, deadline, refill, stop-on-failure and process regressions retained. Hosted complexity/analysis/QA and sustained qualification pending. Do not treat raw file count as a defect or claim unmeasured speedup.
+
+### B16C / PERF, MEM-01
+PoolResult count-only queries previously materialized filtered result arrays. Count successful results directly and derive failed count from total minus successful; preserve public keyed successful()/failed() arrays and first-error semantics. No retained indexes, cached state or new types. Added empty, singleton success/failure and mixed sparse-key count parity test. B15E/B16C sustained gate must remain green versus 2.3.1; do not attribute previous +1.08/+1.09/+1.29% throughput measurements to this change. Hosted verification pending.
