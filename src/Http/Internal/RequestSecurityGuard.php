@@ -116,7 +116,7 @@ final class RequestSecurityGuard
     }
 
     /** @throws \LogicException */
-    private static function inCidr(string $ip, string $cidr): bool
+    private static function inCidr(string $addressBytes, string $cidr): bool
     {
         $pair = explode('/', $cidr, 2);
         if (count($pair) !== 2 || preg_match('/^[0-9]+$/D', $pair[1]) !== 1) {
@@ -124,9 +124,8 @@ final class RequestSecurityGuard
         }
 
         [$network, $prefixText] = $pair;
-        $addressBytes = inet_pton($ip);
         $networkBytes = inet_pton($network);
-        if ($addressBytes === false || $networkBytes === false || strlen($addressBytes) !== strlen($networkBytes)) {
+        if ($networkBytes === false || strlen($addressBytes) !== strlen($networkBytes)) {
             return false;
         }
 
@@ -161,7 +160,12 @@ final class RequestSecurityGuard
             return true;
         }
 
-        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false) {
+        $addressBytes = inet_pton($ip);
+        if ($addressBytes === false) {
+            return true;
+        }
+
+        if (strlen($addressBytes) === 4) {
             return array_any([
                 '0.0.0.0/8',
                 '10.0.0.0/8',
@@ -178,19 +182,24 @@ final class RequestSecurityGuard
                 '203.0.113.0/24',
                 '224.0.0.0/4',
                 '240.0.0.0/4',
-            ], static fn(string $range): bool => self::inCidr($ip, $range));
+            ], static fn(string $range): bool => self::inCidr($addressBytes, $range));
         }
 
-        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) !== false) {
+        if (strlen($addressBytes) === 16) {
             return array_any([
-                '::/128',
-                '::1/128',
+                '::/96',
+                '64:ff9b::/96',
+                '64:ff9b:1::/48',
                 '100::/64',
+                '2001::/32',
+                '2001:2::/48',
                 '2001:db8::/32',
+                '2002::/16',
+                '3fff::/20',
                 'fc00::/7',
                 'fe80::/10',
                 'ff00::/8',
-            ], static fn(string $range): bool => self::inCidr($ip, $range));
+            ], static fn(string $range): bool => self::inCidr($addressBytes, $range));
         }
 
         return true;

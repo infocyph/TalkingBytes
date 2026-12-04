@@ -115,6 +115,13 @@ it('blocks additional reserved host ranges when private network blocking is enab
         'http://[fc00::1]',
         'http://[fe80::1]',
         'http://[::ffff:127.0.0.1]',
+        'http://[::192.168.1.1]',
+        'http://[64:ff9b::192.168.1.1]',
+        'http://[64:ff9b:1::1]',
+        'http://[2001::1]',
+        'http://[2001:2::1]',
+        'http://[2002:c0a8:101::1]',
+        'http://[3fff::1]',
     ];
 
     foreach ($reservedUrls as $url) {
@@ -388,7 +395,8 @@ it('matches strict peers only to the admitted IP set and destination port', func
         ->and(RequestSecurityGuard::matchesPeer($url, $pin, '8.8.8.8', 443))->toBeFalse()
         ->and(RequestSecurityGuard::matchesPeer($url, 'example.test:8443:127.0.0.1', '127.0.0.1', 8443))->toBeFalse()
         ->and(RequestSecurityGuard::matchesPeer('https://8.8.8.8', null, '::ffff:8.8.8.8', 443))->toBeTrue()
-        ->and(RequestSecurityGuard::matchesPeer('https://example.test', null, '8.8.8.8', 443))->toBeFalse();
+        ->and(RequestSecurityGuard::matchesPeer('https://example.test', null, '8.8.8.8', 443))->toBeFalse()
+        ->and(RequestSecurityGuard::matchesPeer('https://[64:ff9b::192.168.1.1]', null, '64:ff9b::c0a8:101', 443))->toBeFalse();
 });
 
 it('rejects conflicting Host authority before strict network admission', function (): void {
