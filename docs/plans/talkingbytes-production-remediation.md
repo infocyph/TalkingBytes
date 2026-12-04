@@ -11,20 +11,20 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 
 | Batch | Scope | Status |
 | --- | --- | --- |
-| B01 | Latest dependencies, runtime/tool versions, secure gRPC | Verified audit and dependency matrix at bbd24e8; native extension 1.86.0 installed successfully |
-| B02 | Rector and QA | Verified all six QA lanes at bbd24e8 |
-| B03 | MSG-001 IMAP authenticated capabilities, safe MOVE | Verified independent Dovecot MOVE/UID reconciliation, TLS/IDLE at bbd24e8 |
-| B04 | PHPStan | Verified zero PHPStan on PHP 8.4–8.6 at bbd24e8 |
-| B05 | Psalm throws and overrides | Verified zero Psalm on PHP 8.4–8.6 at bbd24e8 |
-| B06 | Psalm types and control flow | Verified zero Psalm on PHP 8.4–8.6 at bbd24e8 |
-| B07 | Psalm taint and security boundaries | Verified upstream zero taint and security regression suite at bbd24e8; published consumer evidence B18 |
-| B08 | MSG-TB-002 mailbox and SMTP wire tests | Verified independent Dovecot and Mailpit at bbd24e8 |
-| B09 | MIME, DKIM, spool | Verified MIME/DKIM/spool regression and independent spool process suite at bbd24e8 |
-| B10 | MSG-TB-003 HTTP peer binding and redirects | Verified upstream strict peer binding, redirect and proxy regressions at bbd24e8; consumer evidence B18 |
-| B11 | Retry, resilience, deadlines, cancellation | Verified retry/resilience/deadline/cancellation regressions at bbd24e8 |
-| B12 | Runwire 4 integration present/absent | Verified Runwire present/absent and optional coldness at bbd24e8 |
-| B13 | MSG-TB-004 native gRPC and inbound dispatch | TLS controls passed at bbd24e8; cleartext fixture failed and process exited 139; B13F remediation pending CI |
-| B14 | Webhook signing and replay | Verified webhook signing/tamper/replay regressions at bbd24e8 |
+| B01 | Latest dependencies, runtime/tool versions, secure gRPC | Verified audit and dependency matrix at 26df1fa; native extension 1.86.0 installed successfully |
+| B02 | Rector and QA | Verified all six QA lanes at 26df1fa |
+| B03 | MSG-001 IMAP authenticated capabilities, safe MOVE | Verified independent Dovecot MOVE/UID reconciliation, TLS/IDLE at 26df1fa |
+| B04 | PHPStan | Verified zero PHPStan on PHP 8.4–8.6 at 26df1fa |
+| B05 | Psalm throws and overrides | Verified zero Psalm on PHP 8.4–8.6 at 26df1fa |
+| B06 | Psalm types and control flow | Verified zero Psalm on PHP 8.4–8.6 at 26df1fa |
+| B07 | Psalm taint and security boundaries | Verified upstream zero taint and security regression suite at 26df1fa; published consumer evidence B18 |
+| B08 | MSG-TB-002 mailbox and SMTP wire tests | Verified independent Dovecot and Mailpit at 26df1fa |
+| B09 | MIME, DKIM, spool | Verified MIME/DKIM/spool regression and independent spool process suite at 26df1fa |
+| B10 | MSG-TB-003 HTTP peer binding and redirects | Verified upstream strict peer binding, redirect and proxy regressions at 26df1fa; consumer evidence B18 |
+| B11 | Retry, resilience, deadlines, cancellation | Verified retry/resilience/deadline/cancellation regressions at 26df1fa |
+| B12 | Runwire 4 integration present/absent | Verified Runwire present/absent and optional coldness at 26df1fa |
+| B13 | MSG-TB-004 native gRPC and inbound dispatch | Verified at 26df1fa: all native call shapes, TLS trust/hostname, UNIMPLEMENTED, deadlines/cancellation and clean shutdown; 3 tests / 55 assertions |
+| B14 | Webhook signing and replay | Verified webhook signing/tamper/replay regressions at 26df1fa |
 | B15 | Structural simplification and complexity | Pending |
 | B16 | Hot-path and sustained performance | 2.3.1 sustained gate passed at 6b79999; final-head verification pending |
 | B17 | Docs and migration | Active: Runwire 4 and spool trust-boundary documentation |
@@ -333,3 +333,6 @@ Run 47257791431 at b5163b4: Psalm PASS on PHP 8.5; PHPStan three (two redundant 
 
 ### B13F / B01–B14 verification checkpoint
 Run 47258169336 at bbd24e8 completed with 22 success, one failure (native gRPC), two skipped. Composer audit, PHPStan and Psalm passed PHP 8.4–8.6; six QA, three benchmarks, clean install, Dovecot, Mailpit, Runwire present/absent, optional coldness, docs and release acceptance (536 tests, 3094 assertions) passed. Native job 144790803099 built ext-grpc 1.86.0 and passed TLS trust/hostname/status assertions, but both cleartext tests failed because native createInsecure() returns null rather than an object. Assert null specifically for cleartext and object for TLS; retain the explicit native UNIMPLEMENTED control and hold the stub through wait(), release call before stub. Exit 139 also occurred after tests, so native shutdown must be verified independently; do not claim the crash resolved until the hosted lane exits zero. All 157 PR review threads resolved in GitHub snapshot. No skips/suppressions or production changes. B01–B12/B14 upstream evidence recorded against exact prior head; final-head native revalidation and published-package consumer qualification (B18) remain open.
+
+### B01–B14 upstream closure
+Run [47262959400](https://github.com/infocyph/TalkingBytes/actions/runs/47262959400) at 26df1fadd07f699238665712a67cb728d0110b34 completed successfully: 23 passed, zero failed, two non-applicable jobs skipped. All three PHP 8.4–8.6 analysis lanes passed, six QA lanes and three benchmark lanes passed. Release acceptance job 144806675965 passed 536 tests / 3094 assertions and analyzers. Native job 144806675867 passed 3 tests / 55 assertions and exited cleanly: ext-grpc 1.86.0, grpc/grpc 1.86.0, google/protobuf 5.36.2, Python grpcio 1.86.0. Dovecot, Mailpit, Runwire present/absent, clean install, optional coldness and documentation passed. Sustained job 144806675840 passed the 2% gate, candidate unbound +1.08%, +1.09%, +1.29% at c5/20/50; Runwire characterized separately. All 157 review threads resolved in GitHub snapshot. B01–B14 upstream implementation and qualification closed; published-package consumer qualification remains B18. B15–B18 are not closed by this checkpoint. This evidence-only tracker update does not alter executable sources or gates; a new head's CI must be distinguished from this verified run.
