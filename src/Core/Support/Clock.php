@@ -27,6 +27,7 @@ final readonly class Clock
         $this->monotonicTime = Closure::fromCallable($monotonicTime ?? $wallTime);
     }
 
+    /** @throws \InvalidArgumentException */
     public static function fixed(float $timestamp): self
     {
         self::assertFinite($timestamp);
@@ -39,6 +40,7 @@ final readonly class Clock
         return new self(static fn(): float => microtime(true), static fn(): float => hrtime(true) / 1_000_000_000);
     }
 
+    /** @throws \InvalidArgumentException */
     public function monotonic(): float
     {
         $value = ($this->monotonicTime)();
@@ -47,11 +49,12 @@ final readonly class Clock
         return $value;
     }
 
+    /** @throws \InvalidArgumentException */
     public function now(): DateTimeImmutable
     {
         $timestamp = $this->timestamp();
         $seconds = (int) floor($timestamp);
-        $microseconds = (int) (($timestamp - $seconds) * 1_000_000);
+        $microseconds = (int) (($timestamp - (float) $seconds) * 1_000_000.0);
 
         return DateTimeImmutable::createFromFormat(
             'U.u',
@@ -60,6 +63,7 @@ final readonly class Clock
         ) ?: throw new InvalidArgumentException('Clock returned an invalid timestamp.');
     }
 
+    /** @throws \InvalidArgumentException */
     public function timestamp(): float
     {
         $value = ($this->wallTime)();
@@ -68,6 +72,7 @@ final readonly class Clock
         return $value;
     }
 
+    /** @throws InvalidArgumentException */
     private static function assertFinite(float $value): void
     {
         if (!is_finite($value)) {

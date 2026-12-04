@@ -11,11 +11,14 @@ use Infocyph\Runwire\RuntimeCapabilities;
 use Infocyph\Runwire\RuntimeContext;
 use Infocyph\TalkingBytes\Core\Result\CommunicationResult;
 use Infocyph\TalkingBytes\Core\Support\CancellationSignal;
+use Infocyph\TalkingBytes\Http\Concurrent\ConcurrencyLimit;
 use Infocyph\TalkingBytes\Http\Concurrent\CurlMultiTransport;
 use Infocyph\TalkingBytes\Http\Concurrent\PoolResult;
 use Infocyph\TalkingBytes\Http\HttpClient;
 use Infocyph\TalkingBytes\Http\HttpRequest;
 use Infocyph\TalkingBytes\Http\Transport\CurlTransport;
+
+require_once __DIR__ . '/Fixtures/filesystem.php';
 
 
 final class ConcurrentHttpTestServer
@@ -37,6 +40,8 @@ final class ConcurrentHttpTestServer
 
     /**
      * @param array<string, int> $delays
+     *
+     * @throws \RuntimeException
      */
     public static function start(array $delays): self
     {
@@ -45,17 +50,17 @@ final class ConcurrentHttpTestServer
 
         $scenarioPath = $workDir . '/scenario.json';
         $readyPath = $workDir . '/ready.json';
-        $reportPath = $workDir . '/report.json';
         file_put_contents($scenarioPath, json_encode($delays, JSON_THROW_ON_ERROR));
 
         $process = proc_open(
-            [PHP_BINARY, __DIR__ . '/Fixtures/concurrent-http-server.php', $scenarioPath, $readyPath, $reportPath],
+            [PHP_BINARY, __DIR__ . '/Fixtures/concurrent-http-server.php'],
             [
                 0 => ['pipe', 'r'],
                 1 => ['pipe', 'w'],
                 2 => ['pipe', 'w'],
             ],
             $pipes,
+            $workDir,
         );
 
         if (!is_resource($process)) {
@@ -108,9 +113,10 @@ final class ConcurrentHttpTestServer
     public function stop(): void
     {
         foreach ([1, 2] as $index) {
-            if (is_resource($this->pipes[$index] ?? null)) {
-                fclose($this->pipes[$index]);
-                $this->pipes[$index] = null;
+            $pipe = $this->pipes[$index] ?? null;
+            $this->pipes[$index] = null;
+            if (is_resource($pipe)) {
+                fclose($pipe);
             }
         }
 
@@ -129,7 +135,7 @@ final class ConcurrentHttpTestServer
 
     private static function cleanupDirectory(string $directory): void
     {
-        foreach (glob($directory . '/*') ?: [] as $path) {
+        foreach (talkingBytesFixtureGlob($directory . '/*') as $path) {
             if (is_file($path)) {
                 unlink($path);
             }
@@ -141,19 +147,20 @@ final class ConcurrentHttpTestServer
     }
 
     /**
+     * @param resource $process
      * @param array<int, resource|null> $pipes
+     *
+     * @throws \RuntimeException
      */
     private static function waitForReadyPort(mixed $process, array $pipes, string $readyPath): int
     {
         $deadline = microtime(true) + 2.0;
 
         while (microtime(true) < $deadline) {
-            if (is_file($readyPath)) {
-                $decoded = json_decode((string) file_get_contents($readyPath), true);
-                $port = is_array($decoded) ? ($decoded['port'] ?? null) : null;
-                if (is_int($port) && $port > 0) {
-                    return $port;
-                }
+            $decoded = is_file($readyPath) ? talkingBytesFixtureJsonArray(json_decode((string) file_get_contents($readyPath), true)) : null;
+            $port = talkingBytesFixturePort($decoded['port'] ?? null);
+            if ($port !== null) {
+                return $port;
             }
 
             $status = proc_get_status($process);
@@ -164,9 +171,10 @@ final class ConcurrentHttpTestServer
             usleep(10_000);
         }
 
-        $stderr = is_resource($pipes[2] ?? null) ? stream_get_contents($pipes[2]) : '';
+        $errorPipe = $pipes[2] ?? null;
+        $stderr = is_resource($errorPipe) ? stream_get_contents($errorPipe) : '';
 
-        throw new RuntimeException('Concurrent HTTP test server did not start: ' . $stderr);
+        throw new RuntimeException('Concurrent HTTP test server did not start: ' . (string) $stderr);
     }
 }
 
@@ -195,6 +203,18 @@ it('supports pool result helper methods', function (): void {
     expect(array_keys($pool->failed()))->toBe(['bad']);
     expect($pool->firstError()?->error)->toBe('boom');
     expect($pool->get('missing'))->toBeNull();
+});
+
+it('counts pool results without changing filtered key order', function (): void {
+    $ok = CommunicationResult::success(statusCode: 200);
+    $bad = CommunicationResult::failure('boom', statusCode: 500);
+    foreach ([[], [7 => $ok], ['bad' => $bad], [7 => $ok, 'bad' => $bad, 2 => $ok]] as $results) {
+        $pool = new PoolResult($results);
+        expect($pool->successfulCount())->toBe(count($pool->successful()))
+            ->and($pool->failedCount())->toBe(count($pool->failed()))
+            ->and($pool->successfulCount() + $pool->failedCount())->toBe(count($results))
+            ->and($pool->all())->toBe($results);
+    }
 });
 
 it('stops scheduling new work after a failure when enabled', function (): void {
@@ -228,10 +248,10 @@ it('uses the same request configuration path in single and multi transports', fu
     }
 
     expect($singleResult->successful)->toBeFalse();
-    expect($multiResult)->toBeInstanceOf(CommunicationResult::class);
-    expect($multiResult?->successful)->toBeFalse();
+    \PHPUnit\Framework\Assert::assertInstanceOf(CommunicationResult::class, $multiResult);
+    expect($multiResult->successful)->toBeFalse();
     expect($singleResult->error)->toContain('cannot combine uploadFromFile/uploadFromStream');
-    expect($multiResult?->error)->toContain('cannot combine uploadFromFile/uploadFromStream');
+    expect($multiResult->error)->toContain('cannot combine uploadFromFile/uploadFromStream');
 });
 
 
@@ -312,10 +332,10 @@ it('cancels active curl handles cooperatively', function (): void {
         ]);
 
         $cancelled = $result->get('slow');
-        expect($cancelled)->toBeInstanceOf(CommunicationResult::class);
-        expect($cancelled?->successful)->toBeFalse();
-        expect($cancelled?->metadata['cancelled'] ?? null)->toBeTrue();
-        expect($cancelled?->metadata['started'] ?? null)->toBeTrue();
+        \PHPUnit\Framework\Assert::assertInstanceOf(CommunicationResult::class, $cancelled);
+        expect($cancelled->successful)->toBeFalse();
+        expect($cancelled->metadata['cancelled'] ?? null)->toBeTrue();
+        expect($cancelled->metadata['started'] ?? null)->toBeTrue();
         expect($result->metadata['cancelled'] ?? null)->toBeTrue();
     } finally {
         $server->stop();
@@ -323,6 +343,7 @@ it('cancels active curl handles cooperatively', function (): void {
 });
 
 
+/** @throws \InvalidArgumentException */
 function concurrentHttpRunwireContext(): RuntimeContext
 {
     return RuntimeContext::fromCapabilities(
@@ -390,13 +411,25 @@ it('stops a concurrent pool at the bound Runwire request deadline', function ():
         $elapsed = microtime(true) - $startedAt;
 
         $slow = $result->get('slow');
-        expect($slow)->toBeInstanceOf(CommunicationResult::class)
-            ->and($slow?->successful)->toBeFalse()
-            ->and($slow?->metadata['deadline_exceeded'] ?? false)->toBeTrue()
+        \PHPUnit\Framework\Assert::assertInstanceOf(CommunicationResult::class, $slow);
+        expect($slow->successful)->toBeFalse()
+            ->and($slow->metadata['deadline_exceeded'] ?? false)->toBeTrue()
             ->and($result->metadata['deadline_exceeded'] ?? false)->toBeTrue()
             ->and($elapsed)->toBeLessThan(0.4);
     } finally {
         $request->complete();
         $server->stop();
     }
+});
+
+it('enforces the same concurrency invariant for scalar pool admission and public limit values', function (): void {
+    foreach ([0, -1] as $invalid) {
+        expect(fn() => new ConcurrencyLimit($invalid))
+            ->toThrow(InvalidArgumentException::class, 'Concurrency limit must be at least 1.');
+        expect(fn() => (new CurlMultiTransport())->sendMany([], $invalid))
+            ->toThrow(InvalidArgumentException::class, 'Concurrency limit must be at least 1.');
+    }
+
+    expect((new ConcurrencyLimit(1))->value)->toBe(1);
+    expect((new CurlMultiTransport())->sendMany([], 1)->all())->toBe([]);
 });

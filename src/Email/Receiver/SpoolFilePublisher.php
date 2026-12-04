@@ -4,17 +4,30 @@ declare(strict_types=1);
 
 namespace Infocyph\TalkingBytes\Email\Receiver;
 
+use Infocyph\TalkingBytes\Email\Config\SpoolConfig;
 use RuntimeException;
 
 /** Publishes claimed spool files without overwriting existing deliveries. */
 final class SpoolFilePublisher
 {
+    /**
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     */
     public static function move(
         string $source,
         string $directory,
         bool $ensureUnique = false,
         ?string $targetBasename = null,
     ): string {
+        SpoolConfig::assertLocalPath($source);
+        SpoolConfig::assertLocalPath($directory);
+        $basename = $targetBasename ?? basename($source);
+        if ($basename === '' || $basename === '.' || $basename === '..' || strpbrk($basename, "/\\\\\0") !== false) {
+            throw new \InvalidArgumentException('Spool destination name must be a single filename.');
+        }
+
         if (!is_dir($directory) && !mkdir($directory, 0700, true) && !is_dir($directory)) {
             throw new RuntimeException(sprintf('Unable to create directory: %s', $directory));
         }
@@ -22,7 +35,7 @@ final class SpoolFilePublisher
         $handle = self::openLockedSource($source);
 
         try {
-            return self::publish($source, $directory, $targetBasename ?? basename($source), $ensureUnique);
+            return self::publish($source, $directory, $basename, $ensureUnique);
         } finally {
             flock($handle, LOCK_UN);
             fclose($handle);
@@ -39,9 +52,17 @@ final class SpoolFilePublisher
 
     /**
      * @return resource
+     *
+     * @throws RuntimeException
      */
     private static function openLockedSource(string $source): mixed
     {
+        clearstatcache(true, $source);
+        $before = lstat($source);
+        if (!is_array($before) || ($before['mode'] & 0170000) !== 0100000) {
+            throw new RuntimeException('Spool source must be a regular file.');
+        }
+
         $handle = fopen($source, 'rb');
         if (!is_resource($handle)) {
             throw new RuntimeException(sprintf('Unable to read spool source file: %s', $source));
@@ -54,10 +75,12 @@ final class SpoolFilePublisher
         }
 
         $opened = fstat($handle);
-        $current = stat($source);
+        clearstatcache(true, $source);
+        $current = lstat($source);
         if (!is_array($opened) || !is_array($current)
-            || $opened['dev'] !== $current['dev'] || $opened['ino'] !== $current['ino']
-            || is_link($source)) {
+            || ($current['mode'] & 0170000) !== 0100000
+            || $opened['dev'] !== $before['dev'] || $opened['ino'] !== $before['ino']
+            || $opened['dev'] !== $current['dev'] || $opened['ino'] !== $current['ino']) {
             flock($handle, LOCK_UN);
             fclose($handle);
 
@@ -67,6 +90,7 @@ final class SpoolFilePublisher
         return $handle;
     }
 
+    /** @throws RuntimeException */
     private static function publish(string $source, string $directory, string $basename, bool $ensureUnique): string
     {
         $target = rtrim($directory, '/\\') . '/' . $basename;
@@ -89,6 +113,7 @@ final class SpoolFilePublisher
         throw new RuntimeException(sprintf('Unable to move file "%s" without overwriting a destination.', $source));
     }
 
+    /** @throws RuntimeException */
     private static function publishAcrossFilesystems(string $source, string $directory, string $target): bool
     {
         $staging = tempnam($directory, '.tb-spool-');
@@ -107,6 +132,7 @@ final class SpoolFilePublisher
         }
     }
 
+    /** @throws RuntimeException */
     private static function removePublishedSource(string $source, string $destination): void
     {
         if (unlink($source)) {

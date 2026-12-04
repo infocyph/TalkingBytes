@@ -21,6 +21,9 @@ use Infocyph\TalkingBytes\Email\Mailbox\MailboxMessageRef;
 use Infocyph\TalkingBytes\Email\Mailbox\MailboxSearch;
 use PHPUnit\Framework\SkippedWithMessageException;
 
+require_once __DIR__ . '/Fixtures/filesystem.php';
+require_once __DIR__ . '/Fixtures/mail-server-readiness.php';
+
 final class FakeImapServerProcess
 {
     /**
@@ -35,6 +38,8 @@ final class FakeImapServerProcess
 
     /**
      * @param  array<string, mixed>  $scenario
+     *
+     * @throws \RuntimeException
      */
     public static function start(array $scenario): self
     {
@@ -59,11 +64,13 @@ final class FakeImapServerProcess
             throw new RuntimeException('Unable to start fake IMAP server process.');
         }
 
-        if (is_resource($pipes[0] ?? null)) {
-            fclose($pipes[0]);
+        $input = $pipes[0] ?? null;
+        $pipes = [1 => $pipes[1] ?? null, 2 => $pipes[2] ?? null];
+        if (is_resource($input)) {
+            fclose($input);
         }
 
-        $port = self::waitForReadyPort($readyPath, $process, $pipes);
+        $port = talkingBytesWaitForMailReadyPort($readyPath, $process, $pipes, 'IMAP');
 
         return new self($process, $pipes, $workDir, $port);
     }
@@ -109,21 +116,21 @@ final class FakeImapServerProcess
     public function stop(): void
     {
         foreach ([1, 2] as $index) {
-            if (! is_resource($this->pipes[$index] ?? null)) {
-                continue;
-            }
-
-            fclose($this->pipes[$index]);
+            $pipe = $this->pipes[$index] ?? null;
             $this->pipes[$index] = null;
+            if (is_resource($pipe)) {
+                fclose($pipe);
+            }
         }
 
         if (is_resource($this->process)) {
             $status = proc_get_status($this->process);
-            if (($status['running'] ?? false) === true) {
+            if ($status['running']) {
                 proc_terminate($this->process);
             }
 
             proc_close($this->process);
+            $this->process = null;
         }
 
         self::cleanupDirectory($this->workDir);
@@ -136,7 +143,7 @@ final class FakeImapServerProcess
 
     private static function cleanupDirectory(string $directory): void
     {
-        foreach (glob($directory.'/*') ?: [] as $path) {
+        foreach (talkingBytesFixtureGlob($directory.'/*') as $path) {
             if (is_file($path)) {
                 unlink($path);
             }
@@ -147,60 +154,7 @@ final class FakeImapServerProcess
         }
     }
 
-    /**
-     * @param  array<int, resource|null>  $pipes
-     */
-    private static function waitForReadyPort(string $readyPath, mixed $process, array $pipes): int
-    {
-        $deadline = microtime(true) + 5.0;
 
-        while (! is_file($readyPath) && microtime(true) < $deadline) {
-            $status = proc_get_status($process);
-            if (($status['running'] ?? false) !== true) {
-                $stderr = is_resource($pipes[2] ?? null) ? (string) stream_get_contents($pipes[2]) : '';
-                $reportPath = dirname($readyPath).'/report.json';
-                if (is_file($reportPath)) {
-                    $report = json_decode((string) file_get_contents($reportPath), true);
-                    $mismatch = is_array($report['mismatches'] ?? null) ? ($report['mismatches'][0] ?? '') : '';
-                    if (is_string($mismatch) && str_contains($mismatch, 'bind failed')) {
-                        throw new SkippedWithMessageException('TCP socket bind is unavailable in this environment.');
-                    }
-                }
-
-                throw new RuntimeException('Fake IMAP server exited early: '.trim($stderr));
-            }
-
-            usleep(10000);
-        }
-
-        if (! is_file($readyPath)) {
-            throw new RuntimeException('Fake IMAP server did not become ready in time.');
-        }
-
-        while (microtime(true) < $deadline) {
-            $rawReady = file_get_contents($readyPath);
-            if ($rawReady === false || $rawReady === '') {
-                usleep(10000);
-                continue;
-            }
-
-            try {
-                $ready = json_decode($rawReady, true, flags: JSON_THROW_ON_ERROR);
-            } catch (JsonException) {
-                usleep(10000);
-                continue;
-            }
-
-            $port = (int) ($ready['port'] ?? 0);
-            if ($port > 0) {
-                return $port;
-            }
-
-            usleep(10000);
-        }
-
-        throw new RuntimeException('Fake IMAP server reported an invalid port.');
-    }
 
     private static function script(): string
     {
@@ -302,6 +256,7 @@ PHP;
     }
 }
 
+/** @throws \InvalidArgumentException */
 function imapRunwireContext(): RuntimeContext
 {
     return RuntimeContext::fromCapabilities(
@@ -324,6 +279,7 @@ it('lets Runwire peers progress while IMAP waits for a response', function (): v
         'expect' => [
             ['regex' => '/^A\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1']],
             ['regex' => '/^A\d+ LOGIN "user" "pass"$/'],
+            ['regex' => '/^A\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1']],
             ['regex' => '/^A\d+ LIST "" \*$/', 'untagged' => ['* LIST (\\HasNoChildren) "/" "INBOX"'], 'delay_ms' => 120],
             ['regex' => '/^A\d+ LOGOUT$/', 'untagged' => ['* BYE Logging out']],
         ],
@@ -377,6 +333,7 @@ it('fetches folders, status, search and parsed message over imap socket transpor
         'expect' => [
             ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS MOVE STARTTLS']],
             ['regex' => '/^A\\d+ LOGIN "user" "pass"$/'],
+            ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS MOVE STARTTLS']],
             ['regex' => '/^A\\d+ LIST "" \*$/', 'untagged' => ['* LIST (\\HasNoChildren) "/" "INBOX"']],
             ['regex' => '/^A\\d+ STATUS "INBOX" \(MESSAGES RECENT UNSEEN UIDVALIDITY UIDNEXT\)$/', 'untagged' => ['* STATUS "INBOX" (MESSAGES 3 RECENT 0 UNSEEN 2 UIDVALIDITY 8 UIDNEXT 12)']],
             ['regex' => '/^A\\d+ SELECT "INBOX"$/', 'untagged' => ['* 3 EXISTS']],
@@ -509,7 +466,7 @@ it('supports fake mailbox operations and parsing workflow', function (): void {
     expect($parsed->subject)->toBe('A');
     expect($summary->subject)->toBe('A');
     expect($headers['subject'][0] ?? null)->toBe('A');
-    expect($attachments)->toBeArray();
+    expect($attachments)->toBe([]);
     expect($bodyStructure)->toContain('CONTENT-TYPE');
 
     $mailbox->folder('INBOX')->copyMany([1], 'Archive');
@@ -616,6 +573,7 @@ it('fetches imap attachment content lazily via BODY.PEEK part fetch', function (
         'expect' => [
             ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
             ['regex' => '/^A\\d+ LOGIN "user" "pass"$/'],
+            ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
             ['regex' => '/^A\\d+ SELECT "INBOX"$/', 'untagged' => ['* 1 EXISTS']],
             ['regex' => '/^A\\d+ UID FETCH 10 \\(BODYSTRUCTURE\\)$/', 'untagged' => ['* 1 FETCH (BODYSTRUCTURE ("TEXT" "PLAIN" ("CHARSET" "UTF-8") NIL NIL "7BIT" 5 1)("APPLICATION" "OCTET-STREAM" ("NAME" "a.txt") NIL NIL "BASE64" 4 NIL ("ATTACHMENT" ("FILENAME" "a.txt")) NIL) "MIXED"))']],
             ['regex' => '/^A\\d+ UID FETCH 10 \\(RFC822\\)$/', 'literal' => $raw],
@@ -692,6 +650,7 @@ it('maps nested multipart attachment part numbers to correct lazy BODY.PEEK fetc
         'expect' => [
             ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
             ['regex' => '/^A\\d+ LOGIN "user" "pass"$/'],
+            ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
             ['regex' => '/^A\\d+ SELECT "INBOX"$/', 'untagged' => ['* 1 EXISTS']],
             ['regex' => '/^A\\d+ UID FETCH 20 \\(BODYSTRUCTURE\\)$/', 'untagged' => ['* 1 FETCH (BODYSTRUCTURE ((("TEXT" "PLAIN" ("CHARSET" "UTF-8") NIL NIL "7BIT" 10 1)("TEXT" "HTML" ("CHARSET" "UTF-8") NIL NIL "7BIT" 16 1) "ALTERNATIVE")("IMAGE" "PNG" ("NAME" "logo.png") NIL "<logo>" "BASE64" 8 NIL ("INLINE" ("FILENAME" "logo.png")) NIL) "RELATED")("APPLICATION" "PDF" ("NAME" "report.pdf") NIL NIL "BASE64" 4 NIL ("ATTACHMENT" ("FILENAME" "report.pdf")) NIL) "MIXED"))']],
             ['regex' => '/^A\\d+ UID FETCH 20 \\(RFC822\\)$/', 'literal' => $raw],
@@ -742,6 +701,7 @@ it('fetches summary over IMAP ENVELOPE command path', function (): void {
         'expect' => [
             ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
             ['regex' => '/^A\\d+ LOGIN "user" "pass"$/'],
+            ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
             ['regex' => '/^A\\d+ SELECT "INBOX"$/', 'untagged' => ['* 1 EXISTS']],
             ['regex' => '/^A\\d+ UID FETCH 10 \\(ENVELOPE BODY\\.PEEK\\[HEADER\\]\\)$/', 'literal' => $raw],
             ['regex' => '/^A\\d+ LOGOUT$/', 'untagged' => ['* BYE Logging out']],
@@ -778,6 +738,7 @@ it('redacts IMAP LOGIN password in mailbox command events', function (): void {
         'expect' => [
             ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
             ['regex' => '/^A\\d+ LOGIN "user" "pass"$/'],
+            ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
             ['regex' => '/^A\\d+ LIST "" \*$/', 'untagged' => ['* LIST (\\HasNoChildren) "/" "INBOX"']],
             ['regex' => '/^A\\d+ LOGOUT$/', 'untagged' => ['* BYE Logging out']],
         ],
@@ -822,6 +783,7 @@ it('reuses selected imap folder between operations and clears state on logout', 
         'expect' => [
             ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
             ['regex' => '/^A\\d+ LOGIN "user" "pass"$/'],
+            ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
             ['regex' => '/^A\\d+ SELECT "INBOX"$/', 'untagged' => ['* 2 EXISTS']],
             ['regex' => '/^A\\d+ UID FETCH 10 \\(RFC822\\)$/', 'literal' => $raw],
             ['regex' => '/^A\\d+ UID FETCH 11 \\(RFC822\\)$/', 'literal' => $raw],
@@ -868,6 +830,7 @@ it('switches selected folder when mailbox operations target different folders', 
         'expect' => [
             ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
             ['regex' => '/^A\\d+ LOGIN "user" "pass"$/'],
+            ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
             ['regex' => '/^A\\d+ SELECT "INBOX"$/', 'untagged' => ['* 1 EXISTS']],
             ['regex' => '/^A\\d+ UID FETCH 10 \\(RFC822\\)$/', 'literal' => $raw],
             ['regex' => '/^A\\d+ SELECT "Archive"$/', 'untagged' => ['* 1 EXISTS']],
@@ -907,6 +870,7 @@ it('keeps selected folder state after failed command', function (): void {
         'expect' => [
             ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
             ['regex' => '/^A\\d+ LOGIN "user" "pass"$/'],
+            ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
             ['regex' => '/^A\\d+ SELECT "INBOX"$/', 'untagged' => ['* 2 EXISTS']],
             ['regex' => '/^A\\d+ UID FETCH 10 \\(RFC822\\)$/', 'literal' => $raw],
             ['regex' => '/^A\\d+ UID FETCH 11 \\(RFC822\\)$/', 'status' => 'NO', 'text' => 'missing message'],
@@ -1030,8 +994,9 @@ it('applies batch mailbox operations and stops on first failure', function (): v
 it('uses uid-scoped expunge when MOVE is unavailable but UIDPLUS is available', function (): void {
     $server = FakeImapServerProcess::start([
         'expect' => [
-            ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
+            ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1']],
             ['regex' => '/^A\\d+ LOGIN "user" "pass"$/'],
+            ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 UIDPLUS']],
             ['regex' => '/^A\\d+ SELECT "INBOX"$/'],
             ['regex' => '/^A\\d+ UID COPY 2 "Archive"$/'],
             ['regex' => '/^A\\d+ UID STORE 2 \+FLAGS \(\\\\Deleted\)$/'],
@@ -1064,8 +1029,9 @@ it('uses uid-scoped expunge when MOVE is unavailable but UIDPLUS is available', 
 it('refuses unsafe imap move fallback before mutating messages', function (): void {
     $server = FakeImapServerProcess::start([
         'expect' => [
-            ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1']],
+            ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1 MOVE UIDPLUS']],
             ['regex' => '/^A\\d+ LOGIN "user" "pass"$/'],
+            ['regex' => '/^A\\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1']],
             ['regex' => '/^A\\d+ SELECT "INBOX"$/'],
             ['regex' => '/^A\\d+ LOGOUT$/', 'untagged' => ['* BYE Logging out']],
         ],
@@ -1093,4 +1059,34 @@ it('refuses unsafe imap move fallback before mutating messages', function (): vo
             || str_contains($command, 'UID STORE')
             || str_contains($command, 'EXPUNGE'),
     ))->toBeFalse();
+});
+
+it('uses authenticated tagged MOVE capability without another capability round trip', function (): void {
+    $server = FakeImapServerProcess::start([
+        'expect' => [
+            ['regex' => '/^A\d+ CAPABILITY$/', 'untagged' => ['* CAPABILITY IMAP4rev1']],
+            ['regex' => '/^A\d+ LOGIN "user" "pass"$/', 'text' => '[CAPABILITY imap4rev1 move] authenticated'],
+            ['regex' => '/^A\d+ SELECT "INBOX"$/'],
+            ['regex' => '/^A\d+ UID MOVE 2 "Archive"$/'],
+            ['regex' => '/^A\d+ LOGOUT$/', 'untagged' => ['* BYE Logging out']],
+        ],
+    ]);
+
+    $transport = new ImapSocketTransport(new ImapConfig(
+        host: '127.0.0.1',
+        port: $server->port,
+        security: ImapSecurity::None,
+        username: 'user',
+        password: 'pass',
+    ));
+
+    try {
+        $transport->move('INBOX', 2, 'Archive');
+        $transport->logout();
+        $transcript = $server->transcript();
+        expect($transcript['mismatches'])->toBe([]);
+        expect($transcript['commands'])->toHaveCount(5);
+    } finally {
+        $server->stop();
+    }
 });

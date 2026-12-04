@@ -1,0 +1,67 @@
+name: Native gRPC acceptance
+description: Run the same audited native gRPC wire tests for both installation modes
+runs:
+  using: composite
+  steps:
+    - name: Install project dependencies
+      shell: bash
+      run: composer install --no-interaction --prefer-dist --no-progress
+
+    - name: Install current native gRPC integration dependencies
+      shell: bash
+      run: |
+        composer require --dev \
+          grpc/grpc:^1.86.0 \
+          google/protobuf:^5.36.2 \
+          --no-interaction \
+          --prefer-dist \
+          --no-progress \
+          --with-all-dependencies
+        python -m pip install --disable-pip-version-check grpcio==1.86.0
+
+    - name: Audit native integration dependencies
+      shell: bash
+      run: composer ic:release:audit
+
+    - name: Verify native prerequisites
+      shell: bash
+      run: |
+        php -r '
+        require "vendor/autoload.php";
+        if (!extension_loaded("grpc") || (getenv("GRPC_INSTALLATION") === "versioned" && phpversion("grpc") !== "1.86.0")) {
+            fwrite(STDERR, "Unexpected native extension version for " . getenv("GRPC_INSTALLATION") . ": " . (phpversion("grpc") ?: "not loaded") . "\n");
+            exit(1);
+        }
+        fwrite(STDOUT, "ext-grpc " . phpversion("grpc") . "\n");
+        if (!class_exists("Grpc\\BaseStub") || !class_exists("Google\\Protobuf\\GPBEmpty")) {
+            fwrite(STDERR, "grpc/grpc or google/protobuf is unavailable\n");
+            exit(1);
+        }
+        '
+
+    - name: Create ephemeral native gRPC TLS fixture
+      shell: bash
+      run: |
+        set -euo pipefail
+        umask 077
+        mkdir -p build/grpc-native-tls
+        cd build/grpc-native-tls
+        openssl req -x509 -newkey rsa:2048 -nodes -days 1 \
+          -subj '/CN=TalkingBytes Integration CA' \
+          -addext 'basicConstraints=critical,CA:TRUE' \
+          -addext 'keyUsage=critical,keyCertSign,cRLSign' \
+          -keyout ca.key -out ca.pem
+        openssl req -new -newkey rsa:2048 -nodes \
+          -subj '/CN=localhost' -keyout server.key -out server.csr
+        printf '%s\n' 'subjectAltName=DNS:localhost' 'extendedKeyUsage=serverAuth' > server.ext
+        openssl x509 -req -in server.csr -CA ca.pem -CAkey ca.key \
+          -CAcreateserial -days 1 -extfile server.ext -out server.pem
+        openssl verify -CAfile ca.pem server.pem
+
+    - name: Run native gRPC interoperability tests
+      env:
+        RUN_GRPC_NATIVE_INTEGRATION: "1"
+        GRPC_PYTHON_BINARY: python
+      shell: bash
+      run: vendor/bin/pest --configuration=vendor/infocyph/phpforge/resources/pest.xml --bootstrap=vendor/autoload.php --fail-on-skipped tests/GrpcNativeIntegrationTest.php
+

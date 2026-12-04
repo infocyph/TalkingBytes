@@ -6,7 +6,6 @@ namespace Infocyph\TalkingBytes\Email;
 
 use Infocyph\TalkingBytes\Core\Event\BestEffortEventDispatcher;
 use Infocyph\TalkingBytes\Core\Event\EventDispatcher;
-use Infocyph\TalkingBytes\Core\Event\NullEventDispatcher;
 use Infocyph\TalkingBytes\Core\Result\CommunicationResult;
 use Infocyph\TalkingBytes\Core\Support\CancellationSignal;
 use Infocyph\TalkingBytes\Core\Support\Clock;
@@ -53,7 +52,7 @@ final readonly class Emailer
         ?Clock $clock = null,
         ?Sleeper $sleeper = null,
     ) {
-        $this->events = new BestEffortEventDispatcher($events ?? new NullEventDispatcher());
+        $this->events = BestEffortEventDispatcher::wrap($events);
         $this->clock = $clock ?? Clock::system();
         $this->sleeper = $sleeper ?? Sleeper::system();
     }
@@ -75,6 +74,7 @@ final readonly class Emailer
         return new self(new LogEmailTransport($config), $events, $clock, $sleeper);
     }
 
+    /** @throws \InvalidArgumentException */
     public static function usingMailFunction(
         ?EventDispatcher $events = null,
         ?Clock $clock = null,
@@ -91,8 +91,9 @@ final readonly class Emailer
         return new self(new NullEmailTransport(), $events, $clock, $sleeper);
     }
 
+    /** @throws \InvalidArgumentException */
     public static function usingSendmail(
-        SendmailConfig $config = new SendmailConfig(),
+        ?SendmailConfig $config = null,
         ?EventDispatcher $events = null,
         ?Clock $clock = null,
         ?CancellationSignal $cancellation = null,
@@ -145,6 +146,7 @@ final readonly class Emailer
         return new self(new SpoolEmailTransport($config), $events, $clock, $sleeper);
     }
 
+    /** @throws \LogicException */
     public function assertable(): AssertableEmailTransport
     {
         if (!$this->transport instanceof FakeEmailTransport) {
@@ -154,6 +156,7 @@ final readonly class Emailer
         return new AssertableEmailTransport($this->transport);
     }
 
+    /** @throws \LogicException */
     public function send(EmailMessage $message): CommunicationResult
     {
         $this->events->dispatch('email.send.start', [
@@ -168,7 +171,7 @@ final readonly class Emailer
         $this->events->dispatch('email.send.finish', [
             'successful' => $result->successful,
             'failure_category' => $result->successful ? null : (ObservabilitySanitizer::resultContext($result)['failure_category'] ?? 'transport_error'),
-            'duration_ms' => (int) round(($this->clock->monotonic() - $startedAt) * 1000),
+            'duration_ms' => (int) round(($this->clock->monotonic() - $startedAt) * 1000.0),
             'transport' => is_string($result->metadata['transport'] ?? null)
                 ? $result->metadata['transport']
                 : null,
@@ -232,6 +235,7 @@ final readonly class Emailer
         );
     }
 
+    /** @throws \InvalidArgumentException */
     public function withPsrLogger(object $logger, string $level = 'info'): self
     {
         return $this->withLogging(new Psr3LoggerAdapter($logger)->toCallable($level));

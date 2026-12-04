@@ -2,9 +2,15 @@
 
 declare(strict_types=1);
 
+use PHPUnit\Framework\Assert;
+
+require_once __DIR__ . '/Fixtures/filesystem.php';
+
 /**
  * @param resource $process
  * @param array<int, resource|null> $pipes
+ *
+ * @throws \RuntimeException
  */
 function waitForHttpProxyProbePort(mixed $process, array $pipes, string $ready): int
 {
@@ -23,9 +29,10 @@ function waitForHttpProxyProbePort(mixed $process, array $pipes, string $ready):
     }
 
     $error = '';
-    if (is_resource($pipes[2] ?? null)) {
-        stream_set_blocking($pipes[2], false);
-        $error = trim((string) stream_get_contents($pipes[2]));
+    $errorPipe = $pipes[2] ?? null;
+    if (is_resource($errorPipe)) {
+        stream_set_blocking($errorPipe, false);
+        $error = trim((string) stream_get_contents($errorPipe));
     }
 
     throw new RuntimeException($error === ''
@@ -34,7 +41,7 @@ function waitForHttpProxyProbePort(mixed $process, array $pipes, string $ready):
 }
 
 /**
- * @param resource|null $process
+ * @param resource|false|null $process
  * @param array<int, resource|null> $pipes
  */
 function stopHttpProxyProbe(mixed $process, array $pipes, string $directory): void
@@ -51,7 +58,7 @@ function stopHttpProxyProbe(mixed $process, array $pipes, string $directory): vo
         }
         proc_close($process);
     }
-    foreach (glob($directory . '/*') ?: [] as $path) {
+    foreach (talkingBytesFixtureGlob($directory . '/*') as $path) {
         if (is_file($path)) {
             unlink($path);
         }
@@ -72,11 +79,12 @@ it('disables inherited proxy environment for strict single and multi http transp
 
     try {
         $proxy = proc_open(
-            [PHP_BINARY, __DIR__ . '/Fixtures/http-proxy-probe-server.php', $ready, $report],
+            [PHP_BINARY, __DIR__ . '/Fixtures/http-proxy-probe-server.php'],
             [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
             $proxyPipes,
+            $directory,
         );
-        expect($proxy)->toBeResource();
+        Assert::assertIsResource($proxy);
 
         if (is_resource($proxyPipes[0] ?? null)) {
             fclose($proxyPipes[0]);
@@ -84,12 +92,9 @@ it('disables inherited proxy environment for strict single and multi http transp
         }
 
         $port = waitForHttpProxyProbePort($proxy, $proxyPipes, $ready);
-        expect($port)->toBeInt();
+        expect($port)->toBeGreaterThan(0);
 
         $environment = getenv();
-        if (!is_array($environment)) {
-            $environment = [];
-        }
         $proxyUrl = sprintf('http://127.0.0.1:%d', $port);
         foreach (['http_proxy', 'HTTP_PROXY', 'https_proxy', 'HTTPS_PROXY', 'ALL_PROXY', 'all_proxy'] as $name) {
             $environment[$name] = $proxyUrl;
@@ -100,30 +105,29 @@ it('disables inherited proxy environment for strict single and multi http transp
         foreach (['single', 'multi'] as $mode) {
             $output = $directory . '/' . $mode . '.json';
             $process = proc_open(
-                [PHP_BINARY, __DIR__ . '/Fixtures/http-strict-proxy-client.php', $mode, $output],
+                [PHP_BINARY, __DIR__ . '/Fixtures/http-strict-proxy-client.php', $mode],
                 [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
                 $pipes,
-                null,
+                $directory,
                 $environment,
             );
-            expect($process)->toBeResource();
+            Assert::assertIsResource($process);
 
             foreach ($pipes as $pipe) {
-                if (is_resource($pipe)) {
-                    fclose($pipe);
-                }
+                fclose($pipe);
             }
             expect(proc_close($process))->toBe(0);
 
             $result = json_decode((string) file_get_contents($output), true);
+            Assert::assertIsArray($result);
             expect($result['successful'] ?? null)->toBeFalse();
         }
 
         usleep(100_000);
         expect(is_file($report))->toBeTrue();
         $probe = json_decode((string) file_get_contents($report), true);
-        expect($probe)->toBeArray()
-            ->and($probe['requests'] ?? null)->toBe(0)
+        Assert::assertIsArray($probe);
+        expect($probe['requests'] ?? null)->toBe(0)
             ->and(proc_get_status($proxy)['running'])->toBeTrue();
     } finally {
         stopHttpProxyProbe($proxy, $proxyPipes, $directory);
@@ -144,7 +148,7 @@ it('waits for a complete proxy readiness payload', function (string $partial): v
             [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
             $pipes,
         );
-        expect($process)->toBeResource();
+        Assert::assertIsResource($process);
         expect(waitForHttpProxyProbePort($process, $pipes, $ready))->toBe(12345);
     } finally {
         stopHttpProxyProbe($process, $pipes, $directory);
@@ -166,7 +170,7 @@ it('reports proxy fixture startup errors without waiting for missing readiness',
             [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
             $pipes,
         );
-        expect($process)->toBeResource();
+        Assert::assertIsResource($process);
         expect(fn() => waitForHttpProxyProbePort($process, $pipes, $directory . '/ready.json'))
             ->toThrow(RuntimeException::class, 'proxy fixture startup failed deliberately');
     } finally {

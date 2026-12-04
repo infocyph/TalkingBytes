@@ -35,6 +35,7 @@ final readonly class GrpcTransport
         $this->clock = $clock ?? Clock::system();
     }
 
+    /** @throws \InvalidArgumentException */
     public function send(GrpcRequest $grpcRequest): CommunicationResult
     {
         $startedAt = $this->clock->monotonic();
@@ -48,7 +49,7 @@ final readonly class GrpcTransport
         try {
             $response = ($this->caller)($grpcRequest);
         } catch (Throwable $exception) {
-            $durationMs = (int) (($this->clock->monotonic() - $startedAt) * 1000);
+            $durationMs = (int) (($this->clock->monotonic() - $startedAt) * 1000.0);
             $this->events->dispatch('grpc.request.failed', [
                 'transport' => 'grpc',
                 'method' => $grpcRequest->method,
@@ -80,7 +81,7 @@ final readonly class GrpcTransport
             );
         }
 
-        $durationMs = (int) (($this->clock->monotonic() - $startedAt) * 1000);
+        $durationMs = (int) (($this->clock->monotonic() - $startedAt) * 1000.0);
         if (!$response->isOk()) {
             $this->events->dispatch('grpc.request.failed', [
                 'transport' => 'grpc',

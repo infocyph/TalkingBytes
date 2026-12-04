@@ -27,6 +27,11 @@ final readonly class EmailAttachment
         public ?int $streamOffset = null,
     ) {}
 
+    /**
+     * @throws AttachmentException
+     *
+     * @throws \InvalidArgumentException
+     */
     public static function fromData(
         string $content,
         string $name,
@@ -56,6 +61,11 @@ final readonly class EmailAttachment
         );
     }
 
+    /**
+     * @throws AttachmentException
+     *
+     * @throws InvalidArgumentException
+     */
     public static function fromPath(
         string $path,
         ?string $name = null,
@@ -104,7 +114,10 @@ final readonly class EmailAttachment
     }
 
     /**
-     * @param resource $stream
+     * Accepts a seekable stream resource; invalid inputs are rejected.
+     *
+     * @throws InvalidArgumentException
+     * @throws AttachmentException
      */
     public static function fromStream(
         mixed $stream,
@@ -162,6 +175,7 @@ final readonly class EmailAttachment
         return $this->maxSizeBytes;
     }
 
+    /** @throws AttachmentException */
     public function readContent(): string
     {
         if ($this->content !== null) {
@@ -196,6 +210,7 @@ final readonly class EmailAttachment
         throw new AttachmentException(sprintf('Attachment source unavailable: %s', $this->name));
     }
 
+    /** @throws InvalidArgumentException */
     private static function assertCommonFields(
         string $name,
         string $mimeType,
@@ -210,6 +225,7 @@ final readonly class EmailAttachment
         self::assertMaxSize($maxSizeBytes);
     }
 
+    /** @throws InvalidArgumentException */
     private static function assertContentId(?string $contentId): void
     {
         if ($contentId === null) {
@@ -221,6 +237,7 @@ final readonly class EmailAttachment
         }
     }
 
+    /** @throws InvalidArgumentException */
     private static function assertDisposition(string $disposition): void
     {
         if (!in_array($disposition, ['attachment', 'inline'], true)) {
@@ -228,6 +245,7 @@ final readonly class EmailAttachment
         }
     }
 
+    /** @throws InvalidArgumentException */
     private static function assertMaxSize(int $maxSizeBytes): void
     {
         if ($maxSizeBytes < 1) {
@@ -235,6 +253,7 @@ final readonly class EmailAttachment
         }
     }
 
+    /** @throws InvalidArgumentException */
     private static function assertMimeType(string $mimeType): void
     {
         if (preg_match('/^[A-Za-z0-9!#$&^_.+-]+\/[A-Za-z0-9!#$&^_.+-]+$/', $mimeType) !== 1) {
@@ -242,6 +261,7 @@ final readonly class EmailAttachment
         }
     }
 
+    /** @throws InvalidArgumentException */
     private static function assertName(string $name): void
     {
         if ($name === '' || str_contains($name, "\r") || str_contains($name, "\n") || str_contains($name, "\0")) {
@@ -249,6 +269,7 @@ final readonly class EmailAttachment
         }
     }
 
+    /** @throws AttachmentException */
     private function assertReadSizeWithinLimit(int $size): void
     {
         if ($size <= $this->maxSizeBytes) {
@@ -266,6 +287,7 @@ final readonly class EmailAttachment
         return $this->maxSizeBytes < PHP_INT_MAX ? max(1, $this->maxSizeBytes + 1) : PHP_INT_MAX;
     }
 
+    /** @throws AttachmentException */
     private function readFileContent(string $path): string
     {
         $fileContent = file_get_contents($path, false, null, 0, $this->boundedReadLength());

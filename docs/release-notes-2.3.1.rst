@@ -4,12 +4,12 @@ TalkingBytes 2.3.1 — Runwire 3 compatibility and hardening
 Release scope
 -------------
 
-This is the maintenance-release candidate for TalkingBytes 2.3.1. It preserves
+This page records the historical TalkingBytes 2.3.1 release. It preserves
 the 2.3 public protocol interfaces, keeps Runwire an optional integration,
 and updates the supported binding to published Runwire 3.0. No
 new event-loop ownership, implicit runtime or required production Runwire
-dependency is introduced. This page describes the candidate; it does not
-announce a published tag.
+dependency is introduced. The release is the baseline for the subsequent remediation; see
+:doc:`upgrade-from-2.3.1` for the 2.4.0 migration.
 
 Correctness and security
 ------------------------
@@ -76,9 +76,8 @@ and -1.97% at c50, with no errors or timeouts. Earlier c50 comparisons on
 the pre-optimization revision exceeded the 2% limit; redundant HTTP
 destination admission was removed while retaining the guard in DNS pinning.
 The successful c50 result is near the limit and should not be represented
-as a universal throughput gain. A final HEAD check is required after
+as a universal throughput gain. A final HEAD check was required after
 the MIME decoder correction and release cleanup. See :doc:`performance` for
 the matched inbound parsing results and
 `PR #18 checks <https://github.com/infocyph/TalkingBytes/pull/18/checks>`_
-for final-candidate acceptance. Do not tag or merge before the final candidate
-has been certified and manually reviewed.
+for final-candidate acceptance. These are historical candidate checks, not certification of a new release.

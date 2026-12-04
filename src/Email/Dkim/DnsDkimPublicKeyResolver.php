@@ -11,6 +11,7 @@ final readonly class DnsDkimPublicKeyResolver implements DkimPublicKeyResolver
      */
     public function __construct(private mixed $dnsLookup = null) {}
 
+    #[\Override]
     public function resolve(string $domain, string $selector): ?string
     {
         $recordName = sprintf('%s._domainkey.%s', trim($selector), trim($domain));

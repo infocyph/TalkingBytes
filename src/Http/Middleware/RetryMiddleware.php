@@ -23,6 +23,12 @@ final readonly class RetryMiddleware implements HttpMiddleware
         private ?Sleeper $sleeper = null,
     ) {}
 
+    /**
+     * @throws InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
+    #[\Override]
     public function handle(HttpRequest $request, Closure $next): CommunicationResult
     {
         if ($this->cancellation?->isRequested() === true) {

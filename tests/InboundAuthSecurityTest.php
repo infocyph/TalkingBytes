@@ -10,7 +10,15 @@ use Infocyph\TalkingBytes\Email\EmailMessage;
 use Infocyph\TalkingBytes\Email\Parser\AuthenticationResultsParser;
 use Infocyph\TalkingBytes\Email\Parser\RawEmailParser;
 use Infocyph\TalkingBytes\Email\System\RawEmailBuilder;
+use PHPUnit\Framework\Assert;
 
+require_once __DIR__ . '/Fixtures/openssl.php';
+
+/**
+ * @return array{string, string}
+ *
+ * @throws \RuntimeException
+ */
 function inboundAuthBuildKeyPair(): array
 {
     $configPath = sys_get_temp_dir().'/tb-openssl-inbound-'.bin2hex(random_bytes(6)).'.cnf';
@@ -47,7 +55,9 @@ function inboundAuthBuildKeyPair(): array
 
     unlink($configPath);
 
-    return [$privateKey, $details['key']];
+    $privateKey = talkingBytesOpenSslOutput($privateKey);
+
+    return [$privateKey, talkingBytesOpenSslOutput($details['key'])];
 }
 
 function inboundAuthPublicKeyRecordFromPem(string $publicKeyPem): string
@@ -70,9 +80,9 @@ it('parses authentication-results and exposes trust helpers', function (): void 
     expect($results->isAuthenticated())->toBeTrue();
 
     $dkim = $results->check('dkim');
-    expect($dkim)->not->toBeNull();
-    expect($dkim?->domain)->toBe('example.com');
-    expect($dkim?->selector)->toBe('s1');
+    Assert::assertNotNull($dkim);
+    expect($dkim->domain)->toBe('example.com');
+    expect($dkim->selector)->toBe('s1');
 });
 
 it('verifies inbound dkim signatures using resolver abstraction', function (): void {
@@ -198,7 +208,7 @@ it('verifies only the last dkim-signature header and fails on invalid trailing s
     $invalidLine = preg_replace('/\bb=[^;]*/', 'b=not-base64-***', $signatureLine, 1);
     expect($invalidLine)->toBeString();
 
-    $signedRaw = $signatureLine."\r\n".(string) $invalidLine."\r\n".$raw->headers."\r\n\r\n".$raw->body;
+    $signedRaw = $signatureLine."\r\n".$invalidLine."\r\n".$raw->headers."\r\n\r\n".$raw->body;
     $parsed = (new RawEmailParser)->parse($signedRaw);
     $resolver = new StaticDkimPublicKeyResolver([
         's1._domainkey.example.com' => inboundAuthPublicKeyRecordFromPem($publicKey),

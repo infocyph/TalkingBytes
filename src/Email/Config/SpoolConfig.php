@@ -8,6 +8,7 @@ use InvalidArgumentException;
 
 final readonly class SpoolConfig
 {
+    /** @throws InvalidArgumentException */
     public function __construct(
         public string $directory,
         public bool $writeMetadata = true,
@@ -53,8 +54,18 @@ final readonly class SpoolConfig
         }
     }
 
+    /** @throws InvalidArgumentException */
+    public static function assertLocalPath(string $path): void
+    {
+        if (trim($path) === '' || str_contains($path, "\0") || str_contains($path, '://')) {
+            throw new InvalidArgumentException('Spool paths must be non-empty local filesystem paths.');
+        }
+    }
+
     /**
      * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
      */
     public static function fromArray(array $config): self
     {
@@ -71,8 +82,13 @@ final readonly class SpoolConfig
         );
     }
 
+    /** @throws InvalidArgumentException */
     private static function normalizeDirectoryPath(string $path): string
     {
+        if ($path !== '') {
+            self::assertLocalPath($path);
+        }
+
         $normalized = rtrim(str_replace('\\', '/', $path), '/');
         $realPath = realpath($normalized);
 

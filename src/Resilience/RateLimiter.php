@@ -16,6 +16,7 @@ final class RateLimiter
 
     private float $tokens;
 
+    /** @throws InvalidArgumentException */
     public function __construct(
         private readonly int $maxRequests,
         private readonly int $perSeconds,
@@ -34,6 +35,11 @@ final class RateLimiter
         $this->tokens = (float) $this->maxRequests;
     }
 
+    /**
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function assertCanProceed(): void
     {
         $now = $this->clock->monotonic();
@@ -41,7 +47,7 @@ final class RateLimiter
         $elapsed = $effectiveNow - $this->lastRefill;
         $this->tokens = min(
             (float) $this->maxRequests,
-            $this->tokens + ($elapsed * $this->maxRequests / $this->perSeconds),
+            $this->tokens + ($elapsed * (float) $this->maxRequests / (float) $this->perSeconds),
         );
         $this->lastRefill = $effectiveNow;
 
@@ -49,6 +55,6 @@ final class RateLimiter
             throw new RuntimeException('Rate limit exceeded.');
         }
 
-        $this->tokens--;
+        $this->tokens -= 1.0;
     }
 }

@@ -111,7 +111,7 @@ it('tracks webhook retry attempts and emits redacted retry events', function ():
         ->toBe($requests[1]->headers->get(WebhookHeaders::DELIVERY))
         ->and($events[1]['event'])->toBe('webhook.retry')
         ->and($events[1]['payload']['url'])->toContain('token=%5BREDACTED%5D')
-        ->and((string) ($events[1]['payload']['signature'] ?? ''))->toBe('');
+        ->and($events[1]['payload']['signature'] ?? '')->toBe('');
 });
 
 
@@ -185,6 +185,9 @@ it('accepts only valid json in raw payload helper', function (): void {
     $message = WebhookMessage::new('order.created')->rawJsonPayload('{"ok":true}');
 
     expect($message->payload)->toBe('{"ok":true}');
+    $raw = " {\n  \"ok\": true, \"count\": 0\n} ";
+    expect(WebhookMessage::new('order.created')->url('https://example.com/webhook')->rawPayload($raw)->payloadForDelivery(1024))->toBe($raw);
+    expect(WebhookMessage::new('order.created')->url('https://example.com/webhook')->rawPayload('0')->payloadForDelivery(1024))->toBe('0');
     expect(fn() => WebhookMessage::new('order.created')->rawPayload('{'))
         ->toThrow(JsonException::class);
 });

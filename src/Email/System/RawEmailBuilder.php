@@ -13,6 +13,13 @@ final readonly class RawEmailBuilder
         private EmailHeaderBuilder $headerBuilder = new EmailHeaderBuilder(),
     ) {}
 
+    /**
+     * @throws \LogicException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
+     *
+     * @throws \RuntimeException
+     */
     public function build(EmailMessage $message, bool $includeSubject = true): RawEmailMessage
     {
         $message = $message->prepare();
@@ -26,6 +33,11 @@ final readonly class RawEmailBuilder
 
     /**
      * @param callable(string):void $write
+     *
+     * @throws \LogicException
+     * @throws \RuntimeException
+     *
+     * @throws \Throwable
      */
     public function buildToStream(
         EmailMessage $message,
@@ -70,6 +82,12 @@ final readonly class RawEmailBuilder
 
     /**
      * @return array{sizeBytes:int,containsNonAscii:bool,messageId:?string}
+     *
+     * @throws \LogicException
+     *
+     * @throws \RuntimeException
+     *
+     * @throws \Throwable
      */
     public function inspect(EmailMessage $message, bool $includeSubject = true): array
     {
@@ -103,6 +121,12 @@ final readonly class RawEmailBuilder
 
     /**
      * @param resource $bodyStream
+     *
+     * @throws \RuntimeException
+     *
+     * @throws \LogicException
+     *
+     * @throws \InvalidArgumentException
      */
     private function writeNormalizedMimeBody(EmailMessage $message, mixed $bodyStream, bool $includeSubject): string
     {
@@ -135,6 +159,8 @@ final readonly class RawEmailBuilder
 
     /**
      * @param callable(string):void $write
+     *
+     * @throws \RuntimeException
      */
     private function writeWithLimit(string $chunk, callable $write, int &$sizeBytes, ?int $maxBytes): void
     {

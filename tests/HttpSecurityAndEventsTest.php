@@ -7,10 +7,14 @@ use Infocyph\TalkingBytes\Core\Event\CommunicationEventBus;
 use Infocyph\TalkingBytes\Core\Event\CallableEventDispatcher;
 use Infocyph\TalkingBytes\Http\Concurrent\CurlMultiTransport;
 use Infocyph\TalkingBytes\Http\HttpRequest;
+use Infocyph\TalkingBytes\Http\Internal\CurlHandleConfigurator;
 use Infocyph\TalkingBytes\Http\Internal\RedirectResolver;
 use Infocyph\TalkingBytes\Http\Internal\RequestSecurityGuard;
+use Infocyph\TalkingBytes\Http\Internal\ResponseBodyCollector;
+use Infocyph\TalkingBytes\Http\Internal\ResponseHeaderCollector;
 use Infocyph\TalkingBytes\Http\Support\HttpRedactor;
 use Infocyph\TalkingBytes\Http\Transport\CurlTransport;
+use PHPUnit\Framework\Assert;
 
 it('redacts sensitive http headers and query parameters', function (): void {
     $redactedHeaders = HttpRedactor::redactHeaders([
@@ -111,6 +115,13 @@ it('blocks additional reserved host ranges when private network blocking is enab
         'http://[fc00::1]',
         'http://[fe80::1]',
         'http://[::ffff:127.0.0.1]',
+        'http://[::192.168.1.1]',
+        'http://[64:ff9b::192.168.1.1]',
+        'http://[64:ff9b:1::1]',
+        'http://[2001::1]',
+        'http://[2001:2::1]',
+        'http://[2002:c0a8:101::1]',
+        'http://[3fff::1]',
     ];
 
     foreach ($reservedUrls as $url) {
@@ -169,8 +180,10 @@ it('dispatches http request start and failure events for curl transport', functi
     expect($events[1]['event'] ?? null)->toBe('http.request.failed');
     expect($events[0]['payload']['url'] ?? null)->toContain('token=%5BREDACTED%5D');
     expect($events[0]['payload']['url'] ?? null)->toContain('client_secret=%5BREDACTED%5D');
-    expect($events[0]['payload']['headers']['Authorization'] ?? null)->toBe('[REDACTED]');
-    expect($events[0]['payload']['headers']['Set-Cookie'] ?? null)->toBe('[REDACTED]');
+    $headers = $events[0]['payload']['headers'] ?? null;
+    Assert::assertIsArray($headers);
+    expect($headers['Authorization'] ?? null)->toBe('[REDACTED]');
+    expect($headers['Set-Cookie'] ?? null)->toBe('[REDACTED]');
 });
 
 
@@ -200,6 +213,8 @@ it('tracks native and custom authentication fields for redirects and observabili
 it('lets custom authenticators mark nonstandard credentials as sensitive', function (): void {
     $authenticator = new class implements AuthenticatorInterface
     {
+        /** @throws \InvalidArgumentException */
+        #[\Override]
         public function apply(HttpRequest $request): HttpRequest
         {
             return $request
@@ -275,8 +290,10 @@ it('keeps accepted sensitive header names trackable at the configured boundary',
             ->connectTimeout(1)
             ->timeout(1),
     );
-    expect(array_values($events[0]['headers'] ?? []))->toContain('[REDACTED]')
-        ->and($events[0]['headers'] ?? [])->not->toContain($secret);
+    $headers = $events[0]['headers'] ?? null;
+    Assert::assertIsArray($headers);
+    expect(array_values($headers))->toContain('[REDACTED]')
+        ->and($headers)->not->toContain($secret);
 
     $rejectedName = str_repeat('B', 257);
     expect(fn() => HttpRequest::get('https://api.example.test/orders')
@@ -347,4 +364,89 @@ it('rejects hexadecimal IPv4-mapped private IPv6 literals', function (): void {
     expect(fn() => RequestSecurityGuard::assertAllowed(
         HttpRequest::get('http://[::ffff:7f00:1]/')->blockPrivateNetworks(),
     ))->toThrow(InvalidArgumentException::class, 'private or reserved');
+});
+
+it('applies strict admission to the same destination used for cURL pinning', function (): void {
+    foreach (['http://127.0.0.1/', 'http://localhost/', 'http://[::ffff:7f00:1]/'] as $url) {
+        $request = HttpRequest::get($url)->blockPrivateNetworks();
+        expect(fn() => RequestSecurityGuard::pinnedResolution($request, $url))
+            ->toThrow(InvalidArgumentException::class, 'private or reserved');
+    }
+
+    $url = 'https://8.8.8.8/';
+    $request = HttpRequest::get($url)->blockPrivateNetworks();
+    expect(RequestSecurityGuard::pinnedResolution($request, $url))->toBeNull();
+
+    expect(fn() => RequestSecurityGuard::pinnedResolution($request->blockHosts(['8.8.8.8']), $url))
+        ->toThrow(InvalidArgumentException::class, 'blocked');
+    expect(fn() => RequestSecurityGuard::pinnedResolution($request->proxy('http://127.0.0.1:8080'), $url))
+        ->toThrow(InvalidArgumentException::class, 'cannot be combined with a remote proxy');
+
+    $url = 'https://example.test/';
+    expect(RequestSecurityGuard::pinnedResolution(HttpRequest::get($url), $url))->toBeNull();
+});
+
+it('matches strict peers only to the admitted IP set and destination port', function (): void {
+    $url = 'https://example.test:8443/path';
+    $pin = 'example.test:8443:8.8.8.8,[2001:4860:4860::8888]';
+    expect(RequestSecurityGuard::matchesPeer($url, $pin, '8.8.8.8', 8443))->toBeTrue()
+        ->and(RequestSecurityGuard::matchesPeer($url, $pin, '2001:4860:4860:0:0:0:0:8888', 8443))->toBeTrue()
+        ->and(RequestSecurityGuard::matchesPeer($url, $pin, '8.8.4.4', 8443))->toBeFalse()
+        ->and(RequestSecurityGuard::matchesPeer($url, $pin, '8.8.8.8', 443))->toBeFalse()
+        ->and(RequestSecurityGuard::matchesPeer($url, 'example.test:8443:127.0.0.1', '127.0.0.1', 8443))->toBeFalse()
+        ->and(RequestSecurityGuard::matchesPeer('https://8.8.8.8', null, '::ffff:8.8.8.8', 443))->toBeTrue()
+        ->and(RequestSecurityGuard::matchesPeer('https://example.test', null, '8.8.8.8', 443))->toBeFalse()
+        ->and(RequestSecurityGuard::matchesPeer('https://[64:ff9b::192.168.1.1]', null, '64:ff9b::c0a8:101', 443))->toBeFalse();
+});
+
+it('rejects conflicting Host authority before strict network admission', function (): void {
+    $request = HttpRequest::get('https://8.8.8.8')->blockPrivateNetworks();
+    expect(fn() => RequestSecurityGuard::pinnedResolution($request->header('Host', 'other.example.test'), $request->buildUrl()))
+        ->toThrow(InvalidArgumentException::class, 'authority');
+    expect(RequestSecurityGuard::pinnedResolution($request->header('Host', '8.8.8.8:443'), $request->buildUrl()))->toBeNull();
+});
+
+it('aborts a mismatched connected peer before sending HTTP bytes', function (): void {
+    $server = stream_socket_server('tcp://127.0.0.1:0');
+    Assert::assertIsResource($server);
+    $handle = curl_init();
+    Assert::assertInstanceOf(CurlHandle::class, $handle);
+
+    try {
+        $address = stream_socket_get_name($server, false);
+        Assert::assertIsString($address);
+        $port = (int) substr($address, (int) strrpos($address, ':') + 1);
+        $request = HttpRequest::get('http://8.8.8.8:' . $port)->blockPrivateNetworks()->timeout(1);
+        $headers = new ResponseHeaderCollector();
+        $body = new ResponseBodyCollector($request, $headers);
+        $configurator = new CurlHandleConfigurator();
+        if (!defined('CURLOPT_PREREQFUNCTION') || !defined('CURL_PREREQFUNC_OK') || !defined('CURL_PREREQFUNC_ABORT')) {
+            expect(fn() => $configurator->configure($handle, $request, $headers, $body))->toThrow(InvalidArgumentException::class, 'prerequisite callback');
+
+            return;
+        }
+        $configurator->configure($handle, $request, $headers, $body);
+        expect(curl_setopt($handle, CURLOPT_CONNECT_TO, ['8.8.8.8:' . $port . ':127.0.0.1:' . $port]))->toBeTrue();
+        expect(curl_exec($handle))->toBeFalse()
+            ->and(curl_errno($handle))->toBe(CURLE_ABORTED_BY_CALLBACK);
+        $connection = stream_socket_accept($server, 1);
+        Assert::assertIsResource($connection);
+        try {
+            stream_set_timeout($connection, 1);
+            expect(stream_get_contents($connection))->toBe('');
+        } finally {
+            fclose($connection);
+        }
+    } finally {
+        fclose($server);
+        unset($handle);
+    }
+});
+
+it('rejects malformed DNS authority before strict resolution and connection', function (): void {
+    foreach (['example.test,other.test', 'bad_host.test', 'example..test'] as $host) {
+        $url = 'https://' . $host;
+        expect(fn() => RequestSecurityGuard::pinnedResolution(HttpRequest::get($url)->blockPrivateNetworks(), $url))
+            ->toThrow(InvalidArgumentException::class);
+    }
 });

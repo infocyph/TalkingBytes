@@ -11,6 +11,7 @@ final readonly class AssertableGrpcCaller
 {
     public function __construct(private FakeGrpcCaller $fake) {}
 
+    /** @throws LogicException */
     public function assertCallCount(int $expected): void
     {
         $actual = count($this->fake->requests());
@@ -19,6 +20,7 @@ final readonly class AssertableGrpcCaller
         }
     }
 
+    /** @throws LogicException */
     public function assertCalledMethod(string $method): void
     {
         foreach ($this->fake->requests() as $request) {
@@ -32,6 +34,8 @@ final readonly class AssertableGrpcCaller
 
     /**
      * @param callable(GrpcRequest):bool $assertion
+     *
+     * @throws LogicException
      */
     public function assertCalledWhere(callable $assertion): void
     {
@@ -44,12 +48,14 @@ final readonly class AssertableGrpcCaller
         throw new LogicException('Expected at least one gRPC call matching the assertion.');
     }
 
+    /** @throws \LogicException */
     public function assertCalledWithMessage(string $method, mixed $message): void
     {
         $this->assertCalledWhere(static fn(GrpcRequest $request): bool => $request->method === $method
             && $request->message === $message);
     }
 
+    /** @throws \LogicException */
     public function assertCalledWithMetadata(string $method, string $headerName, string $value): void
     {
         $this->assertCalledWhere(static function (GrpcRequest $request) use ($method, $headerName, $value): bool {
@@ -61,6 +67,7 @@ final readonly class AssertableGrpcCaller
         });
     }
 
+    /** @throws LogicException */
     public function assertNothingCalled(): void
     {
         if ($this->fake->requests() !== []) {

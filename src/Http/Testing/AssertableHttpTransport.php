@@ -16,6 +16,7 @@ final readonly class AssertableHttpTransport
 {
     public function __construct(private FakeHttpTransport $fakeTransport) {}
 
+    /** @throws \RuntimeException */
     public function assertBodyContains(string $fragment): void
     {
         $this->assertRequestedWhere(
@@ -32,6 +33,7 @@ final readonly class AssertableHttpTransport
         );
     }
 
+    /** @throws \RuntimeException */
     public function assertForm(): void
     {
         $this->assertRequestedWhere(
@@ -40,6 +42,7 @@ final readonly class AssertableHttpTransport
         );
     }
 
+    /** @throws \RuntimeException */
     public function assertHeader(string $name, string $value): void
     {
         $this->assertRequestedWhere(
@@ -48,6 +51,7 @@ final readonly class AssertableHttpTransport
         );
     }
 
+    /** @throws \RuntimeException */
     public function assertJson(): void
     {
         $this->assertRequestedWhere(
@@ -56,6 +60,7 @@ final readonly class AssertableHttpTransport
         );
     }
 
+    /** @throws \RuntimeException */
     public function assertMultipartFile(string $field): void
     {
         $this->assertRequestedWhere(
@@ -68,6 +73,7 @@ final readonly class AssertableHttpTransport
         );
     }
 
+    /** @throws \RuntimeException */
     public function assertNothingRequested(): void
     {
         if ($this->fakeTransport->sentRequests() !== []) {
@@ -75,6 +81,7 @@ final readonly class AssertableHttpTransport
         }
     }
 
+    /** @throws \RuntimeException */
     public function assertRequestCount(int $count): void
     {
         $actual = count($this->fakeTransport->sentRequests());
@@ -84,6 +91,7 @@ final readonly class AssertableHttpTransport
         }
     }
 
+    /** @throws \RuntimeException */
     public function assertRequested(HttpMethod|string $method, string $url): void
     {
         $expectedMethod = $method instanceof HttpMethod ? $method : HttpMethod::from(strtoupper($method));
@@ -94,6 +102,7 @@ final readonly class AssertableHttpTransport
         );
     }
 
+    /** @throws \RuntimeException */
     public function assertRequestedWhere(callable $predicate, string $message = 'Expected an HTTP request matching predicate.'): void
     {
         foreach ($this->fakeTransport->sentRequests() as $request) {

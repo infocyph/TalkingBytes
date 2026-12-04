@@ -9,6 +9,7 @@ final class NullEventDispatcher implements EventDispatcher
     /**
      * @param array<string, mixed> $payload
      */
+    #[\Override]
     public function dispatch(string $event, array $payload = []): void
     {
         // Intentionally no-op.

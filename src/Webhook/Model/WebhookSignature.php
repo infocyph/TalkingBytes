@@ -10,6 +10,7 @@ use InvalidArgumentException;
 
 final readonly class WebhookSignature
 {
+    /** @throws InvalidArgumentException */
     public function __construct(#[\SensitiveParameter] private string $secret)
     {
         if ($this->secret === '') {
@@ -17,6 +18,7 @@ final readonly class WebhookSignature
         }
     }
 
+    /** @throws \InvalidArgumentException */
     public static function deliveryPayload(string $payload, string $event, string $deliveryId): string
     {
         WebhookNameGuard::assertEvent($event);
@@ -25,6 +27,7 @@ final readonly class WebhookSignature
         return "talkingbytes.webhook.v2\0" . $event . "\0" . $deliveryId . "\0" . $payload;
     }
 
+    /** @throws InvalidArgumentException */
     public function buildHeader(string $payload, int $timestamp, ?string $event = null, ?string $deliveryId = null): string
     {
         $version = 'v1';

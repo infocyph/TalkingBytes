@@ -14,21 +14,35 @@ use Infocyph\TalkingBytes\Email\ValueObject\ReceivedAttachment;
 
 final readonly class RawEmailParser implements EmailParser
 {
+    private HeaderParser $headerParser;
+
+    private EmailLimits $limits;
+
     private MimeParser $mimeParser;
 
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws EmailParseException
+     */
     public function __construct(
-        private HeaderParser $headerParser = new HeaderParser(),
+        ?HeaderParser $headerParser = null,
         private AddressParser $addressParser = new AddressParser(),
         ?MimeParser $mimeParser = null,
         private AttachmentExtractor $attachmentExtractor = new AttachmentExtractor(),
-        private EmailLimits $limits = new EmailLimits(),
+        ?EmailLimits $limits = null,
     ) {
+        $this->headerParser = $headerParser ?? new HeaderParser();
+        $this->limits = $limits ?? new EmailLimits();
         $this->mimeParser = $mimeParser ?? new MimeParser(limits: $this->limits);
     }
 
     /**
      * @param array<string, mixed> $metadata
+     *
+     * @throws EmailParseException
      */
+    #[\Override]
     public function parse(string $rawEmail, array $metadata = []): ParsedEmail
     {
         if (strlen($rawEmail) > $this->limits->maxMessageBytes) {
@@ -76,6 +90,8 @@ final readonly class RawEmailParser implements EmailParser
 
     /**
      * @param list<ReceivedAttachment> $attachments
+     *
+     * @throws EmailParseException
      */
     private function assertAttachmentLimits(array $attachments): void
     {
@@ -99,6 +115,7 @@ final readonly class RawEmailParser implements EmailParser
         }
     }
 
+    /** @throws EmailParseException */
     private function assertBodyLimits(ParsedEmailPart $root): void
     {
         foreach ($this->flattenParts($root) as $part) {
@@ -115,6 +132,7 @@ final readonly class RawEmailParser implements EmailParser
         }
     }
 
+    /** @throws EmailParseException */
     private function assertMimeLimits(ParsedEmailPart $root): void
     {
         $parts = 0;
@@ -231,9 +249,8 @@ final readonly class RawEmailParser implements EmailParser
      */
     private function splitRawMessage(string $raw): array
     {
-        $normalized = $this->normalizeLineEndings($raw);
-        $parts = preg_split("/\r\n\r\n/", $normalized, 2) ?: [];
+        $parts = preg_split('/\A(?>\r\n|\r|\n)|(?>\r\n|\r|\n){2}/', $raw, 2) ?: [];
 
-        return [$parts[0] ?? '', $parts[1] ?? ''];
+        return [$this->normalizeLineEndings($parts[0] ?? ''), $parts[1] ?? ''];
     }
 }

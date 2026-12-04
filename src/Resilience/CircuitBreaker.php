@@ -20,6 +20,7 @@ final class CircuitBreaker
 
     private CircuitState $state = CircuitState::Closed;
 
+    /** @throws InvalidArgumentException */
     public function __construct(
         private readonly int $failureThreshold = 5,
         private readonly int $coolDownSeconds = 30,
@@ -36,6 +37,7 @@ final class CircuitBreaker
         $this->clock = $clock ?? Clock::system();
     }
 
+    /** @throws RuntimeException */
     public function assertCanProceed(): void
     {
         if ($this->state === CircuitState::Closed) {
@@ -55,6 +57,7 @@ final class CircuitBreaker
         throw new RuntimeException('Circuit breaker is open.');
     }
 
+    /** @throws \InvalidArgumentException */
     public function onFailure(): void
     {
         if ($this->state === CircuitState::HalfOpen) {
@@ -89,6 +92,7 @@ final class CircuitBreaker
             && ($this->clock->monotonic() - $this->openedAt) >= $this->coolDownSeconds;
     }
 
+    /** @throws \InvalidArgumentException */
     private function open(): void
     {
         $this->state = CircuitState::Open;

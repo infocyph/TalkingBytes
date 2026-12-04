@@ -17,6 +17,10 @@ use Infocyph\TalkingBytes\Email\Enum\SmtpUtf8Policy;
 use Infocyph\TalkingBytes\Email\Result\EmailDeliveryReport;
 use Infocyph\TalkingBytes\Email\Transport\SmtpTransport;
 use PHPUnit\Framework\SkippedWithMessageException;
+use PHPUnit\Framework\Assert;
+
+require_once __DIR__ . '/Fixtures/filesystem.php';
+require_once __DIR__ . '/Fixtures/mail-server-readiness.php';
 
 final class FakeSmtpServerProcess
 {
@@ -38,6 +42,8 @@ final class FakeSmtpServerProcess
 
     /**
      * @param  array<string, mixed>  $scenario
+     *
+     * @throws \RuntimeException
      */
     public static function start(array $scenario): self
     {
@@ -70,11 +76,13 @@ final class FakeSmtpServerProcess
             throw new RuntimeException('Unable to start fake SMTP server process.');
         }
 
-        if (is_resource($pipes[0] ?? null)) {
-            fclose($pipes[0]);
+        $input = $pipes[0] ?? null;
+        $pipes = [1 => $pipes[1] ?? null, 2 => $pipes[2] ?? null];
+        if (is_resource($input)) {
+            fclose($input);
         }
 
-        $port = self::waitForReadyPort($readyPath, $process, $pipes);
+        $port = talkingBytesWaitForMailReadyPort($readyPath, $process, $pipes, 'SMTP');
 
         return new self($process, $pipes, $workDir, $port, $caBundle);
     }
@@ -82,21 +90,21 @@ final class FakeSmtpServerProcess
     public function stop(): void
     {
         foreach ([1, 2] as $index) {
-            if (! is_resource($this->pipes[$index] ?? null)) {
-                continue;
-            }
-
-            fclose($this->pipes[$index]);
+            $pipe = $this->pipes[$index] ?? null;
             $this->pipes[$index] = null;
+            if (is_resource($pipe)) {
+                fclose($pipe);
+            }
         }
 
         if (is_resource($this->process)) {
             $status = proc_get_status($this->process);
-            if (($status['running'] ?? false) === true) {
+            if ($status['running']) {
                 proc_terminate($this->process);
             }
 
             proc_close($this->process);
+            $this->process = null;
         }
 
         self::cleanupDirectory($this->workDir);
@@ -144,7 +152,7 @@ final class FakeSmtpServerProcess
 
     private static function cleanupDirectory(string $directory): void
     {
-        foreach (glob($directory.'/*') ?: [] as $path) {
+        foreach (talkingBytesFixtureGlob($directory.'/*') as $path) {
             if (is_file($path)) {
                 unlink($path);
             }
@@ -155,7 +163,11 @@ final class FakeSmtpServerProcess
         }
     }
 
-    /** @return array{certificate:string,privateKey:string} */
+    /**
+     * @return array{certificate:string,privateKey:string}
+     *
+     * @throws \RuntimeException
+     */
     private static function createTlsMaterial(string $directory): array
     {
         $configPath = $directory.'/openssl.cnf';
@@ -184,8 +196,10 @@ CONFIG);
         $options = ['config' => $configPath, 'req_extensions' => 'extensions', 'x509_extensions' => 'extensions'];
         $privateKey = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
         $request = $privateKey === false ? false : openssl_csr_new([], $privateKey, $options);
-        $certificate = $request === false ? false : openssl_csr_sign($request, null, $privateKey, 1, $options, 1);
-        if ($privateKey === false || $request === false || $certificate === false) {
+        $certificate = $privateKey !== false && $request instanceof OpenSSLCertificateSigningRequest
+            ? openssl_csr_sign($request, null, $privateKey, 1, $options, 1)
+            : false;
+        if ($privateKey === false || !$request instanceof OpenSSLCertificateSigningRequest || $certificate === false) {
             throw new RuntimeException('Unable to create fake SMTP TLS certificate.');
         }
 
@@ -361,62 +375,10 @@ file_put_contents($reportPath, json_encode($transcript));
 PHP;
     }
 
-    /**
-     * @param  array<int, resource|null>  $pipes
-     */
-    private static function waitForReadyPort(string $readyPath, mixed $process, array $pipes): int
-    {
-        $deadline = microtime(true) + 5.0;
 
-        while (! is_file($readyPath) && microtime(true) < $deadline) {
-            $status = proc_get_status($process);
-            if (($status['running'] ?? false) !== true) {
-                $stderr = is_resource($pipes[2] ?? null) ? (string) stream_get_contents($pipes[2]) : '';
-                $reportPath = dirname($readyPath).'/report.json';
-                if (is_file($reportPath)) {
-                    $report = json_decode((string) file_get_contents($reportPath), true);
-                    $mismatch = is_array($report['mismatches'] ?? null) ? ($report['mismatches'][0] ?? '') : '';
-                    if (is_string($mismatch) && str_contains($mismatch, 'bind failed')) {
-                        throw new SkippedWithMessageException('TCP socket bind is unavailable in this environment.');
-                    }
-                }
-
-                throw new RuntimeException('Fake SMTP server exited early: '.trim($stderr));
-            }
-
-            usleep(10000);
-        }
-
-        if (! is_file($readyPath)) {
-            throw new RuntimeException('Fake SMTP server did not become ready in time.');
-        }
-
-        while (microtime(true) < $deadline) {
-            $rawReady = file_get_contents($readyPath);
-            if ($rawReady === false || $rawReady === '') {
-                usleep(10000);
-                continue;
-            }
-
-            try {
-                $ready = json_decode($rawReady, true, flags: JSON_THROW_ON_ERROR);
-            } catch (JsonException) {
-                usleep(10000);
-                continue;
-            }
-
-            $port = (int) ($ready['port'] ?? 0);
-            if ($port > 0) {
-                return $port;
-            }
-
-            usleep(10000);
-        }
-
-        throw new RuntimeException('Fake SMTP server reported an invalid port.');
-    }
 }
 
+/** @throws \InvalidArgumentException */
 function smtpRunwireContext(): RuntimeContext
 {
     return RuntimeContext::fromCapabilities(
@@ -434,6 +396,7 @@ function smtpRunwireContext(): RuntimeContext
     );
 }
 
+/** @throws \InvalidArgumentException */
 function smtpMessage(string $text = 'Body'): EmailMessage
 {
     return EmailMessage::new()
@@ -443,6 +406,7 @@ function smtpMessage(string $text = 'Body'): EmailMessage
         ->text($text);
 }
 
+/** @throws \InvalidArgumentException */
 function smtpTransportFor(
     FakeSmtpServerProcess $server,
     SmtpSecurity $security = SmtpSecurity::None,
@@ -742,7 +706,7 @@ it('reports partial success per recipient and preserves metadata', function (): 
     $server->stop();
 
     expect($result->successful)->toBeFalse();
-    expect($result->response)->toBeInstanceOf(EmailDeliveryReport::class);
+    Assert::assertInstanceOf(EmailDeliveryReport::class, $result->response);
     expect($result->response->acceptedRecipients)->toBe(['alice@example.com']);
     expect($result->response->rejectedRecipients)->toHaveKey('bob@example.com');
     expect($result->metadata['partial_success'] ?? null)->toBeTrue();
@@ -887,8 +851,11 @@ it('captures redacted SMTP transcript metadata when enabled', function (): void 
     $server->stop();
 
     expect($result->successful)->toBeTrue();
-    expect($result->metadata['smtp_transcript'] ?? null)->toBeArray();
-    expect(implode("\n", $result->metadata['smtp_transcript'] ?? []))->toContain('C: [REDACTED]');
+    $transcript = $result->metadata['smtp_transcript'] ?? null;
+    Assert::assertIsArray($transcript);
+    $lines = array_filter($transcript, 'is_string');
+    expect($lines)->toHaveCount(count($transcript));
+    expect(implode("\n", $lines))->toContain('C: [REDACTED]');
 });
 
 it('uses sequential MAIL and RCPT flow when PIPELINING is not advertised', function (): void {
@@ -928,7 +895,7 @@ it('streams large attachment payload through smtp DATA flow', function (): void 
     ]);
 
     $stream = fopen('php://temp', 'w+b');
-    expect($stream)->not->toBeFalse();
+    Assert::assertIsResource($stream);
     fwrite($stream, str_repeat('S', 1024 * 1024));
     rewind($stream);
 

@@ -16,6 +16,7 @@ use Infocyph\TalkingBytes\Grpc\Sender\GrpcTransport;
 use Infocyph\TalkingBytes\Grpc\Native\NativeGrpcInvoker;
 use Infocyph\TalkingBytes\Grpc\Native\NativeGrpcResult;
 use Infocyph\TalkingBytes\Grpc\Native\NativeGrpcStreamingInvoker;
+use PHPUnit\Framework\Assert;
 
 it('sends grpc requests successfully and emits lifecycle events', function (): void {
     $events = [];
@@ -112,9 +113,11 @@ it('validates grpc metadata names and values and supports helper accessors', fun
 
 it('maps native grpc invoker contract and propagates deadline and metadata', function (): void {
     $invoker = new class implements NativeGrpcInvoker {
-        /** @var array<string, mixed>|null */
+        /** @var array{method: string, message: mixed, headers: array<string, list<string>>, deadline: float|null}|null */
         public ?array $captured = null;
 
+        /** @throws \InvalidArgumentException */
+        #[\Override]
         public function invoke(
             string $method,
             mixed $message,
@@ -146,17 +149,19 @@ it('maps native grpc invoker contract and propagates deadline and metadata', fun
 
     $result = $client->send($request);
 
+    Assert::assertNotNull($invoker->captured);
+    Assert::assertInstanceOf(GrpcResponse::class, $result->response);
     expect($result->successful)->toBeTrue()
-        ->and($invoker->captured)->toBeArray()
         ->and($invoker->captured['method'])->toBe('/Orders/Create')
         ->and($invoker->captured['headers']['x-request-id'][0])->toBe('req-1')
         ->and($invoker->captured['deadline'])->toBe(1.25)
-        ->and($result->response)->toBeInstanceOf(GrpcResponse::class)
         ->and($result->response->trailers->first('x-trailer'))->toBe('trail-1');
 });
 
 it('supports native grpc streaming for server/client/bidi calls', function (): void {
     $invoker = new class implements NativeGrpcInvoker, NativeGrpcStreamingInvoker {
+        /** @throws \InvalidArgumentException */
+        #[\Override]
         public function bidiStream(
             string $method,
             iterable $messages,
@@ -177,6 +182,8 @@ it('supports native grpc streaming for server/client/bidi calls', function (): v
             return new NativeGrpcResult(GrpcStatus::Ok->value, ['done' => true]);
         }
 
+        /** @throws \InvalidArgumentException */
+        #[\Override]
         public function clientStream(
             string $method,
             iterable $messages,
@@ -196,6 +203,8 @@ it('supports native grpc streaming for server/client/bidi calls', function (): v
             ]);
         }
 
+        /** @throws \InvalidArgumentException */
+        #[\Override]
         public function invoke(
             string $method,
             mixed $message,
@@ -211,6 +220,8 @@ it('supports native grpc streaming for server/client/bidi calls', function (): v
             ]);
         }
 
+        /** @throws \InvalidArgumentException */
+        #[\Override]
         public function serverStream(
             string $method,
             mixed $message,
@@ -261,10 +272,14 @@ it('supports native grpc streaming for server/client/bidi calls', function (): v
         },
     );
 
+    Assert::assertInstanceOf(GrpcResponse::class, $clientResult->response);
+    Assert::assertInstanceOf(GrpcResponse::class, $bidiResult->response);
+    Assert::assertIsArray($clientResult->response->message);
+    Assert::assertIsArray($bidiResult->response->message);
+    Assert::assertIsArray($bidiChunks[0]);
     expect($serverResult->successful)->toBeTrue()
         ->and($clientResult->successful)->toBeTrue()
         ->and($bidiResult->successful)->toBeTrue()
-        ->and($clientResult->response)->toBeInstanceOf(GrpcResponse::class)
         ->and($clientResult->response->message['received'])->toBe(2)
         ->and($bidiResult->response->message['done'])->toBeTrue()
         ->and($serverChunks)->toHaveCount(2)
@@ -288,4 +303,18 @@ it('validates grpc stream request method and deadline', function (): void {
 
     $request = new GrpcStreamRequest('Orders/Stream', [['id' => 1]], deadlineSeconds: 1.5);
     expect($request->deadlineMicros())->toBe(1_500_000);
+});
+
+it('preserves distinct default metadata and explicitly supplied grpc metadata', function (): void {
+    $headers = new \Infocyph\TalkingBytes\Grpc\GrpcMetadata(['x-header' => ['value']]);
+    $default = \Infocyph\TalkingBytes\Grpc\Receiver\GrpcInboundResponse::ok();
+    $explicit = \Infocyph\TalkingBytes\Grpc\Receiver\GrpcInboundResponse::ok(headers: $headers);
+    $native = new \Infocyph\TalkingBytes\Grpc\Native\NativeGrpcResult(0, headers: $headers);
+    $sender = new \Infocyph\TalkingBytes\Grpc\Sender\GrpcResponse(\Infocyph\TalkingBytes\Grpc\GrpcStatus::Ok, null, headers: $headers);
+    expect($default->headers->headers)->toBe([])
+        ->and($default->trailers->headers)->toBe([])
+        ->and($default->headers)->not->toBe($default->trailers)
+        ->and($explicit->headers)->toBe($headers)
+        ->and($native->headers)->toBe($headers)
+        ->and($sender->headers)->toBe($headers);
 });

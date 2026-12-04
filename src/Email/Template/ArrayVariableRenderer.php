@@ -9,6 +9,7 @@ final readonly class ArrayVariableRenderer implements TemplateRendererInterface
     /**
      * @param array<string, scalar|\Stringable|null> $variables
      */
+    #[\Override]
     public function render(string $template, array $variables): string
     {
         $replace = [];

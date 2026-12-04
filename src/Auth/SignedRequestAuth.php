@@ -16,6 +16,8 @@ final readonly class SignedRequestAuth implements AuthenticatorInterface
     /**
      * @param Closure():int $clock
      * @param Closure():string $nonceGenerator
+     *
+     * @throws InvalidArgumentException
      */
     public function __construct(
         private RequestSigner $signer,
@@ -30,6 +32,8 @@ final readonly class SignedRequestAuth implements AuthenticatorInterface
         HeaderBag::assertValidHeaderName($this->nonceHeader);
     }
 
+    /** @throws InvalidArgumentException */
+    #[\Override]
     public function apply(HttpRequest $request): HttpRequest
     {
         $timestampValue = ($this->clock ?? time(...))();
@@ -77,6 +81,7 @@ final readonly class SignedRequestAuth implements AuthenticatorInterface
         return $normalizedPath . '?' . $query;
     }
 
+    /** @throws InvalidArgumentException */
     private function payloadHash(HttpRequest $request): string
     {
         $upload = $request->metadata['_upload_handle'] ?? null;
@@ -108,6 +113,8 @@ final readonly class SignedRequestAuth implements AuthenticatorInterface
 
     /**
      * @param resource $upload
+     *
+     * @throws InvalidArgumentException
      */
     private function uploadHash(HttpRequest $request, mixed $upload): string
     {

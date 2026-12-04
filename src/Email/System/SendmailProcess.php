@@ -48,11 +48,19 @@ final class SendmailProcess
 
     public function __destruct()
     {
-        $this->close();
+        try {
+            $this->close();
+        } catch (Throwable) {
+            // Explicit close reports failures; destruction cannot propagate them.
+        }
     }
 
     /**
      * @param list<string> $command
+     *
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
      */
     public static function start(
         array $command,
@@ -83,7 +91,7 @@ final class SendmailProcess
         }
 
         foreach ($pipes as $pipe) {
-            if (!is_resource($pipe) || stream_set_blocking($pipe, false)) {
+            if (self::configurePipe($pipe)) {
                 continue;
             }
 
@@ -105,6 +113,7 @@ final class SendmailProcess
         );
     }
 
+    /** @throws \InvalidArgumentException */
     public function close(): void
     {
         self::closePipeSet($this->pipes);
@@ -116,14 +125,22 @@ final class SendmailProcess
 
         $process = $this->process;
         $status = proc_get_status($process);
-        if ($status['running']) {
-            $this->terminate();
-        }
 
-        proc_close($process);
-        $this->process = null;
+        try {
+            if ($status['running']) {
+                $this->terminate();
+            }
+        } finally {
+            proc_close($process);
+            $this->process = null;
+        }
     }
 
+    /**
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function finish(): SendmailProcessResult
     {
         $this->closeStdin();
@@ -153,6 +170,11 @@ final class SendmailProcess
         }
     }
 
+    /**
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function write(string $chunk): void
     {
         if ($chunk === '') {
@@ -197,6 +219,11 @@ final class SendmailProcess
                 fclose($pipe);
             }
         }
+    }
+
+    private static function configurePipe(mixed $pipe): bool
+    {
+        return !is_resource($pipe) || stream_set_blocking($pipe, false);
     }
 
     /**
@@ -250,6 +277,11 @@ final class SendmailProcess
         return $buffer . substr($chunk, 0, self::MAX_DIAGNOSTIC_BYTES - strlen($buffer));
     }
 
+    /**
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     */
     private function assertActive(): void
     {
         if ($this->cancellation?->isRequested() === true) {
@@ -293,6 +325,8 @@ final class SendmailProcess
 
     /**
      * @return resource
+     *
+     * @throws RuntimeException
      */
     private function pipe(int $index): mixed
     {
@@ -306,6 +340,8 @@ final class SendmailProcess
 
     /**
      * @return resource
+     *
+     * @throws RuntimeException
      */
     private function requireProcess(): mixed
     {
@@ -333,6 +369,7 @@ final class SendmailProcess
         }
     }
 
+    /** @throws \InvalidArgumentException */
     private function terminate(): void
     {
         if (!is_resource($this->process)) {
@@ -346,11 +383,14 @@ final class SendmailProcess
         }
 
         $this->signal(self::GRACEFUL_SIGNAL);
-        $this->sleeper->milliseconds(self::TERMINATION_GRACE_MS);
 
-        $status = proc_get_status($process);
-        if ($status['running']) {
-            $this->signal(self::FORCE_SIGNAL);
+        try {
+            $this->sleeper->milliseconds(self::TERMINATION_GRACE_MS);
+        } finally {
+            $status = proc_get_status($process);
+            if ($status['running']) {
+                $this->signal(self::FORCE_SIGNAL);
+            }
         }
     }
 }

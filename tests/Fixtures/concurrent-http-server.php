@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
-$scenarioPath = $argv[1] ?? '';
-$readyPath = $argv[2] ?? '';
-$reportPath = $argv[3] ?? '';
+require_once __DIR__ . '/filesystem.php';
+
+$scenarioPath = talkingBytesFixturePath('scenario.json', 'concurrent-http');
+$readyPath = talkingBytesFixturePath('ready.json', 'concurrent-http');
+$reportPath = talkingBytesFixturePath('report.json', 'concurrent-http');
 
 $decoded = json_decode((string) file_get_contents($scenarioPath), true);
 if (!is_array($decoded)) {
@@ -20,7 +22,7 @@ foreach ($decoded as $path => $delayMs) {
 
 $server = stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr);
 if ($server === false) {
-    file_put_contents($reportPath, json_encode(['error' => sprintf('%s (%d)', $errstr, $errno)]));
+    file_put_contents($reportPath, json_encode(['error' => sprintf('%s (%d)', $errstr, $errno)], JSON_THROW_ON_ERROR));
 
     throw new RuntimeException('Unable to bind concurrent HTTP fixture server.');
 }
@@ -33,7 +35,7 @@ if (!is_string($address) || !str_contains($address, ':')) {
     throw new RuntimeException('Unable to resolve concurrent HTTP fixture server address.');
 }
 
-$port = (int) substr(strrchr($address, ':'), 1);
+$port = (int) substr($address, (int) strrpos($address, ':') + 1);
 file_put_contents($readyPath, json_encode(['port' => $port], JSON_THROW_ON_ERROR));
 
 $startedAt = microtime(true);
@@ -98,8 +100,8 @@ while ($completed < $expected && microtime(true) < $deadline) {
         $delayMs = $delays[$path] ?? 0;
 
         $clients[$id]['path'] = $path;
-        $clients[$id]['due'] = microtime(true) + ($delayMs / 1000);
-        $requestTimes[$path] = (int) round((microtime(true) - $startedAt) * 1000);
+        $clients[$id]['due'] = microtime(true) + ((float) $delayMs / 1000.0);
+        $requestTimes[$path] = (int) round((microtime(true) - $startedAt) * 1000.0);
     }
 
     $now = microtime(true);

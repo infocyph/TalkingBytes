@@ -14,7 +14,15 @@ use Infocyph\TalkingBytes\Email\Enum\DkimAlgorithm;
 use Infocyph\TalkingBytes\Email\System\RawEmailBuilder;
 use Infocyph\TalkingBytes\Email\Testing\FakeEmailTransport;
 use Infocyph\TalkingBytes\Email\Transport\DkimSigningTransport;
+use PHPUnit\Framework\Assert;
 
+require_once __DIR__ . '/Fixtures/openssl.php';
+
+/**
+ * @return array{string, string}
+ *
+ * @throws \RuntimeException
+ */
 function dkimBuildKeyPair(): array
 {
     $configPath = sys_get_temp_dir().'/tb-openssl-'.bin2hex(random_bytes(6)).'.cnf';
@@ -51,7 +59,9 @@ function dkimBuildKeyPair(): array
 
     unlink($configPath);
 
-    return [$privateKey, $details['key']];
+    $privateKey = talkingBytesOpenSslOutput($privateKey);
+
+    return [$privateKey, talkingBytesOpenSslOutput($details['key'])];
 }
 
 /**
@@ -66,7 +76,7 @@ function dkimParseTags(string $value): array
             continue;
         }
 
-        [$name, $tagValue] = explode('=', $part, 2);
+        [$name, $tagValue] = array_pad(explode('=', $part, 2), 2, '');
         $tags[trim($name)] = trim($tagValue);
     }
 
@@ -87,9 +97,9 @@ function dkimUnfoldedHeaders(string $headers): array
         }
 
         if (($line[0] ?? '') === ' ' || ($line[0] ?? '') === "\t") {
-            $last = array_key_last($result);
-            if ($last !== null) {
-                $result[$last] .= ' '.ltrim($line);
+            $previous = array_pop($result);
+            if ($previous !== null) {
+                $result[] = $previous . ' '.ltrim($line);
             }
 
             continue;
@@ -149,18 +159,18 @@ it('generates a verifiable DKIM signature and matching body hash', function (): 
 
     foreach ($signedHeaders as $headerName) {
         $value = dkimFindHeaderValue($raw->headers, $headerName);
-        expect($value)->not->toBeNull();
+        Assert::assertNotNull($value);
 
-        $canonicalized[] = $canonicalizer->canonicalizeHeader($headerName, (string) $value);
+        $canonicalized[] = $canonicalizer->canonicalizeHeader($headerName, $value);
     }
 
     $withoutSignatureValue = preg_replace('/\bb=[^;]*/', 'b=', $headerValue, 1);
-    expect($withoutSignatureValue)->not->toBeNull();
-    $canonicalized[] = $canonicalizer->canonicalizeHeader('dkim-signature', (string) $withoutSignatureValue);
+    Assert::assertNotNull($withoutSignatureValue);
+    $canonicalized[] = $canonicalizer->canonicalizeHeader('dkim-signature', $withoutSignatureValue);
 
     $verificationPayload = implode("\r\n", $canonicalized);
     $signatureBinary = base64_decode($tags['b'], true);
-    expect($signatureBinary)->not->toBeFalse();
+    Assert::assertIsString($signatureBinary);
 
     $verified = openssl_verify($verificationPayload, $signatureBinary, $publicKey, OPENSSL_ALGO_SHA256);
     expect($verified)->toBe(1);
@@ -277,7 +287,7 @@ function dkimBuildIndependentRsaSignature(
             if (isset($used[$index]) || !str_contains($headerLines[$index], ':')) {
                 continue;
             }
-            [$name, $headerValue] = explode(':', $headerLines[$index], 2);
+            [$name, $headerValue] = array_pad(explode(':', $headerLines[$index], 2), 2, '');
             if (strtolower(trim($name)) !== strtolower($wanted)) {
                 continue;
             }
@@ -296,6 +306,7 @@ function dkimBuildIndependentRsaSignature(
     $input = implode("\r\n", $canonicalized);
     $signature = '';
     expect(openssl_sign($input, $signature, $privateKey, OPENSSL_ALGO_SHA256))->toBeTrue();
+    $signature = talkingBytesOpenSslOutput($signature);
 
     return 'DKIM-Signature: ' . $value . base64_encode($signature);
 }
@@ -326,16 +337,16 @@ it('signs ed25519 dkim over the sha256 digest and verifies independently', funct
 
     foreach (array_filter(array_map('trim', explode(':', strtolower($tags['h'])))) as $headerName) {
         $value = dkimFindHeaderValue($raw->headers, $headerName);
-        expect($value)->not->toBeNull();
-        $canonicalized[] = $canonicalizer->canonicalizeHeader($headerName, (string) $value);
+        Assert::assertNotNull($value);
+        $canonicalized[] = $canonicalizer->canonicalizeHeader($headerName, $value);
     }
 
     $withoutSignature = preg_replace('/\bb=[^;]*/', 'b=', $headerValue, 1);
-    expect($withoutSignature)->toBeString();
-    $canonicalized[] = $canonicalizer->canonicalizeHeader('dkim-signature', (string) $withoutSignature);
+    Assert::assertIsString($withoutSignature);
+    $canonicalized[] = $canonicalizer->canonicalizeHeader('dkim-signature', $withoutSignature);
     $input = implode("\r\n", $canonicalized);
     $signature = base64_decode($tags['b'], true);
-    if (!is_string($signature)) {
+    if (!is_string($signature) || $signature === '') {
         throw new RuntimeException('Generated Ed25519 DKIM signature was not valid base64.');
     }
 

@@ -12,6 +12,7 @@ use Throwable;
 
 final class CurlHandleConfigurator
 {
+    /** @throws \Throwable */
     public function configure(
         \CurlHandle $handle,
         HttpRequest $request,
@@ -33,9 +34,8 @@ final class CurlHandleConfigurator
             $this->applyTimeouts($handle, $resolvedRequest);
             $this->setOption($handle, CURLOPT_SSL_VERIFYPEER, $resolvedRequest->options->verifyPeer, 'Unable to configure cURL TLS peer verification.');
             $this->setOption($handle, CURLOPT_SSL_VERIFYHOST, $resolvedRequest->options->verifyHost ? 2 : 0, 'Unable to configure cURL TLS host verification.');
-            if ($pinnedResolution !== null) {
-                $this->setOption($handle, CURLOPT_RESOLVE, [$pinnedResolution], 'Unable to pin the validated cURL DNS resolution.');
-            }
+            $this->applyPinnedResolution($handle, $pinnedResolution);
+            $this->applyPeerBinding($handle, $resolvedRequest, $pinnedResolution);
 
             if (($resolvedRequest->metadata['security_block_private_networks'] ?? false) === true) {
                 $this->setOption($handle, CURLOPT_PROXY, '', 'Unable to disable inherited cURL proxy.');
@@ -112,6 +112,11 @@ final class CurlHandleConfigurator
         return $seconds * 1000;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
     private function applyBodyAndContentType(HttpRequest $request, \CurlHandle $handle): HttpRequest
     {
         if (isset($request->metadata['upload_file_path']) || isset($request->metadata['upload_stream'])) {
@@ -161,6 +166,38 @@ final class CurlHandleConfigurator
         ]);
     }
 
+    /** @throws InvalidArgumentException */
+    private function applyPeerBinding(\CurlHandle $handle, HttpRequest $request, ?string $pinnedResolution): void
+    {
+        if (($request->metadata['security_block_private_networks'] ?? false) !== true) {
+            return;
+        }
+        if (!defined('CURLOPT_PREREQFUNCTION') || !defined('CURL_PREREQFUNC_OK') || !defined('CURL_PREREQFUNC_ABORT')) {
+            throw new InvalidArgumentException('Strict HTTP peer verification requires cURL prerequisite callback support.');
+        }
+
+        $url = $request->buildUrl();
+        $callback = static function (\CurlHandle $curlHandle, string $peer, string $localIp, int $port, int $localPort) use ($url, $pinnedResolution): int {
+            unset($curlHandle, $localIp, $localPort);
+
+            return RequestSecurityGuard::matchesPeer($url, $pinnedResolution, $peer, $port)
+                ? CURL_PREREQFUNC_OK
+                : CURL_PREREQFUNC_ABORT;
+        };
+        if (!curl_setopt($handle, CURLOPT_PREREQFUNCTION, $callback)) {
+            throw new InvalidArgumentException('Unable to configure strict HTTP peer verification.');
+        }
+    }
+
+    /** @throws InvalidArgumentException */
+    private function applyPinnedResolution(\CurlHandle $handle, ?string $pinnedResolution): void
+    {
+        if ($pinnedResolution !== null && !curl_setopt($handle, CURLOPT_RESOLVE, [$pinnedResolution])) {
+            throw new InvalidArgumentException('Unable to pin the validated cURL DNS resolution.');
+        }
+    }
+
+    /** @throws InvalidArgumentException */
     private function applyTimeouts(\CurlHandle $handle, HttpRequest $request): void
     {
         $deadline = $request->operationDeadline();
@@ -182,6 +219,11 @@ final class CurlHandleConfigurator
         $this->setOption($handle, CURLOPT_CONNECTTIMEOUT_MS, $connectTimeoutMs, 'Unable to configure cURL connection timeout.');
     }
 
+    /**
+     * @throws InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
     private function applyUpload(HttpRequest $request, \CurlHandle $handle): HttpRequest
     {
         $uploadPath = $request->metadata['upload_file_path'] ?? null;
@@ -230,7 +272,11 @@ final class CurlHandleConfigurator
         ]);
     }
 
-    /** @return resource */
+    /**
+     * @return resource
+     *
+     * @throws InvalidArgumentException
+     */
     private function openUploadResource(HttpRequest $request, mixed $uploadPath, mixed $uploadStream): mixed
     {
         if (is_string($uploadPath)) {
@@ -252,6 +298,8 @@ final class CurlHandleConfigurator
     /**
      * @param resource $resource
      * @return resource
+     *
+     * @throws InvalidArgumentException
      */
     private function rewindUploadResource(HttpRequest $request, mixed $resource): mixed
     {
@@ -263,6 +311,7 @@ final class CurlHandleConfigurator
         return $resource;
     }
 
+    /** @throws InvalidArgumentException */
     private function setOption(\CurlHandle $handle, int $option, mixed $value, string $error): void
     {
         if (!curl_setopt($handle, $option, $value)) {
@@ -270,6 +319,7 @@ final class CurlHandleConfigurator
         }
     }
 
+    /** @throws InvalidArgumentException */
     private function setOptionalStringOption(\CurlHandle $handle, int $option, ?string $value): void
     {
         if ($value === null || $value === '') {
@@ -279,6 +329,7 @@ final class CurlHandleConfigurator
         $this->setOption($handle, $option, $value, 'Unable to configure an optional cURL string option.');
     }
 
+    /** @throws InvalidArgumentException */
     private function setRequiredStringOption(\CurlHandle $handle, int $option, string $value, string $error): void
     {
         if ($value === '') {

@@ -16,6 +16,7 @@ final class CachedDkimPublicKeyResolver implements DkimPublicKeyResolver
      */
     private array $cache = [];
 
+    /** @throws \InvalidArgumentException */
     public function __construct(
         private readonly DkimPublicKeyResolver $inner,
         private readonly int $positiveTtlSeconds = 3600,
@@ -29,11 +30,13 @@ final class CachedDkimPublicKeyResolver implements DkimPublicKeyResolver
         $this->clock = $clock ?? Clock::system();
     }
 
+    /** @throws \InvalidArgumentException */
+    #[\Override]
     public function resolve(string $domain, string $selector): ?string
     {
         $key = strtolower(sprintf('%s._domainkey.%s', trim($selector), trim($domain)));
 
-        $now = $this->clock->timestamp();
+        $now = $this->clock->monotonic();
         $cached = $this->cache[$key] ?? null;
         if ($cached !== null && $cached['expiresAt'] > $now) {
             return $cached['value'];
@@ -46,7 +49,7 @@ final class CachedDkimPublicKeyResolver implements DkimPublicKeyResolver
 
         $value = $this->inner->resolve($domain, $selector);
         $ttl = $value === null ? $this->negativeTtlSeconds : $this->positiveTtlSeconds;
-        $this->cache[$key] = ['value' => $value, 'expiresAt' => $now + $ttl];
+        $this->cache[$key] = ['value' => $value, 'expiresAt' => $now + (float) $ttl];
 
         return $value;
     }

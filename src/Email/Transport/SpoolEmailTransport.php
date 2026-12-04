@@ -25,6 +25,14 @@ final class SpoolEmailTransport extends AbstractRawEmailTransport implements Ema
         );
     }
 
+    /**
+     * @throws \LogicException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
+    #[\Override]
     public function send(EmailMessage $message): CommunicationResult
     {
         $message = $message->prepare();
@@ -51,6 +59,7 @@ final class SpoolEmailTransport extends AbstractRawEmailTransport implements Ema
         ]);
     }
 
+    /** @throws RuntimeException */
     private function ensureWritableDirectory(string $directory): void
     {
         if (!is_dir($directory) && !mkdir($directory, 0700, true) && !is_dir($directory)) {
@@ -62,6 +71,7 @@ final class SpoolEmailTransport extends AbstractRawEmailTransport implements Ema
         }
     }
 
+    /** @throws RuntimeException */
     private function finalizeEmailFile(string $tempPath, string $finalPath): void
     {
         if (rename($tempPath, $finalPath)) {
@@ -82,6 +92,12 @@ final class SpoolEmailTransport extends AbstractRawEmailTransport implements Ema
 
     /**
      * @return array{path:string,metadataError:?string,sizeBytes:int}
+     *
+     * @throws RuntimeException
+     *
+     * @throws \LogicException
+     *
+     * @throws \Throwable
      */
     private function spool(EmailMessage $message): array
     {
@@ -92,13 +108,7 @@ final class SpoolEmailTransport extends AbstractRawEmailTransport implements Ema
         $finalPath = sprintf('%s/%s.eml', $directory, $id);
         $tempPath = sprintf('%s/.%s.tmp', $directory, $id);
 
-        try {
-            $sizeBytes = $this->writeTempFile($tempPath, $message);
-        } catch (RuntimeException $exception) {
-            $this->removeFileIfExists($tempPath);
-
-            throw $exception;
-        }
+        $sizeBytes = $this->writeTempFile($tempPath, $message);
 
         $this->finalizeEmailFile($tempPath, $finalPath);
 
@@ -114,6 +124,7 @@ final class SpoolEmailTransport extends AbstractRawEmailTransport implements Ema
         return ['path' => $finalPath, 'metadataError' => $metadataError, 'sizeBytes' => $sizeBytes];
     }
 
+    /** @throws RuntimeException */
     private function writeMetadata(string $directory, string $id, EmailMessage $message, int $sizeBytes): void
     {
         $metadataPath = sprintf('%s/%s.json', $directory, $id);
@@ -138,6 +149,8 @@ final class SpoolEmailTransport extends AbstractRawEmailTransport implements Ema
 
     /**
      * @param resource $stream
+     *
+     * @throws RuntimeException
      */
     private function writeStreamChunk($stream, string $chunk): void
     {
@@ -154,22 +167,34 @@ final class SpoolEmailTransport extends AbstractRawEmailTransport implements Ema
         }
     }
 
+    /**
+     * @throws RuntimeException
+     *
+     * @throws \LogicException
+     *
+     * @throws \Throwable
+     */
     private function writeTempFile(string $tempPath, EmailMessage $message): int
     {
-        $stream = fopen($tempPath, 'w+b');
+        set_error_handler(static fn(): bool => true, E_WARNING);
+
+        try {
+            $stream = fopen($tempPath, 'x+b');
+        } finally {
+            restore_error_handler();
+        }
         if (!is_resource($stream)) {
             throw new RuntimeException(sprintf('Unable to open spool temp file for writing: %s', $tempPath));
         }
-        chmod($tempPath, 0600);
-
-        if (!flock($stream, LOCK_EX)) {
-            fclose($stream);
-
-            throw new RuntimeException(sprintf('Unable to lock spool temp file: %s', $tempPath));
-        }
+        $complete = false;
 
         try {
-            return $this->rawEmailBuilder->buildToStream(
+            chmod($tempPath, 0600);
+            if (!flock($stream, LOCK_EX)) {
+                throw new RuntimeException(sprintf('Unable to lock spool temp file: %s', $tempPath));
+            }
+
+            $size = $this->rawEmailBuilder->buildToStream(
                 $message,
                 function (string $chunk) use ($stream): void {
                     $this->writeStreamChunk($stream, $chunk);
@@ -177,9 +202,15 @@ final class SpoolEmailTransport extends AbstractRawEmailTransport implements Ema
                 includeSubject: true,
                 maxBytes: $this->config->maxMessageBytes,
             );
+            $complete = true;
+
+            return $size;
         } finally {
             flock($stream, LOCK_UN);
             fclose($stream);
+            if (!$complete) {
+                $this->removeFileIfExists($tempPath);
+            }
         }
     }
 }

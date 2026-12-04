@@ -20,6 +20,11 @@ final readonly class DkimSigner
         $this->clock = $clock ?? Clock::system();
     }
 
+    /**
+     * @throws DkimException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function buildSignatureHeader(string $headers, string $body, DkimConfig $config): string
     {
         $bodyHash = base64_encode(hash(
@@ -78,6 +83,16 @@ final readonly class DkimSigner
         return 'DKIM-Signature: ' . $dkimWithoutSignature . $signature;
     }
 
+    /** @throws DkimException */
+    private static function encodeSignature(mixed $signature): string
+    {
+        if (!is_string($signature)) {
+            throw new DkimException('DKIM signer produced a non-string signature.');
+        }
+
+        return base64_encode($signature);
+    }
+
     /**
      * @return array<string, list<array{name:string,value:string}>>
      */
@@ -90,7 +105,7 @@ final readonly class DkimSigner
                 continue;
             }
 
-            [$name, $value] = explode(':', $line, 2);
+            [$name, $value] = array_pad(explode(':', $line, 2), 2, '');
             $normalizedName = strtolower(trim($name));
 
             if (!array_key_exists($normalizedName, $parsed)) {
@@ -109,9 +124,9 @@ final readonly class DkimSigner
         $fields = [];
         foreach (preg_split('/\r\n/', $headers) ?: [] as $line) {
             if (($line[0] ?? '') === ' ' || ($line[0] ?? '') === "\t") {
-                $index = array_key_last($fields);
-                if ($index !== null) {
-                    $fields[$index] .= "\r\n" . $line;
+                $previous = array_pop($fields);
+                if ($previous !== null) {
+                    $fields[] = $previous . "\r\n" . $line;
                 }
 
                 continue;
@@ -122,6 +137,7 @@ final readonly class DkimSigner
         return $fields;
     }
 
+    /** @throws DkimException */
     private function sign(string $input, DkimConfig $config): string
     {
         if ($config->algorithm === DkimAlgorithm::Ed25519Sha256) {
@@ -141,13 +157,10 @@ final readonly class DkimSigner
             throw new DkimException('Failed to generate DKIM signature.');
         }
 
-        if (!is_string($signature)) {
-            throw new DkimException('DKIM signer produced a non-string signature.');
-        }
-
-        return base64_encode($signature);
+        return self::encodeSignature($signature);
     }
 
+    /** @throws DkimException */
     private function signEd25519(string $input, string $encodedKey): string
     {
         $key = base64_decode(trim($encodedKey), true);

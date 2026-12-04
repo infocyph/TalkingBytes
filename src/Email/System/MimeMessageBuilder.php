@@ -12,6 +12,13 @@ final readonly class MimeMessageBuilder
 {
     public function __construct(private AttachmentEncoder $attachmentEncoder = new AttachmentEncoder()) {}
 
+    /**
+     * @throws \LogicException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
+     *
+     * @throws \RuntimeException
+     */
     public function build(EmailMessage $message): MimeMessage
     {
         $message = $message->prepare();
@@ -36,6 +43,8 @@ final readonly class MimeMessageBuilder
 
     /**
      * @param callable(string):void $write
+     *
+     * @throws \LogicException
      */
     public function buildToStream(EmailMessage $message, callable $write): MimeMessage
     {
@@ -69,6 +78,7 @@ final readonly class MimeMessageBuilder
         return new MimeMessage($streamState['contentType'], '', $streamState['encoding']);
     }
 
+    /** @throws \LogicException */
     private function buildBodyPart(
         EmailMessage $message,
         string $textBody,
@@ -191,6 +201,12 @@ final readonly class MimeMessageBuilder
 
     /**
      * @param list<EmailAttachment> $attachments
+     *
+     * @throws \LogicException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
+     *
+     * @throws \RuntimeException
      */
     private function wrapMultipart(
         EmailMessage $message,
@@ -222,6 +238,8 @@ final readonly class MimeMessageBuilder
      * @param array{contentType:string,encoding:?ContentTransferEncoding,writer:callable(callable(string):void):void} $state
      * @param list<EmailAttachment> $attachments
      * @return array{contentType:string,encoding:?ContentTransferEncoding,writer:callable(callable(string):void):void}
+     *
+     * @throws \LogicException
      */
     private function wrapStreamState(
         EmailMessage $message,

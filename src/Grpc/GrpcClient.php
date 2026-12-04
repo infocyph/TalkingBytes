@@ -6,7 +6,6 @@ namespace Infocyph\TalkingBytes\Grpc;
 
 use Infocyph\TalkingBytes\Core\Event\BestEffortEventDispatcher;
 use Infocyph\TalkingBytes\Core\Event\EventDispatcher;
-use Infocyph\TalkingBytes\Core\Event\NullEventDispatcher;
 use Infocyph\TalkingBytes\Core\Result\CommunicationResult;
 use Infocyph\TalkingBytes\Core\Support\CancellationSignal;
 use Infocyph\TalkingBytes\Core\Support\Clock;
@@ -49,7 +48,7 @@ final readonly class GrpcClient
         private ?OperationDeadline $operationDeadline = null,
     ) {
         $this->pipeline = new GrpcPipeline($transport, $middlewares);
-        $this->events = new BestEffortEventDispatcher($events ?? new NullEventDispatcher());
+        $this->events = BestEffortEventDispatcher::wrap($events);
         $this->clock = $clock ?? Clock::system();
     }
 
@@ -63,6 +62,10 @@ final readonly class GrpcClient
 
     /**
      * @param array<string, string> $methodMap
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \ReflectionException
      */
     public static function usingGeneratedStub(
         object $stubClient,
@@ -121,6 +124,8 @@ final readonly class GrpcClient
     /**
      * @param iterable<mixed> $messages
      * @param array<string, mixed> $metadata
+     *
+     * @throws \InvalidArgumentException
      */
     public function bidiStream(
         string $method,
@@ -136,6 +141,8 @@ final readonly class GrpcClient
     /**
      * @param iterable<mixed> $messages
      * @param array<string, mixed> $metadata
+     *
+     * @throws \InvalidArgumentException
      */
     public function clientStream(
         string $method,
@@ -147,6 +154,7 @@ final readonly class GrpcClient
         return $this->runOutboundStream('client', $method, $messages, $headers, $deadlineSeconds, $metadata);
     }
 
+    /** @throws \InvalidArgumentException */
     public function send(GrpcRequest $request): CommunicationResult
     {
         if ($this->cancellation?->isRequested() === true) {
@@ -170,6 +178,8 @@ final readonly class GrpcClient
 
     /**
      * @param callable(mixed):void $onMessage
+     *
+     * @throws \InvalidArgumentException
      */
     public function serverStream(GrpcRequest $request, callable $onMessage): CommunicationResult
     {
@@ -280,6 +290,7 @@ final readonly class GrpcClient
         return $this->withMiddleware(new RetryMiddleware($policy, $cancellation, $this->clock, $sleeper));
     }
 
+    /** @throws \InvalidArgumentException */
     private function boundedDeadlineSeconds(?float $callerDeadline): ?float
     {
         if ($this->operationDeadline === null) {
@@ -294,6 +305,7 @@ final readonly class GrpcClient
         return $callerDeadline === null ? $remaining : min($callerDeadline, $remaining);
     }
 
+    /** @throws \InvalidArgumentException */
     private function boundedRequest(GrpcRequest $request): ?GrpcRequest
     {
         $deadline = $this->boundedDeadlineSeconds($request->deadlineSeconds);
@@ -352,6 +364,8 @@ final readonly class GrpcClient
      * @param iterable<mixed> $messages
      * @param array<string, mixed> $metadata
      * @param null|callable(mixed):void $onMessage
+     *
+     * @throws \InvalidArgumentException
      */
     private function runOutboundStream(
         string $streamType,
@@ -377,7 +391,9 @@ final readonly class GrpcClient
                     method: $request->method,
                     messages: $request->messages,
                     headers: $request->headers,
-                    onMessage: $onMessage ?? static function (mixed $message): void {},
+                    onMessage: $onMessage ?? static function (mixed $message): void {
+                        unset($message);
+                    },
                     deadlineSeconds: $request->deadlineSeconds,
                 ),
                 'client' => $invoker->clientStream(
@@ -393,6 +409,8 @@ final readonly class GrpcClient
 
     /**
      * @param callable(NativeGrpcStreamingInvoker):NativeGrpcResult $execute
+     *
+     * @throws \InvalidArgumentException
      */
     private function runStream(string $streamType, string $method, callable $execute): CommunicationResult
     {
@@ -420,7 +438,7 @@ final readonly class GrpcClient
         try {
             $native = $execute($this->streamingInvoker);
         } catch (Throwable $exception) {
-            $durationMs = (int) (($this->clock->monotonic() - $startedAt) * 1000);
+            $durationMs = (int) (($this->clock->monotonic() - $startedAt) * 1000.0);
             $this->events->dispatch('grpc.stream.failed', [
                 'transport' => 'grpc',
                 'type' => $streamType,
@@ -458,7 +476,7 @@ final readonly class GrpcClient
             return $this->deadlineExceeded($streamType);
         }
 
-        $durationMs = (int) (($this->clock->monotonic() - $startedAt) * 1000);
+        $durationMs = (int) (($this->clock->monotonic() - $startedAt) * 1000.0);
         $response = new GrpcResponse(
             status: GrpcStatus::fromCode($native->statusCode),
             message: $native->message,

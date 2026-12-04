@@ -6,8 +6,10 @@ Required extensions
 
 From ``composer.json``:
 
+- ``ext-ctype``
 - ``ext-curl``
 - ``ext-fileinfo``
+- ``ext-filter``
 - ``ext-openssl``
 
 Suggested extensions/packages
@@ -15,6 +17,7 @@ Suggested extensions/packages
 
 - ``ext-grpc`` for native gRPC transport
 - ``grpc/grpc`` for generated PHP gRPC clients
+- ``infocyph/runwire`` for optional host-runtime binding (supported 4.0.1+ 4.x)
 - ``ext-mbstring`` for robust charset conversion
 - ``ext-posix`` for best-effort Unix sendmail process-group cleanup
 - ``ext-iconv`` as charset fallback when mbstring is unavailable
@@ -39,6 +42,9 @@ Optional capabilities are selected lazily.
 - generated/native gRPC adapters are not probed by unrelated HTTP, webhook, or
   email graphs.
 - IMAP helper fallbacks are evaluated only by mailbox code that needs them.
+- MIME headers remain parseable without iconv. Encoded words use the available
+  charset converter; when neither iconv nor mbstring can convert a charset,
+  the decoded source bytes are preserved.
 - POSIX sendmail process-group hardening is opportunistic; the portable direct
   child termination path remains available when POSIX functions are absent.
 

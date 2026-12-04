@@ -8,6 +8,7 @@ use InvalidArgumentException;
 
 final readonly class SmtpCredentials
 {
+    /** @throws InvalidArgumentException */
     public function __construct(
         #[\SensitiveParameter]
         public string $username,
@@ -28,6 +29,8 @@ final readonly class SmtpCredentials
 
     /**
      * @param array<string, mixed> $config
+     *
+     * @throws \InvalidArgumentException
      */
     public static function fromArray(array $config): self
     {

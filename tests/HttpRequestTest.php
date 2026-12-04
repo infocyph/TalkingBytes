@@ -6,6 +6,7 @@ use Infocyph\TalkingBytes\Http\HttpClient;
 use Infocyph\TalkingBytes\Http\HttpClientConfig;
 use Infocyph\TalkingBytes\Http\HttpRequest;
 use Infocyph\TalkingBytes\Http\Options\CurlOptions;
+use Infocyph\TalkingBytes\Http\Support\HeaderBag;
 use Infocyph\TalkingBytes\Http\Transport\CurlTransport;
 
 it('builds http request with query and auth', function (): void {
@@ -221,4 +222,20 @@ it('validates response header budgets upfront', function (): void {
 
     expect(fn() => new CurlOptions(maxResponseHeaderCount: 0))
         ->toThrow(InvalidArgumentException::class, 'maxResponseHeaderCount must be greater than 0');
+});
+
+it('validates immutable header replacements at the constructor boundary', function (): void {
+    $original = new HeaderBag(['X-First' => 'original', 'X-Last' => 'last']);
+    $updated = $original->with(' x-FIRST ', ['one', 'two']);
+
+    expect($original->all())->toBe(['X-First' => 'original', 'X-Last' => 'last'])
+        ->and($updated->all())->toBe(['X-First' => ['one', 'two'], 'X-Last' => 'last'])
+        ->and($updated->toCurlHeaders())->toBe(['X-First: one', 'X-First: two', 'X-Last: last']);
+
+    expect(fn() => $original->with('Bad Header', 'value'))
+        ->toThrow(InvalidArgumentException::class, 'Invalid HTTP header name');
+    expect(fn() => $original->with('X-First', "value\r\nX-Injected: yes"))
+        ->toThrow(InvalidArgumentException::class, 'HTTP header value must not contain CRLF');
+    expect(fn() => $original->with('X-First', ['valid', "bad\x00value"]))
+        ->toThrow(InvalidArgumentException::class, 'HTTP header value contains invalid control characters');
 });

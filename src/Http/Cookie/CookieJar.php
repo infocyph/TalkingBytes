@@ -18,6 +18,8 @@ final class CookieJar
 
     /**
      * @param list<string> $allowedParentDomains
+     *
+     * @throws InvalidArgumentException
      */
     public function __construct(
         private readonly int $maxCookies = 3000,
@@ -47,6 +49,7 @@ final class CookieJar
         return $this->cookies;
     }
 
+    /** @throws InvalidArgumentException */
     public function applyToRequest(HttpRequest $request): HttpRequest
     {
         $context = $this->requestContext($request->buildUrl());
@@ -160,14 +163,16 @@ final class CookieJar
         if (!str_contains($segment, '=')) {
             $attribute = strtolower($segment);
 
-            return match ($attribute) {
-                'secure' => [...$attributes, 'secure' => true],
-                'httponly' => [...$attributes, 'httpOnly' => true],
-                default => $attributes,
-            };
+            if ($attribute === 'secure') {
+                $attributes['secure'] = true;
+            } elseif ($attribute === 'httponly') {
+                $attributes['httpOnly'] = true;
+            }
+
+            return $attributes;
         }
 
-        [$attributeName, $attributeValue] = explode('=', $segment, 2);
+        [$attributeName, $attributeValue] = array_pad(explode('=', $segment, 2), 2, '');
         $attributeName = strtolower(trim($attributeName));
         $attributeValue = trim($attributeValue, " \t\n\r\0\x0B\"");
 
@@ -208,11 +213,10 @@ final class CookieJar
             return $attributes;
         }
 
-        return [
-            ...$attributes,
-            'domain' => rtrim(ltrim(strtolower($value), '.'), '.'),
-            'hostOnly' => false,
-        ];
+        $attributes['domain'] = rtrim(ltrim(strtolower($value), '.'), '.');
+        $attributes['hostOnly'] = false;
+
+        return $attributes;
     }
 
     /**
@@ -241,10 +245,9 @@ final class CookieJar
             return $attributes;
         }
 
-        return [
-            ...$attributes,
-            'expiresAt' => $this->parseExpires($value),
-        ];
+        $attributes['expiresAt'] = $this->parseExpires($value);
+
+        return $attributes;
     }
 
     /**
@@ -274,11 +277,10 @@ final class CookieJar
             return $attributes;
         }
 
-        return [
-            ...$attributes,
-            'expiresAt' => new DateTimeImmutable()->modify(sprintf('%+d seconds', $maxAge)),
-            'maxAgeApplied' => true,
-        ];
+        $attributes['expiresAt'] = new DateTimeImmutable()->modify(sprintf('%+d seconds', $maxAge));
+        $attributes['maxAgeApplied'] = true;
+
+        return $attributes;
     }
 
     /**
@@ -307,10 +309,9 @@ final class CookieJar
             return $attributes;
         }
 
-        return [
-            ...$attributes,
-            'path' => str_starts_with($value, '/') ? $value : '/' . $value,
-        ];
+        $attributes['path'] = str_starts_with($value, '/') ? $value : '/' . $value;
+
+        return $attributes;
     }
 
     private function defaultPath(string $requestPath): string
@@ -379,7 +380,7 @@ final class CookieJar
                     continue;
                 }
 
-                [$name, $value] = explode('=', $segment, 2);
+                [$name, $value] = array_pad(explode('=', $segment, 2), 2, '');
                 $name = trim($name);
                 if ($name === '') {
                     continue;
@@ -424,7 +425,7 @@ final class CookieJar
             return null;
         }
 
-        [$name, $value] = explode('=', $nameValue, 2);
+        [$name, $value] = array_pad(explode('=', $nameValue, 2), 2, '');
         $name = trim($name);
         if ($name === '') {
             return null;
@@ -494,12 +495,12 @@ final class CookieJar
             return null;
         }
 
-        $host = strtolower((string) ($parts['host'] ?? ''));
+        $host = strtolower($parts['host'] ?? '');
         if ($host === '') {
             return null;
         }
 
-        $path = (string) ($parts['path'] ?? '/');
+        $path = ($parts['path'] ?? '/');
         if ($path === '') {
             $path = '/';
         }
@@ -507,7 +508,7 @@ final class CookieJar
         return [
             'host' => $host,
             'path' => $path,
-            'secure' => strtolower((string) ($parts['scheme'] ?? 'http')) === 'https',
+            'secure' => strtolower($parts['scheme'] ?? 'http') === 'https',
         ];
     }
 

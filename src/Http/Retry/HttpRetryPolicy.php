@@ -21,6 +21,8 @@ final readonly class HttpRetryPolicy implements RetryPolicy
 
     /**
      * @param list<int> $retryStatuses
+     *
+     * @throws InvalidArgumentException
      */
     public function __construct(
         private int $maxAttempts = 3,
@@ -48,6 +50,7 @@ final readonly class HttpRetryPolicy implements RetryPolicy
         $this->retryStatuses = $mapped;
     }
 
+    /** @throws \InvalidArgumentException */
     public static function standard(int $attempts = 3, int $baseDelayMs = 250, int $maxRetryAfterSeconds = 30): self
     {
         return new self(
@@ -59,6 +62,8 @@ final readonly class HttpRetryPolicy implements RetryPolicy
         );
     }
 
+    /** @throws \InvalidArgumentException */
+    #[\Override]
     public function decide(RetryContext $context): RetryDecision
     {
         if ($context->attempt >= $this->maxAttempts) {

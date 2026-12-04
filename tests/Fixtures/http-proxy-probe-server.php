@@ -2,7 +2,13 @@
 
 declare(strict_types=1);
 
-/** @param array<string, int> $state */
+require_once __DIR__ . '/filesystem.php';
+
+/**
+ * @param array<string, int> $state
+ *
+ * @throws \RuntimeException
+ */
 function publishProxyProbeState(string $path, array $state): void
 {
     $payload = json_encode($state, JSON_THROW_ON_ERROR);
@@ -12,8 +18,8 @@ function publishProxyProbeState(string $path, array $state): void
     }
 }
 
-$readyPath = $argv[1] ?? '';
-$reportPath = $argv[2] ?? '';
+$readyPath = talkingBytesFixturePath('ready.json', 'proxy');
+$reportPath = talkingBytesFixturePath('report.json', 'proxy');
 
 $server = stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr);
 if ($server === false) {
@@ -27,7 +33,7 @@ if (!is_string($address) || !str_contains($address, ':')) {
 
     throw new RuntimeException('Unable to resolve proxy probe address.');
 }
-$port = (int) substr(strrchr($address, ':'), 1);
+$port = (int) substr($address, (int) strrpos($address, ':') + 1);
 publishProxyProbeState($reportPath, ['requests' => 0]);
 publishProxyProbeState($readyPath, ['port' => $port]);
 

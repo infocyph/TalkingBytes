@@ -9,6 +9,7 @@ use InvalidArgumentException;
 
 final readonly class RetryDecision
 {
+    /** @throws \InvalidArgumentException */
     public function __construct(
         public bool $retry,
         public int $delayMs = 0,
@@ -25,11 +26,13 @@ final readonly class RetryDecision
         }
     }
 
+    /** @throws \InvalidArgumentException */
     public static function retryAfter(int $delayMs): self
     {
         return new self(true, $delayMs);
     }
 
+    /** @throws \InvalidArgumentException */
     public static function stop(): self
     {
         return new self(false);

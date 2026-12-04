@@ -9,6 +9,7 @@ use Infocyph\TalkingBytes\Http\Testing\FakeHttpTransport;
 use Infocyph\TalkingBytes\Resilience\CircuitBreaker;
 use Infocyph\TalkingBytes\Resilience\CircuitState;
 use Infocyph\TalkingBytes\Resilience\RateLimiter;
+use PHPUnit\Framework\Assert;
 
 it('keeps fluent HTTP client derivation immutable', function (): void {
     $transport = new FakeHttpTransport();
@@ -60,7 +61,8 @@ it('keeps rate limiter token state isolated by instance', function (): void {
         ->toThrow(RuntimeException::class, 'Rate limit exceeded.');
 
     $second->assertCanProceed();
-    expect(true)->toBeTrue();
+    expect(static fn() => $second->assertCanProceed())
+        ->toThrow(RuntimeException::class, 'Rate limit exceeded.');
 });
 
 it('keeps cookie sessions isolated when persistent-runtime fibers interleave', function (): void {
@@ -76,21 +78,25 @@ it('keeps cookie sessions isolated when persistent-runtime fibers interleave', f
 
     $fiberA = new Fiber(static function () use ($clientA): void {
         $clientA->get('https://a.example.test/login');
-        Fiber::suspend();
+        expect(Fiber::suspend('paused'))->toBe('resume');
         $clientA->get('https://a.example.test/orders');
     });
 
-    $fiberA->start();
+    expect($fiberA->start())->toBe('paused');
     $clientB->get('https://b.example.test/login');
     $clientB->get('https://b.example.test/orders');
-    $fiberA->resume();
+    $fiberA->resume('resume');
 
     $requestsA = $transportA->sentRequests();
     $requestsB = $transportB->sentRequests();
 
-    expect((string) $requestsA[1]->headers->get('Cookie'))->toContain('session=a')
-        ->and((string) $requestsA[1]->headers->get('Cookie'))->not->toContain('session=b')
-        ->and((string) $requestsB[1]->headers->get('Cookie'))->toContain('session=b')
-        ->and((string) $requestsB[1]->headers->get('Cookie'))->not->toContain('session=a')
+    $cookieA = $requestsA[1]->headers->get('Cookie');
+    $cookieB = $requestsB[1]->headers->get('Cookie');
+    Assert::assertIsString($cookieA);
+    Assert::assertIsString($cookieB);
+    expect($cookieA)->toContain('session=a')
+        ->and($cookieA)->not->toContain('session=b')
+        ->and($cookieB)->toContain('session=b')
+        ->and($cookieB)->not->toContain('session=a')
         ->and($fiberA->isTerminated())->toBeTrue();
 });

@@ -15,6 +15,14 @@ final readonly class CircuitBreakerMiddleware implements HttpMiddleware
 {
     public function __construct(private CircuitBreaker $circuitBreaker) {}
 
+    /**
+     * @throws \RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
+    #[\Override]
     public function handle(HttpRequest $request, Closure $next): CommunicationResult
     {
         $this->circuitBreaker->assertCanProceed();

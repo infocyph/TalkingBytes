@@ -20,10 +20,13 @@ use Infocyph\TalkingBytes\Resilience\CircuitBreaker;
 use Infocyph\TalkingBytes\Resilience\RateLimiter;
 use Infocyph\TalkingBytes\Retry\FixedDelayRetryPolicy;
 
+/** @param Closure(HttpRequest): CommunicationResult $send */
 function recordingHttpTransport(Closure $send): HttpTransport
 {
     return new class($send) implements HttpTransport {
+        /** @param Closure(HttpRequest): CommunicationResult $send */
         public function __construct(private Closure $send) {}
+        #[\Override]
         public function send(HttpRequest $request): CommunicationResult
         {
             return ($this->send)($request);
@@ -157,7 +160,7 @@ it('bounds http retry backoff by one total operation deadline', function (): voi
     );
     $sleeper = new Sleeper(static function (int $microseconds) use (&$now, &$slept): void {
         $slept[] = $microseconds;
-        $now += $microseconds / 1_000_000;
+        $now += (float) $microseconds / 1_000_000.0;
     });
     $transport = recordingHttpTransport(static function () use (&$attempts): CommunicationResult {
         $attempts++;

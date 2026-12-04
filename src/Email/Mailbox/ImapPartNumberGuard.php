@@ -8,6 +8,7 @@ use InvalidArgumentException;
 
 final class ImapPartNumberGuard
 {
+    /** @throws \InvalidArgumentException */
     public static function assertValid(string $partNumber): void
     {
         $normalized = strtoupper(trim($partNumber));

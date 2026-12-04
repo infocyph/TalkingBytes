@@ -8,12 +8,17 @@ use Infocyph\TalkingBytes\Grpc\GrpcMetadata;
 use Infocyph\TalkingBytes\Grpc\Sender\GrpcRequest;
 use Infocyph\TalkingBytes\Grpc\Sender\GrpcResponse;
 use Infocyph\TalkingBytes\Grpc\Native\GeneratedStubGrpcInvoker;
+use PHPUnit\Framework\Assert;
 
 it('adapts generated grpc stub unary and stream calls', function (): void {
     $stub = new class {
-        /** @var list<array<string, mixed>> */
+        /** @var list<array{method: string, message?: mixed, metadata: array<string, list<string>>, options: array<string, mixed>}> */
         public array $captures = [];
 
+        /**
+         * @param array<string, list<string>> $metadata
+         * @param array<string, mixed> $options
+         */
         public function Chat(array $metadata = [], array $options = []): object
         {
             $this->captures[] = ['method' => 'Chat', 'metadata' => $metadata, 'options' => $options];
@@ -22,20 +27,27 @@ it('adapts generated grpc stub unary and stream calls', function (): void {
                 /** @var list<mixed> */
                 private array $written = [];
 
-                public function closeWrite(): void {}
+                public function closeWrite(): void
+                {
+                    Assert::assertCount(2, $this->written);
+                }
 
+                /** @return array<string, list<string>> */
                 public function getMetadata(): array
                 {
                     return ['x-header' => ['chat']];
                 }
 
+                /** @return array<string, list<string>> */
                 public function getTrailingMetadata(): array
                 {
                     return ['x-trailer' => ['chat-end']];
                 }
 
+                /** @return array{reply: int}|null */
                 public function read(): ?array
                 {
+                    /** @var list<array{reply: int}> $messages */
                     static $messages = [['reply' => 1], ['reply' => 2]];
                     if ($messages === []) {
                         return null;
@@ -56,6 +68,10 @@ it('adapts generated grpc stub unary and stream calls', function (): void {
             };
         }
 
+        /**
+         * @param array<string, list<string>> $metadata
+         * @param array<string, mixed> $options
+         */
         public function Create(mixed $message, array $metadata = [], array $options = []): object
         {
             $this->captures[] = [
@@ -66,16 +82,19 @@ it('adapts generated grpc stub unary and stream calls', function (): void {
             ];
 
             return new class {
+                /** @return array<string, list<string>> */
                 public function getMetadata(): array
                 {
                     return ['x-header' => ['create']];
                 }
 
+                /** @return array<string, list<string>> */
                 public function getTrailingMetadata(): array
                 {
                     return ['x-trailer' => ['create-end']];
                 }
 
+                /** @return array{array{id: int}, array{code: int}} */
                 public function wait(): array
                 {
                     return [['id' => 1001], ['code' => 0]];
@@ -83,6 +102,10 @@ it('adapts generated grpc stub unary and stream calls', function (): void {
             };
         }
 
+        /**
+         * @param array<string, list<string>> $metadata
+         * @param array<string, mixed> $options
+         */
         public function List(mixed $message, array $metadata = [], array $options = []): object
         {
             $this->captures[] = [
@@ -93,16 +116,19 @@ it('adapts generated grpc stub unary and stream calls', function (): void {
             ];
 
             return new class {
+                /** @return array<string, list<string>> */
                 public function getMetadata(): array
                 {
                     return ['x-header' => ['list']];
                 }
 
+                /** @return array<string, list<string>> */
                 public function getTrailingMetadata(): array
                 {
                     return ['x-trailer' => ['list-end']];
                 }
 
+                /** @return list<array{row: int}> */
                 public function responses(): array
                 {
                     return [['row' => 1], ['row' => 2]];
@@ -115,21 +141,28 @@ it('adapts generated grpc stub unary and stream calls', function (): void {
             };
         }
 
+        /**
+         * @param array<string, list<string>> $metadata
+         * @param array<string, mixed> $options
+         */
         public function Upload(array $metadata = [], array $options = []): object
         {
             $this->captures[] = ['method' => 'Upload', 'metadata' => $metadata, 'options' => $options];
 
             return new class {
+                /** @return array<string, list<string>> */
                 public function getMetadata(): array
                 {
                     return ['x-header' => ['upload']];
                 }
 
+                /** @return array<string, list<string>> */
                 public function getTrailingMetadata(): array
                 {
                     return ['x-trailer' => ['upload-end']];
                 }
 
+                /** @return array{array{uploaded: bool}, array{code: int}} */
                 public function wait(): array
                 {
                     return [['uploaded' => true], ['code' => 0]];
@@ -175,8 +208,9 @@ it('adapts generated grpc stub unary and stream calls', function (): void {
         },
     );
 
+    Assert::assertInstanceOf(GrpcResponse::class, $unary->response);
+    Assert::assertIsArray($unary->response->message);
     expect($unary->successful)->toBeTrue()
-        ->and($unary->response)->toBeInstanceOf(GrpcResponse::class)
         ->and($unary->response->message['id'])->toBe(1001)
         ->and($unary->response->trailers->first('x-trailer'))->toBe('create-end')
         ->and($server->successful)->toBeTrue()
@@ -189,9 +223,13 @@ it('adapts generated grpc stub unary and stream calls', function (): void {
 
 it('uses method map when grpc method path differs from stub method name', function (): void {
     $stub = new class {
-        /** @var list<array<string, mixed>> */
+        /** @var list<array{message?: mixed, method?: string, metadata: array<string, list<string>>, options: array<string, mixed>}> */
         public array $captures = [];
 
+        /**
+         * @param array<string, list<string>> $metadata
+         * @param array<string, mixed> $options
+         */
         public function CreateOrder(mixed $message, array $metadata = [], array $options = []): object
         {
             $this->captures[] = [
@@ -202,6 +240,7 @@ it('uses method map when grpc method path differs from stub method name', functi
             ];
 
             return new class {
+                /** @return array{array{ok: bool}, array{code: int}} */
                 public function wait(): array
                 {
                     return [['ok' => true], ['code' => 0]];
@@ -217,6 +256,8 @@ it('uses method map when grpc method path differs from stub method name', functi
     $client = GrpcClient::usingNative($adapter);
     $result = $client->send(new GrpcRequest('/orders.v1.OrderService/Create', ['id' => 7]));
 
+    Assert::assertInstanceOf(GrpcResponse::class, $result->response);
+    Assert::assertIsArray($result->response->message);
     expect($result->successful)->toBeTrue()
         ->and($result->response->message['ok'])->toBeTrue();
 });
@@ -226,7 +267,13 @@ it('does not reinvoke a stream method when the stub throws an internal type erro
     $stub = new class {
         public int $calls = 0;
 
-        public function Upload(array $metadata = [], array $options = []): object
+        /**
+         * @param array<string, list<string>> $metadata
+         * @param array<string, mixed> $options
+         *
+         * @throws \TypeError
+         */
+        public function Upload(array $metadata = [], array $options = []): never
         {
             unset($metadata, $options);
             $this->calls++;
@@ -248,9 +295,13 @@ it('does not reinvoke a stream method when the stub throws an internal type erro
 
 it('resolves three argument stream open shape before invocation', function (): void {
     $stub = new class {
-        /** @var list<array<string, mixed>> */
+        /** @var list<array{message?: mixed, method?: string, metadata: array<string, list<string>>, options: array<string, mixed>}> */
         public array $captures = [];
 
+        /**
+         * @param array<string, list<string>> $metadata
+         * @param array<string, mixed> $options
+         */
         public function Upload(mixed $message = null, array $metadata = [], array $options = []): object
         {
             $this->captures[] = [
@@ -260,6 +311,7 @@ it('resolves three argument stream open shape before invocation', function (): v
             ];
 
             return new class {
+                /** @return array{array{ok: bool}, array{code: int}} */
                 public function wait(): array
                 {
                     return [['ok' => true], ['code' => 0]];
@@ -284,18 +336,25 @@ it('resolves three argument stream open shape before invocation', function (): v
 
     expect($result->successful)->toBeTrue();
     expect($stub->captures)->toHaveCount(1);
-    expect($stub->captures[0]['message'])->toBeNull();
+    $capture = $stub->captures[0];
+    Assert::assertArrayHasKey('message', $capture);
+    expect($capture['message'] ?? null)->toBeNull();
     expect($stub->captures[0]['metadata']['x-upload'][0] ?? null)->toBe('yes');
     expect($stub->captures[0]['options']['timeout'] ?? null)->toBe(1_000_000);
 });
 
 it('validates explicit generated method maps at adapter construction', function (): void {
     $stub = new class {
+        /**
+         * @param array<string, list<string>> $metadata
+         * @param array<string, mixed> $options
+         */
         public function Create(mixed $message, array $metadata = [], array $options = []): object
         {
             unset($message, $metadata, $options);
 
             return new class {
+                /** @return array{array{ok: bool}, array{code: int}} */
                 public function wait(): array
                 {
                     return [['ok' => true], ['code' => 0]];
@@ -313,14 +372,23 @@ it('validates explicit generated method maps at adapter construction', function 
     ]))->toThrow(InvalidArgumentException::class, 'surrounding whitespace');
 });
 
+final class TalkingBytesGeneratedCancellationState
+{
+    public bool $requested = false;
+}
+
 it('cancels generated client streams between outbound writes', function (): void {
-    $state = (object) ['requested' => false];
+    $state = new TalkingBytesGeneratedCancellationState();
 
     $stub = new class($state) {
         public ?object $call = null;
 
-        public function __construct(private object $state) {}
+               public function __construct(private TalkingBytesGeneratedCancellationState $state) {}
 
+        /**
+         * @param array<string, list<string>> $metadata
+         * @param array<string, mixed> $options
+         */
         public function Upload(array $metadata = [], array $options = []): object
         {
             unset($metadata, $options);
@@ -331,13 +399,14 @@ it('cancels generated client streams between outbound writes', function (): void
 
                 public int $writes = 0;
 
-                public function __construct(private object $state) {}
+                               public function __construct(private TalkingBytesGeneratedCancellationState $state) {}
 
                 public function cancel(): void
                 {
                     $this->cancelled = true;
                 }
 
+                /** @return array{array{ok: bool}, array{code: int}} */
                 public function wait(): array
                 {
                     return [['ok' => true], ['code' => 0]];
@@ -362,9 +431,10 @@ it('cancels generated client streams between outbound writes', function (): void
     );
 
     expect($result->successful)->toBeFalse();
-    expect($stub->call)->not->toBeNull();
-    expect($stub->call?->writes)->toBe(1);
-    expect($stub->call?->cancelled)->toBeTrue();
+    Assert::assertIsObject($stub->call);
+    $callState = get_object_vars($stub->call);
+    expect($callState['writes'] ?? null)->toBe(1);
+    expect($callState['cancelled'] ?? null)->toBeTrue();
     expect($result->error)->toContain('cancelled');
 });
 
@@ -372,6 +442,10 @@ it('cancels the native stream when a response callback fails', function (): void
     $stub = new class {
         public ?object $call = null;
 
+        /**
+         * @param array<string, list<string>> $metadata
+         * @param array<string, mixed> $options
+         */
         public function List(mixed $message, array $metadata = [], array $options = []): object
         {
             unset($message, $metadata, $options);
@@ -384,12 +458,14 @@ it('cancels the native stream when a response callback fails', function (): void
                     $this->cancelled = true;
                 }
 
+                /** @return iterable<int, array{row: int}> */
                 public function responses(): iterable
                 {
                     yield ['row' => 1];
                     yield ['row' => 2];
                 }
 
+                /** @return array{null, array{code: int}} */
                 public function wait(): array
                 {
                     return [null, ['code' => 0]];
@@ -408,18 +484,24 @@ it('cancels the native stream when a response callback fails', function (): void
     );
 
     expect($result->successful)->toBeFalse();
-    expect($stub->call?->cancelled)->toBeTrue();
+    Assert::assertIsObject($stub->call);
+    expect(get_object_vars($stub->call)['cancelled'] ?? null)->toBeTrue();
     expect($result->error)->toContain('consumer callback failed');
 });
 
 
 it('finalizes upstream-shaped server and bidi streams with getStatus', function (): void {
     $stub = new class {
+        /**
+         * @param array<string, list<string>> $metadata
+         * @param array<string, mixed> $options
+         */
         public function List(mixed $message, array $metadata = [], array $options = []): object
         {
             unset($message, $metadata, $options);
 
             return new class {
+                /** @return array<string, list<string>> */
                 public function getMetadata(): array
                 {
                     return ['x-header' => ['list']];
@@ -430,11 +512,13 @@ it('finalizes upstream-shaped server and bidi streams with getStatus', function 
                     return (object) ['code' => 0, 'details' => 'ok'];
                 }
 
+                /** @return array<string, list<string>> */
                 public function getTrailingMetadata(): array
                 {
                     return ['x-trailer' => ['list-end']];
                 }
 
+                /** @return iterable<int, array{row: int}> */
                 public function responses(): iterable
                 {
                     yield ['row' => 1];
@@ -443,6 +527,10 @@ it('finalizes upstream-shaped server and bidi streams with getStatus', function 
             };
         }
 
+        /**
+         * @param array<string, list<string>> $metadata
+         * @param array<string, mixed> $options
+         */
         public function Chat(array $metadata = [], array $options = []): object
         {
             unset($metadata, $options);
@@ -457,6 +545,7 @@ it('finalizes upstream-shaped server and bidi streams with getStatus', function 
                     return (object) ['code' => 0, 'details' => 'complete'];
                 }
 
+                /** @return array{reply: int}|null */
                 public function read(): ?array
                 {
                     $this->read++;
@@ -493,13 +582,18 @@ it('finalizes upstream-shaped server and bidi streams with getStatus', function 
 
     expect($server->successful)->toBeTrue();
     expect($serverChunks)->toHaveCount(2);
-    expect($server->response?->trailers->first('x-trailer'))->toBe('list-end');
+    Assert::assertInstanceOf(GrpcResponse::class, $server->response);
+    expect($server->response->trailers->first('x-trailer'))->toBe('list-end');
     expect($bidi->successful)->toBeTrue();
     expect($bidiChunks)->toHaveCount(2);
 });
 
 it('preserves non-ok getStatus results for generated streams', function (): void {
     $stub = new class {
+        /**
+         * @param array<string, list<string>> $metadata
+         * @param array<string, mixed> $options
+         */
         public function List(mixed $message, array $metadata = [], array $options = []): object
         {
             unset($message, $metadata, $options);
@@ -510,6 +604,7 @@ it('preserves non-ok getStatus results for generated streams', function (): void
                     return (object) ['code' => 13, 'details' => 'upstream failure'];
                 }
 
+                /** @return iterable<int, array{row: int}> */
                 public function responses(): iterable
                 {
                     yield ['row' => 1];
@@ -535,6 +630,10 @@ it('documents that generated bidi flow is write-then-read rather than interactiv
     $stub = new class($cancelled) {
         public function __construct(private bool &$cancelled) {}
 
+        /**
+         * @param array<string, list<string>> $metadata
+         * @param array<string, mixed> $options
+         */
         public function Chat(array $metadata = [], array $options = []): object
         {
             unset($metadata, $options);
@@ -548,7 +647,9 @@ it('documents that generated bidi flow is write-then-read rather than interactiv
 
                 public function cancel(): void
                 {
-                    $this->cancelled = true;
+                    if (!$this->cancelled) {
+                        $this->cancelled = true;
+                    }
                 }
 
                 public function closeWrite(): void {}
@@ -558,13 +659,14 @@ it('documents that generated bidi flow is write-then-read rather than interactiv
                     return (object) ['code' => 0];
                 }
 
-                public function read(): ?array
+                public function read(): null
                 {
                     $this->readStarted = true;
 
                     return null;
                 }
 
+                /** @throws \RuntimeException */
                 public function write(mixed $message): void
                 {
                     unset($message);
@@ -596,12 +698,17 @@ it('does not invoke a generated unary stub when cancellation is already requeste
     $stub = new class {
         public int $calls = 0;
 
+        /**
+         * @param array<string, list<string>> $metadata
+         * @param array<string, mixed> $options
+         */
         public function Create(mixed $message, array $metadata = [], array $options = []): object
         {
             unset($message, $metadata, $options);
             $this->calls++;
 
             return new class {
+                /** @return array{array{ok: bool}, array{code: int}} */
                 public function wait(): array
                 {
                     return [['ok' => true], ['code' => 0]];
@@ -625,6 +732,12 @@ it('does not open generated grpc streams when cancellation is already requested'
     $stub = new class {
         public int $calls = 0;
 
+        /**
+         * @param array<string, list<string>> $metadata
+         * @param array<string, mixed> $options
+         *
+         * @throws \RuntimeException
+         */
         public function Chat(array $metadata = [], array $options = []): never
         {
             unset($metadata, $options);
@@ -633,6 +746,12 @@ it('does not open generated grpc streams when cancellation is already requested'
             throw new RuntimeException('bidi stream should not open');
         }
 
+        /**
+         * @param array<string, list<string>> $metadata
+         * @param array<string, mixed> $options
+         *
+         * @throws \RuntimeException
+         */
         public function List(mixed $message, array $metadata = [], array $options = []): never
         {
             unset($message, $metadata, $options);
@@ -641,6 +760,12 @@ it('does not open generated grpc streams when cancellation is already requested'
             throw new RuntimeException('server stream should not open');
         }
 
+        /**
+         * @param array<string, list<string>> $metadata
+         * @param array<string, mixed> $options
+         *
+         * @throws \RuntimeException
+         */
         public function Upload(array $metadata = [], array $options = []): never
         {
             unset($metadata, $options);

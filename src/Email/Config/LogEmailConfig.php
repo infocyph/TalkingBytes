@@ -8,6 +8,7 @@ use InvalidArgumentException;
 
 final readonly class LogEmailConfig
 {
+    /** @throws InvalidArgumentException */
     public function __construct(
         public string $directory,
         public bool $dailyFiles = true,
@@ -29,6 +30,8 @@ final readonly class LogEmailConfig
 
     /**
      * @param array<string, mixed> $config
+     *
+     * @throws \InvalidArgumentException
      */
     public static function fromArray(array $config): self
     {

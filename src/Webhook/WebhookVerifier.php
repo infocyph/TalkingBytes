@@ -6,7 +6,6 @@ namespace Infocyph\TalkingBytes\Webhook;
 
 use Infocyph\TalkingBytes\Core\Event\BestEffortEventDispatcher;
 use Infocyph\TalkingBytes\Core\Event\EventDispatcher;
-use Infocyph\TalkingBytes\Core\Event\NullEventDispatcher;
 use Infocyph\TalkingBytes\Core\Support\Clock;
 use Infocyph\TalkingBytes\Webhook\Model\WebhookSignature;
 use Infocyph\TalkingBytes\Webhook\Model\WebhookVerificationResult;
@@ -27,7 +26,11 @@ final readonly class WebhookVerifier
 
     private HmacWebhookSigner $signer;
 
-    /** @param string|list<string> $secret */
+    /**
+     * @param string|list<string> $secret
+     *
+     * @throws InvalidArgumentException
+     */
     public function __construct(
         #[\SensitiveParameter]
         string|array $secret,
@@ -52,10 +55,11 @@ final readonly class WebhookVerifier
         $this->secrets = $secrets;
         $this->signatureParser = new WebhookSignatureParser();
         $this->signer = new HmacWebhookSigner();
-        $this->events = new BestEffortEventDispatcher($events ?? new NullEventDispatcher());
+        $this->events = BestEffortEventDispatcher::wrap($events);
         $this->clock = $clock ?? Clock::system();
     }
 
+    /** @throws \InvalidArgumentException */
     public function verify(
         string $payload,
         string $signatureHeader,
@@ -65,6 +69,7 @@ final readonly class WebhookVerifier
         return $this->verifyResult($payload, $signatureHeader, $timestampHeader, $now)->valid;
     }
 
+    /** @throws \InvalidArgumentException */
     public function verifyResult(
         string $payload,
         string $signatureHeader,
@@ -147,7 +152,11 @@ final readonly class WebhookVerifier
         );
     }
 
-    /** @param list<string> $signatures */
+    /**
+     * @param list<string> $signatures
+     *
+     * @throws InvalidArgumentException
+     */
     private function signatureFailure(string $payload, int $timestamp, array $signatures, int $now): ?string
     {
         if (abs($now - $timestamp) > $this->maxAgeSeconds) {

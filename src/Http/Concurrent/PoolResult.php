@@ -35,7 +35,7 @@ final readonly class PoolResult
 
     public function failedCount(): int
     {
-        return count($this->failed());
+        return count($this->results) - $this->successfulCount();
     }
 
     public function firstError(): ?CommunicationResult
@@ -64,6 +64,11 @@ final readonly class PoolResult
 
     public function successfulCount(): int
     {
-        return count($this->successful());
+        $count = 0;
+        foreach ($this->results as $result) {
+            $count += (int) $result->successful;
+        }
+
+        return $count;
     }
 }

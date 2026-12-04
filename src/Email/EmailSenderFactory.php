@@ -9,7 +9,6 @@ use Infocyph\Runwire\RequestContext;
 use Infocyph\Runwire\RuntimeContext;
 use Infocyph\TalkingBytes\Core\Event\BestEffortEventDispatcher;
 use Infocyph\TalkingBytes\Core\Event\EventDispatcher;
-use Infocyph\TalkingBytes\Core\Event\NullEventDispatcher;
 use Infocyph\TalkingBytes\Core\Support\CancellationSignal;
 use Infocyph\TalkingBytes\Core\Support\Clock;
 use Infocyph\TalkingBytes\Core\Support\OperationDeadline;
@@ -45,7 +44,7 @@ final readonly class EmailSenderFactory
         private ?StreamWaiter $streamWaiter = null,
         private ?RunwireBinding $runwireBinding = null,
     ) {
-        $this->events = new BestEffortEventDispatcher($events ?? new NullEventDispatcher());
+        $this->events = BestEffortEventDispatcher::wrap($events);
         $this->clock = $clock ?? Clock::system();
         $this->sleeper = $sleeper ?? Sleeper::system();
     }
@@ -64,6 +63,10 @@ final readonly class EmailSenderFactory
      * Paths and secrets must already reflect host policy before reaching this boundary.
      *
      * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
+     *
+     * @throws \RuntimeException
      */
     public function fromResolvedConfig(
         array $config,
@@ -121,6 +124,7 @@ final readonly class EmailSenderFactory
         );
     }
 
+    /** @throws \InvalidArgumentException */
     public function usingMailFunction(): Emailer
     {
         return $this->bindExecution(
@@ -135,8 +139,9 @@ final readonly class EmailSenderFactory
         );
     }
 
+    /** @throws \InvalidArgumentException */
     public function usingSendmail(
-        SendmailConfig $config = new SendmailConfig(),
+        ?SendmailConfig $config = null,
         ?CancellationSignal $cancellation = null,
     ): Emailer {
         $cancellation = $this->combinedCancellation($cancellation);
@@ -179,6 +184,11 @@ final readonly class EmailSenderFactory
         );
     }
 
+    /**
+     * @throws \LogicException
+     *
+     * @throws \RuntimeException
+     */
     public function withRunwire(
         RuntimeContext $runtime,
         ?RequestContext $request = null,
@@ -244,6 +254,8 @@ final readonly class EmailSenderFactory
 
     /**
      * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
      */
     private function usingResolvedTransport(
         array $config,

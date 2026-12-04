@@ -14,6 +14,8 @@ final readonly class QueryParams
     /**
      * @param array<string, scalar|list<scalar>|null>|list<array{name: string, value: int|float|string|null}> $params
      * @internal The normalized flag is reserved for immutable copies.
+     *
+     * @throws \InvalidArgumentException
      */
     public function __construct(array $params = [], bool $normalized = false)
     {
@@ -40,6 +42,7 @@ final readonly class QueryParams
         return $this->entries;
     }
 
+    /** @throws \InvalidArgumentException */
     public function append(string $name, mixed $value): self
     {
         $entries = $this->entries;
@@ -81,7 +84,11 @@ final readonly class QueryParams
         return $this->applyTo('');
     }
 
-    /** @param scalar|list<scalar>|null $value */
+    /**
+     * @param scalar|list<scalar>|null $value
+     *
+     * @throws \InvalidArgumentException
+     */
     public function with(string $name, mixed $value): self
     {
         self::assertValidName($name);
@@ -94,12 +101,17 @@ final readonly class QueryParams
         return self::hydrate($entries);
     }
 
+    /** @throws \InvalidArgumentException */
     public function without(string $name): self
     {
         return $this->with($name, null);
     }
 
-    /** @param list<array{name: string, value: int|float|string|null}> $entries */
+    /**
+     * @param list<array{name: string, value: int|float|string|null}> $entries
+     *
+     * @throws \InvalidArgumentException
+     */
     private static function appendNormalized(array &$entries, string $name, mixed $value): void
     {
         self::assertValidName($name);
@@ -115,6 +127,7 @@ final readonly class QueryParams
         $entries[] = ['name' => $name, 'value' => self::normalizeScalar($value)];
     }
 
+    /** @throws \InvalidArgumentException */
     private static function assertValidName(string $name): void
     {
         if ($name === '') {
@@ -122,12 +135,17 @@ final readonly class QueryParams
         }
     }
 
-    /** @param list<array{name: string, value: int|float|string|null}> $entries */
+    /**
+     * @param list<array{name: string, value: int|float|string|null}> $entries
+     *
+     * @throws \InvalidArgumentException
+     */
     private static function hydrate(array $entries): self
     {
         return new self($entries, true);
     }
 
+    /** @throws \InvalidArgumentException */
     private static function normalizeScalar(mixed $value): int|float|string|null
     {
         if ($value === null) {

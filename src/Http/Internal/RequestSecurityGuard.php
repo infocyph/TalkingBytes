@@ -9,103 +9,131 @@ use InvalidArgumentException;
 
 final class RequestSecurityGuard
 {
+    /** @throws InvalidArgumentException */
     public static function assertAllowed(HttpRequest $request, ?string $url = null): void
     {
-        $url ??= $request->buildUrl();
-        $host = parse_url($url, PHP_URL_HOST);
-        if (!is_string($host) || $host === '') {
-            throw new InvalidArgumentException('HTTP request URL must contain a valid host.');
-        }
-        $host = self::normalizeHost($host);
-
-        $thisPolicy = self::validatedSecurityPolicy($request->metadata);
-
-        $allowHosts = self::normalizeHosts($thisPolicy['security_allow_hosts'] ?? []);
-        if ($allowHosts !== [] && !in_array(strtolower($host), $allowHosts, true)) {
-            throw new InvalidArgumentException(sprintf('HTTP request host is not allowed: %s', $host));
-        }
-
-        $blockHosts = self::normalizeHosts($thisPolicy['security_block_hosts'] ?? []);
-        if (in_array(strtolower($host), $blockHosts, true)) {
-            throw new InvalidArgumentException(sprintf('HTTP request host is blocked: %s', $host));
-        }
-
-        if (($request->metadata['security_block_private_networks'] ?? false) !== true) {
-            return;
-        }
-
-        if ($request->options->proxy !== null) {
-            throw new InvalidArgumentException(
-                'Strict private-network protection cannot be combined with a remote proxy.',
-            );
-        }
-
-        if (self::isPrivateOrLocalHost($host)) {
-            throw new InvalidArgumentException(sprintf('HTTP request host resolves to a private or reserved address: %s', $host));
+        $host = self::validatedHost($request, $url ?? $request->buildUrl());
+        if (($request->metadata['security_block_private_networks'] ?? false) === true) {
+            self::strictAddresses($host);
         }
     }
 
-    public static function pinnedResolution(HttpRequest $request, string $url): ?string
+    /** @throws InvalidArgumentException */
+    public static function assertHostAllowed(HttpRequest $request, string $url): void
     {
-        self::assertAllowed($request, $url);
-        if (($request->metadata['security_block_private_networks'] ?? false) !== true) {
-            return null;
+        self::validatedHost($request, $url);
+    }
+
+    public static function matchesPeer(string $url, ?string $pin, string $peer, int $port): bool
+    {
+        if ($port !== self::portForUrl($url) || self::isPrivateOrReservedIp($peer)) {
+            return false;
+        }
+
+        $peerBytes = inet_pton(self::mappedIpv4($peer) ?? $peer);
+        if ($peerBytes === false) {
+            return false;
         }
 
         $host = parse_url($url, PHP_URL_HOST);
         if (!is_string($host)) {
-            return null;
+            return false;
         }
-
-        $host = self::normalizeHost($host);
-        if (filter_var($host, FILTER_VALIDATE_IP) !== false) {
-            return null;
-        }
-
-        $addresses = self::resolveHostAddresses($host);
-        if ($addresses === []) {
-            throw new InvalidArgumentException(sprintf('HTTP request host could not be resolved safely: %s', $host));
-        }
-
+        $addresses = $pin === null ? [self::normalizeHost($host)] : explode(',', explode(':', $pin, 3)[2] ?? '');
         foreach ($addresses as $address) {
-            if (self::isPrivateOrReservedIp($address)) {
-                throw new InvalidArgumentException(sprintf(
-                    'HTTP request host resolves to a private or reserved address: %s',
-                    $host,
-                ));
+            $address = self::normalizeHost($address);
+            if (inet_pton(self::mappedIpv4($address) ?? $address) === $peerBytes) {
+                return true;
             }
         }
 
-        $port = parse_url($url, PHP_URL_PORT);
-        if (!is_int($port)) {
-            $port = strtolower((string) parse_url($url, PHP_URL_SCHEME)) === 'https' ? 443 : 80;
+        return false;
+    }
+
+    /** @throws InvalidArgumentException */
+    public static function pinnedResolution(HttpRequest $request, string $url): ?string
+    {
+        $host = self::validatedHost($request, $url);
+        if (($request->metadata['security_block_private_networks'] ?? false) !== true) {
+            return null;
+        }
+
+        // Validate and pin the same DNS answer set, without a second resolution.
+        $addresses = self::strictAddresses($host);
+        if ($addresses === null) {
+            return null;
+        }
+        $authority = parse_url($url, PHP_URL_HOST);
+        if (!is_string($authority) || filter_var($authority, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false) {
+            throw new InvalidArgumentException('HTTP request has an invalid DNS authority.');
         }
 
         return sprintf(
             '%s:%d:%s',
-            $host,
-            $port,
+            $authority,
+            self::portForUrl($url),
             implode(',', array_map(self::formatResolveAddress(...), $addresses)),
         );
     }
 
-    private static function formatResolveAddress(string $address): string
+    /** @throws InvalidArgumentException */
+    private static function assertStrictAuthority(HttpRequest $request, string $url): void
     {
-        return filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) !== false
-            ? '[' . $address . ']'
-            : $address;
+        if ($request->options->proxy !== null) {
+            throw new InvalidArgumentException('Strict private-network protection cannot be combined with a remote proxy.');
+        }
+
+        $header = $request->headers->get('Host');
+        if ($header === null) {
+            return;
+        }
+
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+        $port = self::portForUrl($url);
+        $defaultPort = strtolower((string) parse_url($url, PHP_URL_SCHEME)) === 'https' ? 443 : 80;
+        $allowed = [$host . ':' . $port];
+        if ($port === $defaultPort) {
+            $allowed[] = $host;
+        }
+        if (!is_string($header) || !in_array(strtolower($header), $allowed, true)) {
+            throw new InvalidArgumentException('Strict HTTP Host header must match the request URI authority.');
+        }
     }
 
-    private static function inCidr(string $ip, string $cidr): bool
+    /** @throws InvalidArgumentException */
+    private static function formatResolveAddress(string $address): string
     {
-        [$network, $prefixText] = explode('/', $cidr, 2);
-        $addressBytes = inet_pton($ip);
+        $packed = inet_pton($address);
+        if ($packed === false) {
+            throw new InvalidArgumentException('Invalid IP address in strict HTTP resolution.');
+        }
+        $canonical = inet_ntop($packed);
+        if ($canonical === false || self::isPrivateOrReservedIp($canonical)) {
+            throw new InvalidArgumentException('Invalid or non-public IP address in strict HTTP resolution.');
+        }
+
+        return strlen($packed) === 16 ? '[' . $canonical . ']' : $canonical;
+    }
+
+    /** @throws \LogicException */
+    private static function inCidr(string $addressBytes, string $cidr): bool
+    {
+        $pair = explode('/', $cidr, 2);
+        if (count($pair) !== 2 || preg_match('/^[0-9]+$/D', $pair[1]) !== 1) {
+            throw new \LogicException('Invalid internal CIDR range.');
+        }
+
+        [$network, $prefixText] = $pair;
         $networkBytes = inet_pton($network);
-        if ($addressBytes === false || $networkBytes === false || strlen($addressBytes) !== strlen($networkBytes)) {
+        if ($networkBytes === false || strlen($addressBytes) !== strlen($networkBytes)) {
             return false;
         }
 
         $prefix = (int) $prefixText;
+        if ($prefix > strlen($networkBytes) * 8) {
+            throw new \LogicException('Invalid internal CIDR prefix length.');
+        }
+
         $fullBytes = intdiv($prefix, 8);
         $remainingBits = $prefix % 8;
         if (substr($addressBytes, 0, $fullBytes) !== substr($networkBytes, 0, $fullBytes)) {
@@ -121,22 +149,6 @@ final class RequestSecurityGuard
         return (ord($addressBytes[$fullBytes]) & $mask) === (ord($networkBytes[$fullBytes]) & $mask);
     }
 
-    private static function isPrivateOrLocalHost(string $host): bool
-    {
-        $normalized = strtolower(self::normalizeHost($host));
-        if ($normalized === 'localhost') {
-            return true;
-        }
-
-        if (filter_var($normalized, FILTER_VALIDATE_IP) !== false) {
-            return self::isPrivateOrReservedIp($normalized);
-        }
-
-        $resolved = self::resolveHostAddresses($normalized);
-
-        return array_any($resolved, static fn(string $ip): bool => self::isPrivateOrReservedIp($ip));
-    }
-
     private static function isPrivateOrReservedIp(string $ip): bool
     {
         $mappedIpv4 = self::mappedIpv4($ip);
@@ -148,7 +160,12 @@ final class RequestSecurityGuard
             return true;
         }
 
-        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false) {
+        $addressBytes = inet_pton($ip);
+        if ($addressBytes === false) {
+            return true;
+        }
+
+        if (strlen($addressBytes) === 4) {
             return array_any([
                 '0.0.0.0/8',
                 '10.0.0.0/8',
@@ -165,19 +182,24 @@ final class RequestSecurityGuard
                 '203.0.113.0/24',
                 '224.0.0.0/4',
                 '240.0.0.0/4',
-            ], static fn(string $range): bool => self::inCidr($ip, $range));
+            ], static fn(string $range): bool => self::inCidr($addressBytes, $range));
         }
 
-        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) !== false) {
+        if (strlen($addressBytes) === 16) {
             return array_any([
-                '::/128',
-                '::1/128',
+                '::/96',
+                '64:ff9b::/96',
+                '64:ff9b:1::/48',
                 '100::/64',
+                '2001::/32',
+                '2001:2::/48',
                 '2001:db8::/32',
+                '2002::/16',
+                '3fff::/20',
                 'fc00::/7',
                 'fe80::/10',
                 'ff00::/8',
-            ], static fn(string $range): bool => self::inCidr($ip, $range));
+            ], static fn(string $range): bool => self::inCidr($addressBytes, $range));
         }
 
         return true;
@@ -211,6 +233,8 @@ final class RequestSecurityGuard
 
     /**
      * @return list<string>
+     *
+     * @throws InvalidArgumentException
      */
     private static function normalizeHosts(mixed $value): array
     {
@@ -232,6 +256,13 @@ final class RequestSecurityGuard
         }
 
         return $hosts;
+    }
+
+    private static function portForUrl(string $url): int
+    {
+        $port = parse_url($url, PHP_URL_PORT);
+
+        return is_int($port) ? $port : (strtolower((string) parse_url($url, PHP_URL_SCHEME)) === 'https' ? 443 : 80);
     }
 
     /**
@@ -274,8 +305,65 @@ final class RequestSecurityGuard
     }
 
     /**
+     * @return list<string>|null Null means an already validated IP literal.
+     *
+     * @throws InvalidArgumentException
+     */
+    private static function strictAddresses(string $host): ?array
+    {
+        if (strtolower($host) === 'localhost') {
+            throw new InvalidArgumentException(sprintf('HTTP request host resolves to a private or reserved address: %s', $host));
+        }
+
+        $literal = filter_var($host, FILTER_VALIDATE_IP) !== false;
+        if (!$literal && filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false) {
+            throw new InvalidArgumentException('HTTP request has an invalid DNS authority.');
+        }
+        $addresses = $literal ? [$host] : self::resolveHostAddresses($host);
+        if ($addresses === []) {
+            throw new InvalidArgumentException(sprintf('HTTP request host could not be resolved safely: %s', $host));
+        }
+
+        if (array_any($addresses, self::isPrivateOrReservedIp(...))) {
+            throw new InvalidArgumentException(sprintf('HTTP request host resolves to a private or reserved address: %s', $host));
+        }
+
+        return $literal ? null : $addresses;
+    }
+
+    /** @throws InvalidArgumentException */
+    private static function validatedHost(HttpRequest $request, string $url): string
+    {
+        $host = parse_url($url, PHP_URL_HOST);
+        if (!is_string($host) || $host === '') {
+            throw new InvalidArgumentException('HTTP request URL must contain a valid host.');
+        }
+        $host = self::normalizeHost($host);
+        $normalizedHost = strtolower($host);
+
+        $policy = self::validatedSecurityPolicy($request->metadata);
+        $allowHosts = self::normalizeHosts($policy['security_allow_hosts'] ?? []);
+        if ($allowHosts !== [] && !in_array($normalizedHost, $allowHosts, true)) {
+            throw new InvalidArgumentException(sprintf('HTTP request host is not allowed: %s', $host));
+        }
+
+        $blockHosts = self::normalizeHosts($policy['security_block_hosts'] ?? []);
+        if (in_array($normalizedHost, $blockHosts, true)) {
+            throw new InvalidArgumentException(sprintf('HTTP request host is blocked: %s', $host));
+        }
+
+        if (($policy['security_block_private_networks'] ?? false) === true) {
+            self::assertStrictAuthority($request, $url);
+        }
+
+        return $host;
+    }
+
+    /**
      * @param array<string, mixed> $policy
      * @return array<string, mixed>
+     *
+     * @throws InvalidArgumentException
      */
     private static function validatedSecurityPolicy(array $policy): array
     {

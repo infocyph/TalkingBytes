@@ -8,11 +8,9 @@ use Infocyph\TalkingBytes\Webhook\Model\WebhookSignature;
 use Infocyph\TalkingBytes\Webhook\Replay\InMemoryWebhookReplayStore;
 use Infocyph\TalkingBytes\Webhook\Signing\WebhookSignatureParser;
 use Infocyph\TalkingBytes\Webhook\WebhookVerifier;
-use PhpBench\Attributes\BeforeMethods;
 use PhpBench\Attributes\Iterations;
 use PhpBench\Attributes\Revs;
 
-#[BeforeMethods('setUp')]
 final class WebhookBench
 {
     private WebhookSignatureParser $parser;
@@ -31,7 +29,12 @@ final class WebhookBench
 
     private WebhookVerifier $verifier;
 
-    public function setUp(): void
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \RuntimeException
+     */
+    public function __construct()
     {
         $this->payload = json_encode([
             'id' => 1001,
@@ -54,6 +57,11 @@ final class WebhookBench
         $this->replayStore->claim('bench', 'duplicate', 60);
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \RuntimeException
+     */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchDuplicateRejection(): void
@@ -68,6 +76,11 @@ final class WebhookBench
         $this->parser->parse($this->signatureHeader, version: 'v2');
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \RuntimeException
+     */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchReplayClaim(): void
@@ -76,6 +89,7 @@ final class WebhookBench
         $this->replayStore->claim('bench', 'delivery-' . $this->replayCounter, 60);
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchSignWebhook(): void
@@ -83,6 +97,11 @@ final class WebhookBench
         $this->signature->buildHeader($this->payload, $this->timestamp, 'invoice.paid', 'delivery-bench');
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \RuntimeException
+     */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchVerificationAndReplayClaim(): void
@@ -92,6 +111,7 @@ final class WebhookBench
         $this->replayStore->claim('verify', 'delivery-' . $this->replayCounter, 60);
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchVerifyWebhook(): void

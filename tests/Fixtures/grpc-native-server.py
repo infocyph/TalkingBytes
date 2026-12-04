@@ -3,6 +3,7 @@ import json
 import sys
 import time
 from concurrent import futures
+from pathlib import Path
 
 import grpc
 
@@ -79,7 +80,17 @@ server = grpc.server(futures.ThreadPoolExecutor(max_workers=8))
 server.add_generic_rpc_handlers((
     grpc.method_handlers_generic_handler("talkingbytes.Integration", handlers),
 ))
-port = server.add_insecure_port("127.0.0.1:0")
+mode = sys.argv[2]
+if mode == "tls":
+    cert_dir = Path(__file__).resolve().parents[2] / "build" / "grpc-native-tls"
+    credentials = grpc.ssl_server_credentials((
+        ((cert_dir / "server.key").read_bytes(), (cert_dir / "server.pem").read_bytes()),
+    ))
+    port = server.add_secure_port("127.0.0.1:0", credentials)
+elif mode == "cleartext":
+    port = server.add_insecure_port("127.0.0.1:0")
+else:
+    raise RuntimeError("Unknown native gRPC fixture mode.")
 if port <= 0:
     raise RuntimeError("Unable to bind native gRPC integration server.")
 

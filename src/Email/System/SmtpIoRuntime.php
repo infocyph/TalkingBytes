@@ -17,6 +17,7 @@ final readonly class SmtpIoRuntime
         private ?StreamWaiter $streamWaiter = null,
     ) {}
 
+    /** @throws RuntimeException */
     public function assertExecutionAllowed(?OperationDeadline $deadline = null): void
     {
         if ($this->cancellation?->isRequested() === true) {
@@ -32,6 +33,8 @@ final readonly class SmtpIoRuntime
 
     /**
      * @param resource $connection
+     *
+     * @throws RuntimeException
      */
     public function readLine(mixed $connection, OperationDeadline $deadline): string
     {
@@ -46,6 +49,10 @@ final readonly class SmtpIoRuntime
 
     /**
      * @param resource $connection
+     *
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
      */
     public function write(mixed $connection, string $data, OperationDeadline $deadline): void
     {
@@ -82,6 +89,10 @@ final readonly class SmtpIoRuntime
 
     /**
      * @param resource $connection
+     *
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
      */
     private function applyBlockingTimeout(mixed $connection, OperationDeadline $deadline): void
     {
@@ -103,6 +114,10 @@ final readonly class SmtpIoRuntime
 
     /**
      * @param resource $connection
+     *
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
      */
     private function prepareWrite(mixed $connection, OperationDeadline $deadline): OperationDeadline
     {
@@ -124,6 +139,8 @@ final readonly class SmtpIoRuntime
 
     /**
      * @param resource $connection
+     *
+     * @throws RuntimeException
      */
     private function readBlockingLine(mixed $connection, OperationDeadline $deadline): string
     {
@@ -147,6 +164,8 @@ final readonly class SmtpIoRuntime
 
     /**
      * @param resource $connection
+     *
+     * @throws RuntimeException
      */
     private function readCooperativeLine(mixed $connection, OperationDeadline $deadline): string
     {
@@ -180,6 +199,8 @@ final readonly class SmtpIoRuntime
 
     /**
      * @param resource $connection
+     *
+     * @throws RuntimeException
      */
     private function writeFailure(
         mixed $connection,

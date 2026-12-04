@@ -15,6 +15,8 @@ final readonly class GrpcRequest
 
     /**
      * @param array<string, mixed> $metadata
+     *
+     * @throws InvalidArgumentException
      */
     public function __construct(
         string $method,
@@ -27,6 +29,7 @@ final readonly class GrpcRequest
         self::assertDeadline($deadlineSeconds);
     }
 
+    /** @throws InvalidArgumentException */
     public function deadlineMicros(): ?int
     {
         if ($this->deadlineSeconds === null) {
@@ -41,6 +44,7 @@ final readonly class GrpcRequest
         return ($this->metadata['retry_safe'] ?? false) === true;
     }
 
+    /** @throws InvalidArgumentException */
     public function withDeadlineSeconds(?float $deadlineSeconds): self
     {
         self::assertDeadline($deadlineSeconds);
@@ -54,6 +58,7 @@ final readonly class GrpcRequest
         );
     }
 
+    /** @throws \InvalidArgumentException */
     public function withHeaders(GrpcMetadata $headers): self
     {
         return new self(
@@ -65,6 +70,7 @@ final readonly class GrpcRequest
         );
     }
 
+    /** @throws \InvalidArgumentException */
     public function withRetrySafety(bool $retrySafe = true): self
     {
         return new self(
@@ -76,6 +82,7 @@ final readonly class GrpcRequest
         );
     }
 
+    /** @throws InvalidArgumentException */
     private static function assertDeadline(?float $deadlineSeconds): void
     {
         if ($deadlineSeconds !== null && (!is_finite($deadlineSeconds) || $deadlineSeconds <= 0.0)) {

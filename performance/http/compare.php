@@ -29,6 +29,7 @@ declare(strict_types=1);
  */
 final class SustainedPerformanceComparison
 {
+    /** @throws \RuntimeException */
     public static function run(
         string $baselinePath,
         string $candidatePath,
@@ -72,11 +73,11 @@ final class SustainedPerformanceComparison
                 ));
             }
 
-            $regressionPercent = (($baselineRpm - $candidateRpm) / $baselineRpm) * 100;
-            $runwireDeltaPercent = (($runwireRpm - $candidateRpm) / $candidateRpm) * 100;
+            $regressionPercent = (($baselineRpm - $candidateRpm) / $baselineRpm) * 100.0;
+            $runwireDeltaPercent = (($runwireRpm - $candidateRpm) / $candidateRpm) * 100.0;
 
             printf(
-                "c=%d: 2.2 %.2f RPM; 2.3 unbound %.2f RPM (%+.2f%%); Runwire %.2f RPM (%+.2f%% vs unbound)\n",
+                "c=%d: 2.3.1 %.2f RPM; candidate unbound %.2f RPM (%+.2f%%); Runwire %.2f RPM (%+.2f%% vs unbound)\n",
                 $concurrency,
                 $baselineRpm,
                 $candidateRpm,
@@ -86,9 +87,9 @@ final class SustainedPerformanceComparison
             );
 
             self::appendLevelSummaries($concurrency, [
-                '2.2 baseline' => $baselineLevel,
-                '2.3 unbound' => $candidateLevel,
-                '2.3 Runwire' => $runwireLevel,
+                '2.3.1 baseline' => $baselineLevel,
+                'candidate unbound' => $candidateLevel,
+                'candidate Runwire' => $runwireLevel,
             ], $failures, $summaryRows);
 
             if ($regressionPercent > $maxRegression) {
@@ -101,12 +102,12 @@ final class SustainedPerformanceComparison
             }
 
             $summaryRows[] = sprintf(
-                '| %d | comparison | %+.2f%% vs 2.2 | - | - | - | - | - | - | - | - | - |',
+                '| %d | comparison | %+.2f%% vs 2.3.1 | - | - | - | - | - | - | - | - | - |',
                 $concurrency,
                 -$regressionPercent,
             );
             $summaryRows[] = sprintf(
-                '| %d | Runwire delta | %+.2f%% vs 2.3 unbound | - | - | - | - | - | - | - | - | - |',
+                '| %d | Runwire delta | %+.2f%% vs candidate unbound | - | - | - | - | - | - | - | - | - |',
                 $concurrency,
                 $runwireDeltaPercent,
             );
@@ -165,6 +166,8 @@ final class SustainedPerformanceComparison
 
     /**
      * @param array<string, mixed> $source
+     *
+     * @throws \RuntimeException
      */
     private static function floatValue(array $source, string $key): float
     {
@@ -194,6 +197,8 @@ final class SustainedPerformanceComparison
 
     /**
      * @param array<string, mixed> $source
+     *
+     * @throws \RuntimeException
      */
     private static function intValue(array $source, string $key): int
     {
@@ -205,7 +210,11 @@ final class SustainedPerformanceComparison
         return $value;
     }
 
-    /** @return PerformanceReport */
+    /**
+     * @return PerformanceReport
+     *
+     * @throws \RuntimeException
+     */
     private static function loadReport(string $path): array
     {
         $decoded = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
@@ -220,6 +229,8 @@ final class SustainedPerformanceComparison
     /**
      * @param array<string, mixed> $source
      * @return LevelResult
+     *
+     * @throws \RuntimeException
      */
     private static function normalizeLevel(array $source): array
     {
@@ -262,6 +273,8 @@ final class SustainedPerformanceComparison
     /**
      * @param array<string, mixed> $source
      * @return PerformanceReport
+     *
+     * @throws \RuntimeException
      */
     private static function normalizeReport(array $source): array
     {
@@ -291,6 +304,8 @@ final class SustainedPerformanceComparison
 
     /**
      * @param PerformanceReport $report
+     *
+     * @throws \RuntimeException
      */
     private static function validateMeasurementShape(array $report): void
     {
@@ -330,47 +345,32 @@ final class SustainedPerformanceComparison
      */
     private static function writeSummary(array $candidate, array $summaryRows, float $maxRegression): void
     {
-        $summaryPath = getenv('GITHUB_STEP_SUMMARY');
-        if (!is_string($summaryPath) || $summaryPath === '') {
-            return;
-        }
-
-        file_put_contents(
-            $summaryPath,
-            sprintf(
-                "### Sustained HTTP performance\n\n"
-                . "Warm-up: %.1f s; measured steady state: %.1f s; trials per level: %d.\n\n"
-                . '| Concurrency | Mode | Median RPM | p50 batch ms | p95 batch ms | p99 batch ms | '
-                . "Errors | Timeouts | Max CPU %% | Max memory bytes | Max resources | Resource delta |\n"
-                . "| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n"
-                . "%s\n\n"
-                . 'The %.2f%% regression limit is enforced independently for 2.2 → 2.3 unbound '
-                . "at every concurrency level. Runwire is characterized separately.\n",
-                $candidate['warmup_seconds'],
-                $candidate['steady_state_seconds'],
-                $candidate['trials'],
-                implode("\n", $summaryRows),
-                $maxRegression,
-            ),
-            FILE_APPEND,
+        printf(
+            "### Sustained HTTP performance\n\n"
+            . "Warm-up: %.1f s; measured steady state: %.1f s; trials per level: %d.\n\n"
+            . '| Concurrency | Mode | Median RPM | p50 batch ms | p95 batch ms | p99 batch ms | '
+            . "Errors | Timeouts | Max CPU %% | Max memory bytes | Max resources | Resource delta |\n"
+            . "| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n"
+            . "%s\n\n"
+            . 'The %.2f%% regression limit is enforced independently for 2.3.1 → candidate unbound '
+            . "at every concurrency level. Runwire is characterized separately.\n",
+            $candidate['warmup_seconds'],
+            $candidate['steady_state_seconds'],
+            $candidate['trials'],
+            implode("\n", $summaryRows),
+            $maxRegression,
         );
     }
 }
 
-$baselinePath = $argv[1] ?? '';
-$candidatePath = $argv[2] ?? '';
-$runwirePath = $argv[3] ?? '';
-$maxRegression = isset($argv[4]) ? (float) $argv[4] : 2.0;
-
-if ($baselinePath === '' || $candidatePath === '' || $runwirePath === '') {
-    throw new InvalidArgumentException(
-        'Usage: php compare.php <baseline> <candidate-unbound> <candidate-runwire> [max-regression-percent]',
-    );
-}
-
+$suffix = match ($argv[1] ?? '') {
+    'initial' => '',
+    'confirm' => '-confirm',
+    default => throw new InvalidArgumentException('Unknown sustained comparison phase.'),
+};
 SustainedPerformanceComparison::run(
-    $baselinePath,
-    $candidatePath,
-    $runwirePath,
-    $maxRegression,
+    __DIR__ . '/../../build/sustained-performance/baseline' . $suffix . '.json',
+    __DIR__ . '/../../build/sustained-performance/candidate-unbound' . $suffix . '.json',
+    __DIR__ . '/../../build/sustained-performance/candidate-runwire' . $suffix . '.json',
+    2.0,
 );

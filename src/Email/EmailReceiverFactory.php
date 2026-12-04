@@ -9,13 +9,11 @@ use Infocyph\Runwire\RequestContext;
 use Infocyph\Runwire\RuntimeContext;
 use Infocyph\TalkingBytes\Core\Event\BestEffortEventDispatcher;
 use Infocyph\TalkingBytes\Core\Event\EventDispatcher;
-use Infocyph\TalkingBytes\Core\Event\NullEventDispatcher;
 use Infocyph\TalkingBytes\Core\Support\CancellationSignal;
 use Infocyph\TalkingBytes\Core\Support\Clock;
 use Infocyph\TalkingBytes\Core\Support\OperationDeadline;
 use Infocyph\TalkingBytes\Email\Config\SpoolConfig;
 use Infocyph\TalkingBytes\Email\Parser\EmailParser;
-use Infocyph\TalkingBytes\Email\Parser\RawEmailParser;
 use Infocyph\TalkingBytes\Email\Receiver\SpoolEmailReceiver;
 use Infocyph\TalkingBytes\Integration\Runwire\RunwireBinding;
 
@@ -32,10 +30,15 @@ final readonly class EmailReceiverFactory
         private ?OperationDeadline $operationDeadline = null,
         private ?RunwireBinding $runwireBinding = null,
     ) {
-        $this->events = new BestEffortEventDispatcher($events ?? new NullEventDispatcher());
+        $this->events = BestEffortEventDispatcher::wrap($events);
         $this->clock = $clock ?? Clock::system();
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
+     */
     public function usingSpool(
         SpoolConfig $config,
         ?EmailParser $parser = null,
@@ -45,7 +48,7 @@ final readonly class EmailReceiverFactory
     ): SpoolEmailReceiver {
         return new SpoolEmailReceiver(
             $config,
-            $parser ?? new RawEmailParser(),
+            $parser,
             $deleteAfterRead,
             $moveAfterRead,
             $failedDirectory,
@@ -56,6 +59,11 @@ final readonly class EmailReceiverFactory
         );
     }
 
+    /**
+     * @throws \LogicException
+     *
+     * @throws \RuntimeException
+     */
     public function withRunwire(
         RuntimeContext $runtime,
         ?RequestContext $request = null,

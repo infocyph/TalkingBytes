@@ -9,6 +9,7 @@ use Infocyph\TalkingBytes\Email\System\EmailHeaderBuilder;
 use Infocyph\TalkingBytes\Email\System\MimeMessageBuilder;
 use Infocyph\TalkingBytes\Email\System\RawEmailBuilder;
 use Infocyph\TalkingBytes\Email\ValueObject\EmailAttachment;
+use PHPUnit\Framework\Assert;
 
 function normalizeDynamicMimeOutput(string $raw): string
 {
@@ -16,8 +17,7 @@ function normalizeDynamicMimeOutput(string $raw): string
 
     $boundaries = [];
     $matchCount = preg_match_all('/boundary="([^"]+)"/', $normalized, $matches);
-    if (is_int($matchCount) && $matchCount > 0 && is_array($matches[1] ?? null)) {
-        /** @var list<string> $values */
+    if (is_int($matchCount) && $matchCount > 0) {
         $values = array_values(array_unique($matches[1]));
         foreach ($values as $index => $value) {
             $boundaries[$value] = sprintf('normalized-boundary-%d', $index + 1);
@@ -156,7 +156,7 @@ it('folds long recipient headers safely', function (): void {
 
 it('streams attachment encoding and keeps external streams open', function (): void {
     $stream = fopen('php://temp', 'w+b');
-    expect($stream)->not->toBeFalse();
+    Assert::assertIsResource($stream);
     fwrite($stream, str_repeat('A', 1024));
     rewind($stream);
 
@@ -174,7 +174,7 @@ it('streams attachment encoding and keeps external streams open', function (): v
 
     expect($body)->toContain('Content-Transfer-Encoding: base64');
     expect($body)->toContain("\r\n\r\n");
-    expect(is_resource($stream))->toBeTrue();
+    expect(ftell($stream))->toBeInt();
 
     fclose($stream);
 });

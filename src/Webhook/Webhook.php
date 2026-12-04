@@ -19,7 +19,11 @@ final readonly class Webhook
         return new FakeWebhookSender();
     }
 
-    /** @param string|list<string> $secret */
+    /**
+     * @param string|list<string> $secret
+     *
+     * @throws InvalidArgumentException
+     */
     public static function receiver(#[\SensitiveParameter] string|array $secret, int $maxAgeSeconds = 300, ?EventDispatcher $events = null): WebhookReceiver
     {
         return new WebhookReceiver(new WebhookVerifier($secret, $maxAgeSeconds, events: $events), events: $events);
@@ -28,6 +32,8 @@ final readonly class Webhook
     /**
      * @param string|list<string> $secret
      * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
      */
     public static function receiverFromResolvedConfig(
         #[\SensitiveParameter]
@@ -59,6 +65,7 @@ final readonly class Webhook
         );
     }
 
+    /** @throws InvalidArgumentException */
     public static function sender(HttpClient $httpClient, ?EventDispatcher $events = null): WebhookSender
     {
         return new WebhookSender($httpClient, events: $events);
@@ -66,6 +73,8 @@ final readonly class Webhook
 
     /**
      * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
      */
     public static function senderFromResolvedConfig(
         HttpClient $httpClient,
@@ -102,7 +111,11 @@ final readonly class Webhook
         return $sender;
     }
 
-    /** @param string|list<string> $secret */
+    /**
+     * @param string|list<string> $secret
+     *
+     * @throws InvalidArgumentException
+     */
     public static function verifier(#[\SensitiveParameter] string|array $secret, int $maxAgeSeconds = 300, ?EventDispatcher $events = null): WebhookVerifier
     {
         return new WebhookVerifier($secret, $maxAgeSeconds, events: $events);
@@ -111,6 +124,8 @@ final readonly class Webhook
     /**
      * @param string|list<string> $secret
      * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
      */
     public static function verifierFromResolvedConfig(
         #[\SensitiveParameter]
@@ -125,7 +140,11 @@ final readonly class Webhook
         );
     }
 
-    /** @param array<string, mixed> $config */
+    /**
+     * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
+     */
     private static function bool(array $config, string $key, bool $default): bool
     {
         if (!array_key_exists($key, $config)) {
@@ -151,7 +170,11 @@ final readonly class Webhook
         throw new InvalidArgumentException(sprintf('Webhook resolved configuration key "%s" must be a boolean.', $key));
     }
 
-    /** @param array<string, mixed> $config */
+    /**
+     * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
+     */
     private static function int(array $config, string $key, int $default): int
     {
         $value = $config[$key] ?? $default;
@@ -172,6 +195,8 @@ final readonly class Webhook
     /**
      * @param array<string, mixed> $config
      * @return array<string, mixed>
+     *
+     * @throws InvalidArgumentException
      */
     private static function section(array $config, string $key): array
     {
@@ -190,7 +215,11 @@ final readonly class Webhook
         return $section;
     }
 
-    /** @param array<string, mixed> $config */
+    /**
+     * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
+     */
     private static function string(array $config, string $key, string $default): string
     {
         $value = $config[$key] ?? $default;

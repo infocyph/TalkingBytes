@@ -8,6 +8,7 @@ use InvalidArgumentException;
 
 final class Pop3MessageNumberGuard
 {
+    /** @throws \InvalidArgumentException */
     public static function assertValid(int $messageNumber): void
     {
         if ($messageNumber < 1) {

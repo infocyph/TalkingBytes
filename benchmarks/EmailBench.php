@@ -7,13 +7,12 @@ namespace Infocyph\TalkingBytes\Benchmarks;
 use Infocyph\TalkingBytes\Email\Emailer;
 use Infocyph\TalkingBytes\Email\EmailMessage;
 use Infocyph\TalkingBytes\Email\Mailbox\FakeMailboxTransport;
+use Infocyph\TalkingBytes\Email\Mailbox\MailboxStatus;
 use Infocyph\TalkingBytes\Email\Parser\RawEmailParser;
 use Infocyph\TalkingBytes\Email\System\RawEmailBuilder;
-use PhpBench\Attributes\BeforeMethods;
 use PhpBench\Attributes\Iterations;
 use PhpBench\Attributes\Revs;
 
-#[BeforeMethods('setUp')]
 final class EmailBench
 {
     private RawEmailBuilder $builder;
@@ -30,7 +29,14 @@ final class EmailBench
 
     private string $rawMultipartEmail;
 
-    public function setUp(): void
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
+     */
+    public function __construct()
     {
         $this->builder = new RawEmailBuilder();
         $this->parser = new RawEmailParser();
@@ -50,6 +56,13 @@ final class EmailBench
         $this->mailbox = (new FakeMailboxTransport())->withMessage('INBOX', 1, $this->rawMultipartEmail);
     }
 
+    /**
+     * @throws \LogicException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
+     *
+     * @throws \RuntimeException
+     */
     #[Iterations(5)]
     #[Revs(50)]
     public function benchBuildRawEmail(): void
@@ -57,6 +70,12 @@ final class EmailBench
         $this->builder->build($this->message);
     }
 
+    /**
+     * @throws \LogicException
+     * @throws \RuntimeException
+     *
+     * @throws \Throwable
+     */
     #[Iterations(5)]
     #[Revs(50)]
     public function benchBuildRawEmailToStream(): void
@@ -69,15 +88,22 @@ final class EmailBench
         );
     }
 
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\MailboxProtocolException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
+     */
     #[Iterations(5)]
     #[Revs(100)]
-    public function benchFakeMailboxAdapter(): void
+    public function benchFakeMailboxAdapter(): MailboxStatus
     {
         $this->mailbox->rawMessage('INBOX', 1);
         $this->mailbox->rawHeaders('INBOX', 1);
-        $this->mailbox->status('INBOX');
+
+        return $this->mailbox->status('INBOX');
     }
 
+    /** @throws \LogicException */
     #[Iterations(5)]
     #[Revs(100)]
     public function benchFakeSend(): void
@@ -85,6 +111,7 @@ final class EmailBench
         $this->fakeEmailer->send($this->message);
     }
 
+    /** @throws \LogicException */
     #[Iterations(5)]
     #[Revs(500)]
     public function benchNullSend(): void
@@ -92,6 +119,7 @@ final class EmailBench
         $this->nullEmailer->send($this->message);
     }
 
+    /** @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException */
     #[Iterations(5)]
     #[Revs(50)]
     public function benchParseMultipartEmail(): void
@@ -99,6 +127,7 @@ final class EmailBench
         $this->parser->parse($this->rawMultipartEmail);
     }
 
+    /** @throws \LogicException */
     #[Iterations(5)]
     #[Revs(50)]
     public function benchPrepareEmail(): void

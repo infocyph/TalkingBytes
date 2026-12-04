@@ -36,6 +36,8 @@ final readonly class HttpClientFactory
      * Build an HTTP client from already-resolved protocol configuration.
      *
      * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
      */
     public function fromArray(array $config, ?HttpTransport $transport = null): HttpClient
     {
@@ -54,6 +56,8 @@ final readonly class HttpClientFactory
      * and idempotency sections without reparsing the base configuration.
      *
      * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
      */
     public function fromConfig(
         HttpClientConfig $baseConfig,
@@ -122,6 +126,11 @@ final readonly class HttpClientFactory
         return $client;
     }
 
+    /**
+     * @throws \LogicException
+     *
+     * @throws \RuntimeException
+     */
     public function withRunwire(
         RuntimeContext $runtime,
         ?RequestContext $request = null,
@@ -153,6 +162,8 @@ final readonly class HttpClientFactory
 
     /**
      * @param array<string, mixed> $auth
+     *
+     * @throws InvalidArgumentException
      */
     private function applyAuth(HttpClient $client, array $auth): HttpClient
     {

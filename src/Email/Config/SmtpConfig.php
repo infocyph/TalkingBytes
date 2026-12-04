@@ -11,6 +11,7 @@ use InvalidArgumentException;
 
 final readonly class SmtpConfig
 {
+    /** @throws InvalidArgumentException */
     public function __construct(
         public string $host,
         public int $port = 587,
@@ -35,6 +36,8 @@ final readonly class SmtpConfig
 
     /**
      * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
      */
     public static function fromArray(array $config): self
     {
@@ -74,6 +77,7 @@ final readonly class SmtpConfig
         );
     }
 
+    /** @throws InvalidArgumentException */
     private function validateConnection(): void
     {
         if (trim($this->host) === '') {
@@ -96,6 +100,7 @@ final readonly class SmtpConfig
         }
     }
 
+    /** @throws InvalidArgumentException */
     private function validateSecurity(): void
     {
         if ($this->credentials !== null && $this->security === SmtpSecurity::None) {
@@ -106,6 +111,7 @@ final readonly class SmtpConfig
         }
     }
 
+    /** @throws InvalidArgumentException */
     private function validateTlsFiles(): void
     {
         foreach (['CA bundle' => $this->caBundle, 'client certificate' => $this->clientCertificate, 'client key' => $this->clientKey] as $label => $path) {

@@ -15,6 +15,8 @@ final readonly class GrpcInboundRequest
 
     /**
      * @param array<string, mixed> $metadata
+     *
+     * @throws InvalidArgumentException
      */
     public function __construct(
         string $method,
@@ -30,6 +32,7 @@ final readonly class GrpcInboundRequest
         }
     }
 
+    /** @throws InvalidArgumentException */
     public function deadlineMicros(): ?int
     {
         if ($this->deadlineSeconds === null) {

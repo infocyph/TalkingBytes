@@ -22,6 +22,7 @@ final class ResponseHeaderCollector
 
     private ?int $statusCode = null;
 
+    /** @throws InvalidArgumentException */
     public function __construct(
         private readonly ?int $maxBytes = null,
         private readonly ?int $maxFields = null,
@@ -115,9 +116,7 @@ final class ResponseHeaderCollector
 
     private function finishHeaderBlock(): void
     {
-        if ($this->activeHeaders !== []) {
-            $this->headers = $this->activeHeaders;
-        }
+        $this->headers = $this->activeHeaders;
     }
 
     private function withinByteBudget(int $length): bool

@@ -7,11 +7,9 @@ namespace Infocyph\TalkingBytes\Benchmarks;
 use Infocyph\TalkingBytes\Email\EmailMessage;
 use Infocyph\TalkingBytes\Email\Parser\RawEmailParser;
 use Infocyph\TalkingBytes\Email\System\RawEmailBuilder;
-use PhpBench\Attributes\BeforeMethods;
 use PhpBench\Attributes\Iterations;
 use PhpBench\Attributes\Revs;
 
-#[BeforeMethods('setUp')]
 final class LargeEmailBench
 {
     private RawEmailBuilder $builder;
@@ -26,7 +24,14 @@ final class LargeEmailBench
 
     private string $rawBase64Email;
 
-    public function setUp(): void
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
+     */
+    public function __construct()
     {
         $this->builder = new RawEmailBuilder();
         $this->messageOneMegabyte = $this->createMessage(1 * 1024 * 1024);
@@ -50,6 +55,13 @@ final class LargeEmailBench
         ]);
     }
 
+    /**
+     * @throws \LogicException
+     *
+     * @throws \RuntimeException
+     *
+     * @throws \Throwable
+     */
     #[Iterations(3)]
     #[Revs(1)]
     public function benchBuildOneMegabyteEmailToStream(): void
@@ -57,6 +69,13 @@ final class LargeEmailBench
         $this->buildToStream($this->messageOneMegabyte);
     }
 
+    /**
+     * @throws \LogicException
+     *
+     * @throws \RuntimeException
+     *
+     * @throws \Throwable
+     */
     #[Iterations(3)]
     #[Revs(1)]
     public function benchBuildTenMegabyteEmailToStream(): void
@@ -64,6 +83,13 @@ final class LargeEmailBench
         $this->buildToStream($this->messageTenMegabytes);
     }
 
+    /**
+     * @throws \LogicException
+     *
+     * @throws \RuntimeException
+     *
+     * @throws \Throwable
+     */
     #[Iterations(3)]
     #[Revs(1)]
     public function benchBuildTwentyFiveMegabyteEmailToStream(): void
@@ -71,6 +97,7 @@ final class LargeEmailBench
         $this->buildToStream($this->messageTwentyFiveMegabytes);
     }
 
+    /** @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException */
     #[Iterations(3)]
     #[Revs(1)]
     public function benchParseBase64Attachment(): void
@@ -78,6 +105,12 @@ final class LargeEmailBench
         $this->parser->parse($this->rawBase64Email);
     }
 
+    /**
+     * @throws \LogicException
+     * @throws \RuntimeException
+     *
+     * @throws \Throwable
+     */
     private function buildToStream(EmailMessage $message): void
     {
         $this->builder->buildToStream(
@@ -88,6 +121,11 @@ final class LargeEmailBench
         );
     }
 
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
+     *
+     * @throws \InvalidArgumentException
+     */
     private function createMessage(int $attachmentBytes): EmailMessage
     {
         return EmailMessage::new()

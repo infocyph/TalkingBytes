@@ -37,6 +37,10 @@ final readonly class RequestPool
 
     /**
      * @param array<int|string, HttpRequest> $requests
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     public function sendMany(array $requests): PoolResult
     {
@@ -91,6 +95,11 @@ final readonly class RequestPool
         );
     }
 
+    /**
+     * @throws \LogicException
+     *
+     * @throws \RuntimeException
+     */
     public function withRunwire(
         RuntimeContext $runtime,
         ?RequestContext $request = null,

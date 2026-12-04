@@ -6,7 +6,6 @@ namespace Infocyph\TalkingBytes\Webhook;
 
 use Infocyph\TalkingBytes\Core\Event\BestEffortEventDispatcher;
 use Infocyph\TalkingBytes\Core\Event\EventDispatcher;
-use Infocyph\TalkingBytes\Core\Event\NullEventDispatcher;
 use Infocyph\TalkingBytes\Webhook\Contracts\WebhookReplayStore;
 use Infocyph\TalkingBytes\Webhook\Model\WebhookEvent;
 use Infocyph\TalkingBytes\Webhook\Support\WebhookHeaders;
@@ -19,6 +18,7 @@ final readonly class WebhookReceiver
 {
     private EventDispatcher $events;
 
+    /** @throws InvalidArgumentException */
     public function __construct(
         private WebhookVerifier $verifier,
         private ?WebhookReplayStore $replayStore = null,
@@ -31,11 +31,14 @@ final readonly class WebhookReceiver
         if ($this->replayTtlSeconds < 1 || $this->maxPayloadBytes < 1) {
             throw new InvalidArgumentException('Webhook replay TTL and payload limit must be greater than zero.');
         }
-        $this->events = new BestEffortEventDispatcher($events ?? new NullEventDispatcher());
+        $this->events = BestEffortEventDispatcher::wrap($events);
     }
 
     /**
      * @param array<array-key, mixed> $headers
+     *
+     * @throws InvalidArgumentException
+     * @throws RuntimeException
      */
     public function receive(string $rawBody, array $headers): WebhookEvent
     {
@@ -103,6 +106,7 @@ final readonly class WebhookReceiver
         return $received;
     }
 
+    /** @throws InvalidArgumentException */
     public function withReplayStore(WebhookReplayStore $store, int $ttlSeconds = 86400, string $namespace = 'default'): self
     {
         if ($ttlSeconds < 1) {

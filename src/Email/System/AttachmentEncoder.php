@@ -16,6 +16,11 @@ final readonly class AttachmentEncoder
         private StreamingBase64Encoder $streamingBase64Encoder = new StreamingBase64Encoder(),
     ) {}
 
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
+     *
+     * @throws \RuntimeException
+     */
     public function encode(EmailAttachment $attachment): MimePart
     {
         $encodedContent = '';
@@ -32,6 +37,10 @@ final readonly class AttachmentEncoder
 
     /**
      * @param callable(string):void $write
+     *
+     * @throws AttachmentException
+     *
+     * @throws \RuntimeException
      */
     public function encodeToStream(EmailAttachment $attachment, callable $write, bool $includeHeaders = true): void
     {
@@ -95,6 +104,8 @@ final readonly class AttachmentEncoder
 
     /**
      * @return array{stream:resource,owned:bool}
+     *
+     * @throws RuntimeException
      */
     private function openContentBackedStream(string $content): array
     {
@@ -116,6 +127,10 @@ final readonly class AttachmentEncoder
 
     /**
      * @return array{stream:resource,owned:bool}
+     *
+     * @throws AttachmentException
+     *
+     * @throws \RuntimeException
      */
     private function openReadableStream(EmailAttachment $attachment): array
     {

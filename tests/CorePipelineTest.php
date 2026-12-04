@@ -10,25 +10,30 @@ use Infocyph\TalkingBytes\Http\HttpRequest;
 
 it('runs the typed HTTP middleware pipeline in order', function (): void {
     $events = [];
-    $transport = new class($events) implements HttpTransport {
-        /** @param list<string> $events */
-        public function __construct(private array &$events) {}
+    $record = static function (string $event) use (&$events): void {
+        $events[] = $event;
+    };
+    $transport = new class($record) implements HttpTransport {
+        /** @param Closure(string): void $record */
+        public function __construct(private Closure $record) {}
+        #[\Override]
         public function send(HttpRequest $request): CommunicationResult
         {
-            $this->events[] = 'transport';
+            ($this->record)('transport');
 
             return CommunicationResult::success(response: $request);
         }
     };
-    $middleware = static function (string $name, array &$events): HttpMiddleware {
-        return new class($name, $events) implements HttpMiddleware {
-            /** @param list<string> $events */
-            public function __construct(private string $name, private array &$events) {}
+    $middleware = static function (string $name) use ($record): HttpMiddleware {
+        return new class($name, $record) implements HttpMiddleware {
+            /** @param Closure(string): void $record */
+            public function __construct(private string $name, private Closure $record) {}
+            #[\Override]
             public function handle(HttpRequest $request, Closure $next): CommunicationResult
             {
-                $this->events[] = $this->name . '.before';
+                ($this->record)($this->name . '.before');
                 $result = $next($request);
-                $this->events[] = $this->name . '.after';
+                ($this->record)($this->name . '.after');
 
                 return $result;
             }
@@ -36,8 +41,8 @@ it('runs the typed HTTP middleware pipeline in order', function (): void {
     };
 
     $pipeline = new HttpPipeline($transport, [
-        $middleware('first', $events),
-        $middleware('second', $events),
+        $middleware('first'),
+        $middleware('second'),
     ]);
     $result = $pipeline->send(HttpRequest::get('https://example.com'));
 

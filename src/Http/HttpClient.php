@@ -50,8 +50,8 @@ final readonly class HttpClient
      */
     private function __construct(
         private HttpTransport $transport,
-        private array $middlewares = [],
-        private CurlOptions $defaultOptions = new CurlOptions(),
+        private array $middlewares,
+        private CurlOptions $defaultOptions,
         private array $defaultHeaders = [],
         private array $authenticators = [],
         private ?CookieJar $cookieJar = null,
@@ -59,16 +59,19 @@ final readonly class HttpClient
         $this->pipeline = new HttpPipeline($transport, $middlewares);
     }
 
+    /** @throws \InvalidArgumentException */
     public static function curl(?EventDispatcher $events = null, ?Clock $clock = null): self
     {
-        return new self(new CurlTransport($events, $clock));
+        return new self(new CurlTransport($events, $clock), [], new CurlOptions());
     }
 
+    /** @throws \InvalidArgumentException */
     public static function fake(?FakeHttpTransport $transport = null): self
     {
-        return new self($transport ?? new FakeHttpTransport());
+        return new self($transport ?? new FakeHttpTransport(), [], new CurlOptions());
     }
 
+    /** @throws \InvalidArgumentException */
     public static function fromConfig(
         HttpClientConfig $config,
         ?EventDispatcher $events = null,
@@ -77,6 +80,7 @@ final readonly class HttpClient
     ): self {
         return new self(
             transport: $transport ?? new CurlTransport($events, $clock),
+            middlewares: [],
             defaultOptions: new CurlOptions(
                 timeoutSeconds: $config->timeoutSeconds,
                 connectTimeoutSeconds: $config->connectTimeoutSeconds,
@@ -134,11 +138,13 @@ final readonly class HttpClient
         return MultipartBody::new();
     }
 
+    /** @throws \InvalidArgumentException */
     public static function using(HttpTransport $transport): self
     {
-        return new self($transport);
+        return new self($transport, [], new CurlOptions());
     }
 
+    /** @throws RuntimeException */
     public function assert(): AssertableHttpTransport
     {
         if (!$this->transport instanceof FakeHttpTransport) {
@@ -148,16 +154,19 @@ final readonly class HttpClient
         return new AssertableHttpTransport($this->transport);
     }
 
+    /** @throws \InvalidArgumentException */
     public function connectTimeout(int $seconds): self
     {
         return new self($this->transport, $this->middlewares, $this->defaultOptions->withConnectTimeoutSeconds($seconds), $this->defaultHeaders, $this->authenticators, $this->cookieJar);
     }
 
+    /** @throws \InvalidArgumentException */
     public function delete(string $url): CommunicationResult
     {
         return $this->send(HttpRequest::delete($url));
     }
 
+    /** @throws \InvalidArgumentException */
     public function get(string $url): CommunicationResult
     {
         return $this->send(HttpRequest::get($url));
@@ -171,11 +180,13 @@ final readonly class HttpClient
         );
     }
 
+    /** @throws \InvalidArgumentException */
     public function head(string $url): CommunicationResult
     {
         return $this->send(HttpRequest::head($url));
     }
 
+    /** @throws \InvalidArgumentException */
     public function options(string $url): CommunicationResult
     {
         return $this->send(HttpRequest::options($url));
@@ -183,6 +194,8 @@ final readonly class HttpClient
 
     /**
      * @param array<string, mixed> $payload
+     *
+     * @throws \InvalidArgumentException
      */
     public function patch(string $url, array $payload): CommunicationResult
     {
@@ -191,6 +204,8 @@ final readonly class HttpClient
 
     /**
      * @param array<string, mixed> $payload
+     *
+     * @throws \InvalidArgumentException
      */
     public function patchJson(string $url, array $payload): CommunicationResult
     {
@@ -199,6 +214,8 @@ final readonly class HttpClient
 
     /**
      * @param array<string, mixed> $payload
+     *
+     * @throws \InvalidArgumentException
      */
     public function post(string $url, array $payload): CommunicationResult
     {
@@ -207,6 +224,8 @@ final readonly class HttpClient
 
     /**
      * @param array<string, scalar|list<scalar>> $payload
+     *
+     * @throws \InvalidArgumentException
      */
     public function postForm(string $url, array $payload): CommunicationResult
     {
@@ -215,17 +234,21 @@ final readonly class HttpClient
 
     /**
      * @param array<string, mixed> $payload
+     *
+     * @throws \InvalidArgumentException
      */
     public function postJson(string $url, array $payload): CommunicationResult
     {
         return $this->send(HttpRequest::post($url)->json($payload));
     }
 
+    /** @throws \InvalidArgumentException */
     public function postMultipart(string $url, MultipartBody $payload): CommunicationResult
     {
         return $this->send(HttpRequest::post($url)->multipart($payload));
     }
 
+    /** @throws \InvalidArgumentException */
     public function postRaw(string $url, string $payload, string $contentType = 'text/plain'): CommunicationResult
     {
         return $this->send(HttpRequest::post($url)->raw($payload, $contentType));
@@ -233,6 +256,8 @@ final readonly class HttpClient
 
     /**
      * @param array<string, mixed> $payload
+     *
+     * @throws \InvalidArgumentException
      */
     public function put(string $url, array $payload): CommunicationResult
     {
@@ -241,12 +266,15 @@ final readonly class HttpClient
 
     /**
      * @param array<string, mixed> $payload
+     *
+     * @throws \InvalidArgumentException
      */
     public function putJson(string $url, array $payload): CommunicationResult
     {
         return $this->send(HttpRequest::put($url)->json($payload));
     }
 
+    /** @throws \InvalidArgumentException */
     public function send(HttpRequest $request): CommunicationResult
     {
         $resolvedRequest = $this->applyDefaults($request);
@@ -276,21 +304,25 @@ final readonly class HttpClient
         return $result;
     }
 
+    /** @throws \InvalidArgumentException */
     public function timeout(int $seconds): self
     {
         return new self($this->transport, $this->middlewares, $this->defaultOptions->withTimeoutSeconds($seconds), $this->defaultHeaders, $this->authenticators, $this->cookieJar);
     }
 
+    /** @throws \InvalidArgumentException */
     public function withApiKey(string $header, #[\SensitiveParameter] string $value): self
     {
         return $this->withApiKeyHeader($header, $value);
     }
 
+    /** @throws \InvalidArgumentException */
     public function withApiKeyHeader(string $header, #[\SensitiveParameter] string $value): self
     {
         return $this->withAuthenticator(new ApiKeyAuth($header, $value));
     }
 
+    /** @throws \InvalidArgumentException */
     public function withApiKeyQuery(string $key, #[\SensitiveParameter] string $value): self
     {
         return $this->withAuthenticator(new ApiKeyAuth($key, $value, true));
@@ -304,11 +336,13 @@ final readonly class HttpClient
         return new self($this->transport, $this->middlewares, $this->defaultOptions, $this->defaultHeaders, $authenticators, $this->cookieJar);
     }
 
+    /** @throws \InvalidArgumentException */
     public function withBasicAuth(#[\SensitiveParameter] string $username, #[\SensitiveParameter] string $password): self
     {
         return $this->withAuthenticator(new BasicAuth($username, $password));
     }
 
+    /** @throws \InvalidArgumentException */
     public function withBearerToken(#[\SensitiveParameter] string $token): self
     {
         return $this->withAuthenticator(new BearerTokenAuth($token));
@@ -381,16 +415,19 @@ final readonly class HttpClient
         return new self($this->transport, $middlewares, $this->defaultOptions, $this->defaultHeaders, $this->authenticators, $this->cookieJar);
     }
 
+    /** @throws \InvalidArgumentException */
     public function withOperationDeadline(OperationDeadline $deadline): self
     {
         return $this->withMiddleware(new OperationDeadlineMiddleware($deadline));
     }
 
+    /** @throws \InvalidArgumentException */
     public function withOperationTimeout(float $seconds, ?Clock $clock = null): self
     {
         return $this->withMiddleware(new OperationDeadlineMiddleware($seconds, $clock));
     }
 
+    /** @throws \InvalidArgumentException */
     public function withQueryAuth(string $key, string $value): self
     {
         return $this->withApiKeyQuery($key, $value);
@@ -409,16 +446,19 @@ final readonly class HttpClient
         return $this->withMiddleware(new RetryMiddleware($policy, $cancellation, $sleeper));
     }
 
+    /** @throws \InvalidArgumentException */
     public function withSigner(RequestSigner $signer): self
     {
         return $this->withAuthenticator(new SignedRequestAuth($signer));
     }
 
+    /** @throws \InvalidArgumentException */
     public function withTimeout(int $seconds): self
     {
         return $this->withMiddleware(new TimeoutMiddleware($seconds));
     }
 
+    /** @throws \InvalidArgumentException */
     private function applyCoreOptionDefaults(HttpRequest $request): HttpRequest
     {
         if (!$request->options->isExplicit('timeoutSeconds')) {
@@ -432,6 +472,7 @@ final readonly class HttpClient
         return $this->applyTlsDefaults($this->applyRedirectDefaults($request));
     }
 
+    /** @throws \InvalidArgumentException */
     private function applyDefaults(HttpRequest $request): HttpRequest
     {
         $request = $this->applyCoreOptionDefaults($request);
@@ -460,6 +501,7 @@ final readonly class HttpClient
         return $request;
     }
 
+    /** @throws \InvalidArgumentException */
     private function applyOptionalConnectionDefaults(HttpRequest $request): HttpRequest
     {
         if ($this->defaultOptions->proxy !== null && !$request->options->isExplicit('proxy')) {
@@ -471,7 +513,7 @@ final readonly class HttpClient
             && !$request->options->isExplicit('proxyAuth')
             && str_contains($this->defaultOptions->proxyAuth, ':')
         ) {
-            [$username, $password] = explode(':', $this->defaultOptions->proxyAuth, 2);
+            [$username, $password] = array_pad(explode(':', $this->defaultOptions->proxyAuth, 2), 2, '');
             $request = $request->proxyAuth($username, $password);
         }
 
@@ -486,6 +528,7 @@ final readonly class HttpClient
         return $request;
     }
 
+    /** @throws \InvalidArgumentException */
     private function applyOptionalOptionDefaults(HttpRequest $request): HttpRequest
     {
         $request = $this->applyOptionalConnectionDefaults($request);
@@ -493,6 +536,7 @@ final readonly class HttpClient
         return $this->applyResponseLimitDefaults($request);
     }
 
+    /** @throws \InvalidArgumentException */
     private function applyRedirectDefaults(HttpRequest $request): HttpRequest
     {
         if (
@@ -512,6 +556,7 @@ final readonly class HttpClient
         return $request;
     }
 
+    /** @throws \InvalidArgumentException */
     private function applyResponseLimitDefaults(HttpRequest $request): HttpRequest
     {
         if (
@@ -538,6 +583,7 @@ final readonly class HttpClient
         return $request;
     }
 
+    /** @throws \InvalidArgumentException */
     private function applyTlsDefaults(HttpRequest $request): HttpRequest
     {
         if (

@@ -27,6 +27,7 @@ final readonly class WebhookMessage
         public array $metadata = [],
     ) {}
 
+    /** @throws \InvalidArgumentException */
     public static function event(string $event): self
     {
         WebhookNameGuard::assertEvent($event);
@@ -41,11 +42,13 @@ final readonly class WebhookMessage
         );
     }
 
+    /** @throws \InvalidArgumentException */
     public static function new(string $event): self
     {
         return self::event($event);
     }
 
+    /** @throws \InvalidArgumentException */
     public function deliveryId(string $deliveryId): self
     {
         WebhookNameGuard::assertDeliveryId($deliveryId);
@@ -53,6 +56,7 @@ final readonly class WebhookMessage
         return new self($this->event, $this->url, $this->payload, $this->headers, $deliveryId, $this->metadata);
     }
 
+    /** @throws LogicException */
     public function deliveryUrl(): string
     {
         if ($this->url === null || $this->url === '') {
@@ -62,6 +66,7 @@ final readonly class WebhookMessage
         return $this->url;
     }
 
+    /** @throws InvalidArgumentException */
     public function header(string $name, string $value): self
     {
         HeaderBag::assertValidHeaderName($name);
@@ -76,12 +81,13 @@ final readonly class WebhookMessage
 
     /**
      * @param array<array-key, string> $headers
+     *
+     * @throws \InvalidArgumentException
      */
     public function headers(array $headers): self
     {
         $validated = self::validateHeaders($headers);
 
-        /** @var array<string, string> $merged */
         $merged = array_merge($this->headers, $validated);
 
         return new self(
@@ -114,6 +120,11 @@ final readonly class WebhookMessage
         return new self($this->event, $this->url, $payload, $this->headers, $this->deliveryId, $this->metadata);
     }
 
+    /**
+     * @throws LogicException
+     *
+     * @throws InvalidArgumentException
+     */
     public function payloadForDelivery(int $maxBytes = 1_048_576): string
     {
         if ($this->url === null || $this->url === '') {
@@ -133,18 +144,23 @@ final readonly class WebhookMessage
         return $payload;
     }
 
+    /** @throws \JsonException */
     public function rawJsonPayload(string $payload): self
     {
         return $this->rawPayload($payload);
     }
 
+    /** @throws \JsonException */
     public function rawPayload(string $payload): self
     {
-        json_decode($payload, true, 512, JSON_THROW_ON_ERROR);
+        if (!json_validate($payload, 512)) {
+            throw new \JsonException(json_last_error_msg(), json_last_error());
+        }
 
         return new self($this->event, $this->url, $payload, $this->headers, $this->deliveryId, $this->metadata);
     }
 
+    /** @throws \InvalidArgumentException */
     public function tag(string $key, mixed $value): self
     {
         WebhookNameGuard::assertMetadataKey($key);
@@ -162,6 +178,8 @@ final readonly class WebhookMessage
 
     /**
      * @param array<array-key, string> $headers
+     *
+     * @throws \InvalidArgumentException
      */
     public function withHeaders(array $headers): self
     {
@@ -188,6 +206,7 @@ final readonly class WebhookMessage
         return new self($this->event, $this->url, $normalized, $this->headers, $this->deliveryId, $this->metadata);
     }
 
+    /** @throws InvalidArgumentException */
     private static function assertAllowedHeaderName(string $name): void
     {
         if (WebhookHeaders::isReserved($name)) {
@@ -198,6 +217,8 @@ final readonly class WebhookMessage
     /**
      * @param array<array-key, string> $headers
      * @return array<string, string>
+     *
+     * @throws InvalidArgumentException
      */
     private static function validateHeaders(array $headers): array
     {

@@ -6,7 +6,6 @@ namespace Infocyph\TalkingBytes\Webhook;
 
 use Infocyph\TalkingBytes\Core\Event\BestEffortEventDispatcher;
 use Infocyph\TalkingBytes\Core\Event\EventDispatcher;
-use Infocyph\TalkingBytes\Core\Event\NullEventDispatcher;
 use Infocyph\TalkingBytes\Core\Result\CommunicationResult;
 use Infocyph\TalkingBytes\Core\Support\CancellationSignal;
 use Infocyph\TalkingBytes\Core\Support\Clock;
@@ -36,6 +35,7 @@ final readonly class WebhookSender
 
     private Sleeper $sleeper;
 
+    /** @throws InvalidArgumentException */
     public function __construct(
         private HttpClient $httpClient,
         #[\SensitiveParameter]
@@ -55,17 +55,19 @@ final readonly class WebhookSender
             throw new InvalidArgumentException('Webhook and HTTP retry layers cannot both be enabled.');
         }
 
-        $this->events = new BestEffortEventDispatcher($events ?? new NullEventDispatcher());
+        $this->events = BestEffortEventDispatcher::wrap($events);
         $this->clock = $clock ?? Clock::system();
         $this->sleeper = $sleeper ?? Sleeper::system();
         $this->resolvedSigner = $this->signer ?? new HmacWebhookSigner();
     }
 
+    /** @throws InvalidArgumentException */
     public static function usingHttp(HttpClient $httpClient): self
     {
         return new self($httpClient);
     }
 
+    /** @throws InvalidArgumentException */
     public static function usingHttpWithRetryProfile(
         HttpClient $httpClient,
         int $attempts = 3,
@@ -90,6 +92,11 @@ final readonly class WebhookSender
         );
     }
 
+    /**
+     * @throws LogicException
+     *
+     * @throws InvalidArgumentException
+     */
     public function send(WebhookMessage $webhook): WebhookDelivery
     {
         $payload = $webhook->payloadForDelivery($this->maxPayloadBytes);
@@ -154,7 +161,7 @@ final readonly class WebhookSender
             statusCode: $result->statusCode,
             error: $result->error,
             metadata: [
-                'duration_ms' => (int) (($this->clock->monotonic() - $startedAt) * 1000),
+                'duration_ms' => (int) (($this->clock->monotonic() - $startedAt) * 1000.0),
                 'has_signature' => $this->signingSecret !== null,
                 'cancelled' => $cancelled,
             ],
@@ -179,6 +186,7 @@ final readonly class WebhookSender
         return new WebhookDelivery($webhook, $result, $delivery);
     }
 
+    /** @throws InvalidArgumentException */
     public function signingSecret(#[\SensitiveParameter] string $secret): self
     {
         if ($secret === '') {
@@ -188,6 +196,7 @@ final readonly class WebhookSender
         return new self($this->httpClient, $secret, $this->signer, $this->retryProfile, $this->maxPayloadBytes, $this->events, $this->clock, $this->sleeper, $this->cancellation);
     }
 
+    /** @throws InvalidArgumentException */
     public function withCancellation(?CancellationSignal $cancellation): self
     {
         return new self(
@@ -203,6 +212,7 @@ final readonly class WebhookSender
         );
     }
 
+    /** @throws InvalidArgumentException */
     public function withRetryProfile(
         int $attempts = 3,
         int $baseDelayMs = 250,
@@ -213,11 +223,13 @@ final readonly class WebhookSender
         return new self($this->httpClient, $this->signingSecret, $this->signer, $profile, $this->maxPayloadBytes, $this->events, $this->clock, $this->sleeper, $this->cancellation);
     }
 
+    /** @throws InvalidArgumentException */
     public function withSecret(#[\SensitiveParameter] string $secret): self
     {
         return $this->signingSecret($secret);
     }
 
+    /** @throws InvalidArgumentException */
     public function withSigner(WebhookSigner $signer): self
     {
         return new self($this->httpClient, $this->signingSecret, $signer, $this->retryProfile, $this->maxPayloadBytes, $this->events, $this->clock, $this->sleeper, $this->cancellation);
@@ -239,6 +251,11 @@ final readonly class WebhookSender
         );
     }
 
+    /**
+     * @throws InvalidArgumentException
+     *
+     * @throws LogicException
+     */
     private function deliveryRequest(WebhookMessage $webhook, string $url, string $payload, int $attempt): HttpRequest
     {
         $timestamp = (int) floor($this->clock->timestamp());
@@ -259,6 +276,7 @@ final readonly class WebhookSender
         return $request;
     }
 
+    /** @throws LogicException */
     private function signature(string $payload, int $timestamp): string
     {
         if ($this->signingSecret === null) {
@@ -268,6 +286,7 @@ final readonly class WebhookSender
         return $this->resolvedSigner->sign($payload, $timestamp, $this->signingSecret);
     }
 
+    /** @throws \InvalidArgumentException */
     private function waitBeforeRetry(int $delayMs): bool
     {
         if ($this->cancellation === null) {

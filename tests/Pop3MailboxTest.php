@@ -8,6 +8,7 @@ use Infocyph\Runwire\Runtime\Enum\RuntimeDriver;
 use Infocyph\Runwire\RuntimeCapabilities;
 use Infocyph\Runwire\RuntimeContext;
 use Infocyph\TalkingBytes\Core\Event\CallableEventDispatcher;
+use Infocyph\TalkingBytes\Core\Support\Sleeper;
 use Infocyph\TalkingBytes\Email\Config\Pop3Config;
 use Infocyph\TalkingBytes\Email\EmailMailboxFactory;
 use Infocyph\TalkingBytes\Email\Enum\Pop3Security;
@@ -16,8 +17,12 @@ use Infocyph\TalkingBytes\Email\Exception\MailboxConnectionException;
 use Infocyph\TalkingBytes\Email\Exception\MailboxProtocolException;
 use Infocyph\TalkingBytes\Email\Mailbox\MailboxSearch;
 use Infocyph\TalkingBytes\Email\Mailbox\Pop3Mailbox;
+use Infocyph\TalkingBytes\Email\Mailbox\Pop3SocketTransport;
 use Infocyph\TalkingBytes\Email\Mailbox\Pop3Transport;
 use PHPUnit\Framework\SkippedWithMessageException;
+
+require_once __DIR__ . '/Fixtures/filesystem.php';
+require_once __DIR__ . '/Fixtures/mail-server-readiness.php';
 
 final class FakePop3ServerProcess
 {
@@ -38,6 +43,8 @@ final class FakePop3ServerProcess
 
     /**
      * @param array<string, mixed> $scenario
+     *
+     * @throws \RuntimeException
      */
     public static function start(array $scenario): self
     {
@@ -63,11 +70,13 @@ final class FakePop3ServerProcess
             throw new RuntimeException('Unable to start fake POP3 server process.');
         }
 
-        if (is_resource($pipes[0] ?? null)) {
-            fclose($pipes[0]);
+        $input = $pipes[0] ?? null;
+        $pipes = [1 => $pipes[1] ?? null, 2 => $pipes[2] ?? null];
+        if (is_resource($input)) {
+            fclose($input);
         }
 
-        $port = self::waitForReadyPort($readyPath, $process, $pipes);
+        $port = talkingBytesWaitForMailReadyPort($readyPath, $process, $pipes, 'POP3');
 
         return new self($process, $pipes, $workDir, $port);
     }
@@ -75,21 +84,21 @@ final class FakePop3ServerProcess
     public function stop(): void
     {
         foreach ([1, 2] as $index) {
-            if (!is_resource($this->pipes[$index] ?? null)) {
-                continue;
-            }
-
-            fclose($this->pipes[$index]);
+            $pipe = $this->pipes[$index] ?? null;
             $this->pipes[$index] = null;
+            if (is_resource($pipe)) {
+                fclose($pipe);
+            }
         }
 
         if (is_resource($this->process)) {
             $status = proc_get_status($this->process);
-            if (($status['running'] ?? false) === true) {
+            if ($status['running']) {
                 proc_terminate($this->process);
             }
 
             proc_close($this->process);
+            $this->process = null;
         }
 
         self::cleanupDirectory($this->workDir);
@@ -135,7 +144,7 @@ final class FakePop3ServerProcess
 
     private static function cleanupDirectory(string $directory): void
     {
-        foreach (glob($directory . '/*') ?: [] as $path) {
+        foreach (talkingBytesFixtureGlob($directory . '/*') as $path) {
             if (is_file($path)) {
                 unlink($path);
             }
@@ -238,62 +247,10 @@ file_put_contents($reportPath, json_encode($transcript));
 PHP;
     }
 
-    /**
-     * @param array<int, resource|null> $pipes
-     */
-    private static function waitForReadyPort(string $readyPath, mixed $process, array $pipes): int
-    {
-        $deadline = microtime(true) + 5.0;
 
-        while (!is_file($readyPath) && microtime(true) < $deadline) {
-            $status = proc_get_status($process);
-            if (($status['running'] ?? false) !== true) {
-                $stderr = is_resource($pipes[2] ?? null) ? (string) stream_get_contents($pipes[2]) : '';
-                $reportPath = dirname($readyPath) . '/report.json';
-                if (is_file($reportPath)) {
-                    $report = json_decode((string) file_get_contents($reportPath), true);
-                    $mismatch = is_array($report['mismatches'] ?? null) ? ($report['mismatches'][0] ?? '') : '';
-                    if (is_string($mismatch) && str_contains($mismatch, 'bind failed')) {
-                        throw new SkippedWithMessageException('TCP socket bind is unavailable in this environment.');
-                    }
-                }
-
-                throw new RuntimeException('Fake POP3 server exited early: ' . trim($stderr));
-            }
-
-            usleep(10000);
-        }
-
-        if (!is_file($readyPath)) {
-            throw new RuntimeException('Fake POP3 server did not become ready in time.');
-        }
-
-        while (microtime(true) < $deadline) {
-            $rawReady = file_get_contents($readyPath);
-            if ($rawReady === false || $rawReady === '') {
-                usleep(10000);
-                continue;
-            }
-
-            try {
-                $ready = json_decode($rawReady, true, flags: JSON_THROW_ON_ERROR);
-            } catch (\JsonException) {
-                usleep(10000);
-                continue;
-            }
-
-            $port = (int) ($ready['port'] ?? 0);
-            if ($port > 0) {
-                return $port;
-            }
-
-            usleep(10000);
-        }
-
-        throw new RuntimeException('Fake POP3 server reported an invalid port.');
-    }
 }
 
+/** @throws \InvalidArgumentException */
 function pop3RunwireContext(): RuntimeContext
 {
     return RuntimeContext::fromCapabilities(
@@ -693,4 +650,42 @@ it('lists message refs without uidl when server does not advertise capability', 
     expect($refs)->toHaveCount(1);
     expect($refs[0]->uid)->toBe(1);
     expect($refs[0]->externalId)->toBeNull();
+});
+
+it('polls POP3 using the injected wait and stops after the observed status', function (): void {
+    $server = FakePop3ServerProcess::start([
+        'expect' => [
+            ['regex' => '/^CAPA$/', 'multiline' => ['UIDL']],
+            ['regex' => '/^USER user$/'],
+            ['regex' => '/^PASS pass$/'],
+            ['regex' => '/^STAT$/', 'text' => '2 456'],
+            ['regex' => '/^QUIT$/'],
+        ],
+    ]);
+    $state = new class
+    {
+        /** @var list<string> */
+        public array $events = [];
+
+        /** @var list<int> */
+        public array $waits = [];
+    };
+    $transport = new Pop3SocketTransport(
+        new Pop3Config('127.0.0.1', port: $server->port, security: Pop3Security::None, username: 'user', password: 'pass'),
+        sleeper: new Sleeper(static function (int $microseconds) use ($state): void {
+            $state->waits[] = $microseconds;
+        }),
+    );
+
+    try {
+        $transport->watch(static function (string $line) use ($state): void {
+            $state->events[] = $line;
+        }, 2, static fn(): bool => $state->events !== []);
+        $transport->logout();
+        expect($state->events)->toBe(['+OK 2 messages'])
+            ->and($state->waits)->toBe([250000])
+            ->and($server->transcript()['mismatches'])->toBe([]);
+    } finally {
+        $server->stop();
+    }
 });

@@ -116,8 +116,9 @@ and ownership evidence, not a substitute for sustained throughput evidence.
 Sustained HTTP release gate
 ---------------------------
 
-The 2.3 release workflow runs a same-runner sustained local HTTP fan-out
-comparison. It checks out tag ``2.2`` and the candidate head separately and
+The release workflow runs a same-runner sustained local HTTP fan-out
+comparison. The current remediation baseline is tag ``2.3.1``; the workflow
+checks out that release and the candidate head separately and
 drives the same delayed local HTTP fixture at concurrency ``5``, ``20``, and
 ``50``. Each level uses a one-second warm-up followed by three measured
 five-second steady-state trials. The gate records successful RPM, p50/p95/p99
@@ -145,11 +146,40 @@ Implementation-acceptance run ``37043405571`` compared 2.2 revision
   memory was ``8 MiB``; Runwire-bound max CPU was ``40.93%`` and peak memory
   was ``10 MiB``
 
-The 2% release regression threshold is enforced independently at every
-concurrency level for the directly comparable 2.2 unbound → 2.3 unbound path.
-All three levels passed. Runwire-bound throughput is characterized separately
-because 2.2 has no equivalent Runwire mode; those measurements are not
-misrepresented as a before/after Runwire threshold.
+All three levels passed in that historical 2.2-to-2.3 comparison. The current
+2% release regression threshold is enforced independently at every concurrency
+level for the directly comparable 2.3.1 unbound-to-candidate unbound path.
+Runwire-bound throughput is characterized separately; do not treat those
+measurements as a before/after Runwire threshold.
+
+Verified remediation checkpoint
+-------------------------------
+
+Hosted run `47262959400 <https://github.com/infocyph/TalkingBytes/actions/runs/47262959400>`_
+verified revision ``26df1fa`` before the subsequent structural optimization.
+Compared with 2.3.1, candidate unbound successful RPM was +1.08%, +1.09%
+and +1.29% at concurrency 5, 20 and 50 respectively. Runwire-bound RPM was
+-0.47%, -0.60% and -1.93% relative to the candidate unbound mode. All three
+unbound comparisons passed the existing 2% gate. These are checkpoint results,
+not measurements of later changes or a universal deployment capacity claim.
+
+2.4.0 qualification checkpoint
+------------------------------
+
+Hosted run `47279351572 <https://github.com/infocyph/TalkingBytes/actions/runs/47279351572>`_
+at revision ``3609331`` passed the 2% unbound regression gate against 2.3.1.
+Successful RPM (baseline / candidate unbound / candidate Runwire):
+
+- c5: 28,232.71 / 28,289.95 / 28,044.77; unbound +0.20%.
+- c20: 104,310.76 / 103,104.81 / 103,464.19; unbound -1.16%.
+- c50: 179,772.72 / 223,792.33 / 175,745.61; unbound +24.49%.
+
+The c50 dispersion is substantial: Runwire was -21.47% relative to the
+candidate unbound measurement in that run. A previous candidate run
+47272045406 measured -2.72% unbound at c50 initially and -0.21% in the
+unchanged reversed-order confirmation. Treat these as variable hosted
+measurements; no general throughput improvement or Runwire parity is claimed.
+The final release head must pass its own gate.
 
 Production RPM is host-owned
 ----------------------------

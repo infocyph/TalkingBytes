@@ -6,7 +6,6 @@ namespace Infocyph\TalkingBytes\Http\Transport;
 
 use Infocyph\TalkingBytes\Core\Event\BestEffortEventDispatcher;
 use Infocyph\TalkingBytes\Core\Event\EventDispatcher;
-use Infocyph\TalkingBytes\Core\Event\NullEventDispatcher;
 use Infocyph\TalkingBytes\Core\Result\CommunicationResult;
 use Infocyph\TalkingBytes\Core\Support\Clock;
 use Infocyph\TalkingBytes\Core\Support\ObservabilitySanitizer;
@@ -33,10 +32,16 @@ final readonly class CurlTransport implements HttpTransport
 
     public function __construct(?EventDispatcher $events = null, ?Clock $clock = null)
     {
-        $this->events = new BestEffortEventDispatcher($events ?? new NullEventDispatcher());
+        $this->events = BestEffortEventDispatcher::wrap($events);
         $this->clock = $clock ?? Clock::system();
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
+    #[\Override]
     public function send(HttpRequest $request): CommunicationResult
     {
         $request = $this->prepareCookieContext($request);
@@ -96,6 +101,7 @@ final readonly class CurlTransport implements HttpTransport
         );
     }
 
+    /** @throws \Throwable */
     private function advanceRedirect(
         HttpRequest $request,
         string $url,
@@ -122,7 +128,7 @@ final readonly class CurlTransport implements HttpTransport
             $sameOrigin = $this->sameOrigin($url, $nextUrl);
             $next = $request->redirectedTo($nextUrl, $status, $sameOrigin);
             $next = $this->applyCookiesForHop($next, $nextUrl)->prepareForTransport();
-            RequestSecurityGuard::assertAllowed($next, $nextUrl);
+            RequestSecurityGuard::assertHostAllowed($next, $nextUrl);
 
             return $next;
         } catch (InvalidArgumentException $exception) {
@@ -135,6 +141,7 @@ final readonly class CurlTransport implements HttpTransport
         }
     }
 
+    /** @throws \InvalidArgumentException */
     private function applyCookiesForHop(HttpRequest $request, string $url): HttpRequest
     {
         $jar = $this->cookieJar($request);
@@ -152,6 +159,7 @@ final readonly class CurlTransport implements HttpTransport
         return $jar->applyToRequest($request);
     }
 
+    /** @throws \InvalidArgumentException */
     private function assertRedirectScheme(HttpRequest $request, string $from, string $to): void
     {
         $fromScheme = strtolower((string) parse_url($from, PHP_URL_SCHEME));
@@ -219,6 +227,10 @@ final readonly class CurlTransport implements HttpTransport
 
     /**
      * @return array{request: HttpRequest, headerCollector: ResponseHeaderCollector, bodyCollector: ResponseBodyCollector}|CommunicationResult
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function configureHandle(
         \CurlHandle $handle,
@@ -229,14 +241,13 @@ final readonly class CurlTransport implements HttpTransport
             $request->options->maxResponseHeaderBytes,
             $request->options->maxResponseHeaderCount,
         );
-        $bodyCollector = null;
+        $bodyCollector = new ResponseBodyCollector($request, $headerCollector);
 
         try {
-            $bodyCollector = new ResponseBodyCollector($request, $headerCollector);
             $configurator = new CurlHandleConfigurator();
             $request = $configurator->configure($handle, $request, $headerCollector, $bodyCollector, $pinnedResolution);
         } catch (InvalidArgumentException $exception) {
-            $bodyCollector?->abort();
+            $bodyCollector->abort();
 
             return CommunicationResult::failure($exception->getMessage(), metadata: ['transport' => 'curl']);
         }
@@ -295,6 +306,7 @@ final readonly class CurlTransport implements HttpTransport
         );
     }
 
+    /** @throws \InvalidArgumentException */
     private function dispatchResultEvents(HttpRequest $request, CommunicationResult $result, float $startedAt): void
     {
         $payload = [
@@ -302,7 +314,7 @@ final readonly class CurlTransport implements HttpTransport
             'url' => HttpRedactor::redactUrl($request->buildUrl(), $request->sensitiveQueryNames()),
             'status' => $result->statusCode,
             'successful' => $result->successful,
-            'duration_ms' => (int) (($this->clock->monotonic() - $startedAt) * 1000),
+            'duration_ms' => (int) (($this->clock->monotonic() - $startedAt) * 1000.0),
             'transport' => 'curl',
         ];
 
@@ -328,6 +340,11 @@ final readonly class CurlTransport implements HttpTransport
         ]);
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
     private function executeSingle(HttpRequest $resolvedRequest, string $url): CommunicationResult
     {
         $preflightFailure = $this->executionPreflightFailure($resolvedRequest);
@@ -430,6 +447,7 @@ final readonly class CurlTransport implements HttpTransport
         return $this->cancellationFailure($request) ?? $this->deadlineFailure($request);
     }
 
+    /** @throws \InvalidArgumentException */
     private function prepareCookieContext(HttpRequest $request): HttpRequest
     {
         if ($this->cookieJar($request) === null || array_key_exists('_cookie_origin_url', $request->metadata)) {
@@ -467,8 +485,14 @@ final readonly class CurlTransport implements HttpTransport
         $secondScheme = strtolower((string) parse_url($second, PHP_URL_SCHEME));
         $firstHost = strtolower((string) parse_url($first, PHP_URL_HOST));
         $secondHost = strtolower((string) parse_url($second, PHP_URL_HOST));
-        $firstPort = parse_url($first, PHP_URL_PORT) ?: ($firstScheme === 'https' ? 443 : 80);
-        $secondPort = parse_url($second, PHP_URL_PORT) ?: ($secondScheme === 'https' ? 443 : 80);
+        $firstPort = parse_url($first, PHP_URL_PORT);
+        $secondPort = parse_url($second, PHP_URL_PORT);
+        if ($firstPort === false || $secondPort === false) {
+            return false;
+        }
+
+        $firstPort ??= $firstScheme === 'https' ? 443 : 80;
+        $secondPort ??= $secondScheme === 'https' ? 443 : 80;
 
         return $firstScheme === $secondScheme && $firstHost === $secondHost && $firstPort === $secondPort;
     }

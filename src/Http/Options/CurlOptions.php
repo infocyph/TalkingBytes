@@ -56,7 +56,11 @@ namespace Infocyph\TalkingBytes\Http\Options;
  */
 final readonly class CurlOptions
 {
-    /** @param array<string, true> $explicit */
+    /**
+     * @param array<string, true> $explicit
+     *
+     * @throws \InvalidArgumentException
+     */
     public function __construct(
         public int $timeoutSeconds = 10,
         public int $connectTimeoutSeconds = 10,
@@ -121,21 +125,25 @@ final readonly class CurlOptions
         return isset($this->explicit[$option]);
     }
 
+    /** @throws \InvalidArgumentException */
     public function withCaBundle(?string $caBundle): self
     {
         return $this->with(['caBundle' => $caBundle]);
     }
 
+    /** @throws \InvalidArgumentException */
     public function withConnectTimeoutSeconds(int $seconds): self
     {
         return $this->with(['connectTimeoutSeconds' => $seconds]);
     }
 
+    /** @throws \InvalidArgumentException */
     public function withDownloadPath(?string $downloadPath): self
     {
         return $this->with(['downloadPath' => $downloadPath]);
     }
 
+    /** @throws \InvalidArgumentException */
     public function withFollowRedirects(bool $enabled, ?int $maxRedirects = null): self
     {
         return $this->with([
@@ -144,36 +152,43 @@ final readonly class CurlOptions
         ]);
     }
 
+    /** @throws \InvalidArgumentException */
     public function withMaxDownloadBytes(?int $bytes): self
     {
         return $this->with(['maxDownloadBytes' => $bytes]);
     }
 
+    /** @throws \InvalidArgumentException */
     public function withMaxRedirects(int $maxRedirects): self
     {
         return $this->withFollowRedirects($this->followRedirects, $maxRedirects);
     }
 
+    /** @throws \InvalidArgumentException */
     public function withMaxResponseBytes(?int $bytes): self
     {
         return $this->with(['maxResponseBytes' => $bytes]);
     }
 
+    /** @throws \InvalidArgumentException */
     public function withMaxResponseHeaderBytes(?int $bytes): self
     {
         return $this->with(['maxResponseHeaderBytes' => $bytes]);
     }
 
+    /** @throws \InvalidArgumentException */
     public function withMaxResponseHeaderCount(?int $count): self
     {
         return $this->with(['maxResponseHeaderCount' => $count]);
     }
 
+    /** @throws \InvalidArgumentException */
     public function withMaxUploadBytes(?int $bytes): self
     {
         return $this->with(['maxUploadBytes' => $bytes]);
     }
 
+    /** @throws \InvalidArgumentException */
     public function withMtls(string $certificatePath, string $keyPath, #[\SensitiveParameter] ?string $passphrase = null): self
     {
         return $this->with([
@@ -183,16 +198,19 @@ final readonly class CurlOptions
         ]);
     }
 
+    /** @throws \InvalidArgumentException */
     public function withProxy(?string $proxy): self
     {
         return $this->with(['proxy' => $proxy]);
     }
 
+    /** @throws \InvalidArgumentException */
     public function withProxyAuth(#[\SensitiveParameter] ?string $proxyAuth): self
     {
         return $this->with(['proxyAuth' => $proxyAuth]);
     }
 
+    /** @throws \InvalidArgumentException */
     public function withResponseLimits(?int $maxResponseBytes, ?int $maxDownloadBytes, ?int $maxUploadBytes): self
     {
         return $this->with([
@@ -202,16 +220,19 @@ final readonly class CurlOptions
         ]);
     }
 
+    /** @throws \InvalidArgumentException */
     public function withStreamDownloadPath(?string $streamDownloadPath): self
     {
         return $this->with(['streamDownloadPath' => $streamDownloadPath]);
     }
 
+    /** @throws \InvalidArgumentException */
     public function withTimeoutSeconds(int $seconds): self
     {
         return $this->with(['timeoutSeconds' => $seconds]);
     }
 
+    /** @throws \InvalidArgumentException */
     public function withTls(bool $verifyPeer = true, bool $verifyHost = true, ?string $caBundle = null): self
     {
         return $this->with([
@@ -221,16 +242,19 @@ final readonly class CurlOptions
         ]);
     }
 
+    /** @throws \InvalidArgumentException */
     public function withTlsVerification(bool $verifyPeer, bool $verifyHost): self
     {
         return $this->with(['verifyPeer' => $verifyPeer, 'verifyHost' => $verifyHost]);
     }
 
+    /** @throws \InvalidArgumentException */
     public function withUserAgent(?string $userAgent): self
     {
         return $this->with(['userAgent' => $userAgent]);
     }
 
+    /** @throws \InvalidArgumentException */
     private static function assertNoControlCharacters(?string $value, string $field): void
     {
         if ($value !== null && preg_match('/[\x00-\x1F\x7F]/', $value) === 1) {
@@ -238,6 +262,7 @@ final readonly class CurlOptions
         }
     }
 
+    /** @throws \InvalidArgumentException */
     private static function assertPositiveLimit(?int $value, string $field): void
     {
         if ($value !== null && $value < 1) {
@@ -245,6 +270,7 @@ final readonly class CurlOptions
         }
     }
 
+    /** @throws \InvalidArgumentException */
     private static function assertReadableFileIfSet(?string $path, string $field): void
     {
         if ($path === null) {
@@ -256,6 +282,7 @@ final readonly class CurlOptions
         }
     }
 
+    /** @throws \InvalidArgumentException */
     private static function assertValidProxy(string $proxy): void
     {
         if (trim($proxy) === '') {
@@ -305,11 +332,15 @@ final readonly class CurlOptions
         ];
     }
 
-    /** @param CurlOptionChanges $changes */
+    /**
+     * @param CurlOptionChanges $changes
+     *
+     * @throws \InvalidArgumentException
+     */
     private function with(array $changes): self
     {
         $explicit = $this->explicit;
-        foreach ($changes as $name => $value) {
+        foreach (array_keys($changes) as $name) {
             if ($name !== 'explicit') {
                 $explicit[$name] = true;
             }

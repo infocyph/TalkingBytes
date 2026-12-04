@@ -6,8 +6,8 @@ use Infocyph\TalkingBytes\Email\Config\DkimConfig;
 use Infocyph\TalkingBytes\Email\Config\SmtpConfig;
 use Infocyph\TalkingBytes\Email\Email;
 use Infocyph\TalkingBytes\Email\EmailMessage;
-use Infocyph\TalkingBytes\Email\Emailer;
 use Infocyph\TalkingBytes\Email\Enum\DkimAlgorithm;
+use Infocyph\TalkingBytes\Email\Transport\SmtpTransport;
 use Infocyph\TalkingBytes\Grpc\GrpcClient;
 use Infocyph\TalkingBytes\Grpc\GrpcStatus;
 use Infocyph\TalkingBytes\Grpc\Sender\GrpcRequest;
@@ -17,12 +17,16 @@ use Infocyph\TalkingBytes\Http\HttpRequest;
 use Infocyph\TalkingBytes\Http\Testing\FakeHttpTransport;
 use Infocyph\TalkingBytes\Webhook\Webhook;
 use Infocyph\TalkingBytes\Webhook\WebhookMessage;
+use PHPUnit\Framework\Assert;
+
+require_once __DIR__ . '/Fixtures/openssl.php';
 
 function talkingBytesOptionalColdnessEnabled(): bool
 {
     return getenv('TALKINGBYTES_OPTIONAL_COLDNESS') === '1';
 }
 
+/** @throws \RuntimeException */
 function talkingBytesColdnessRsaPrivateKey(): string
 {
     $key = openssl_pkey_new([
@@ -39,12 +43,14 @@ function talkingBytesColdnessRsaPrivateKey(): string
         throw new RuntimeException('Unable to export RSA key for optional-capability coldness test.');
     }
 
+    $privateKey = talkingBytesOpenSslOutput($privateKey);
+
     return $privateKey;
 }
 
 it('keeps unrelated protocol graphs usable without optional runtime extensions', function (): void {
     if (!talkingBytesOptionalColdnessEnabled()) {
-        expect(true)->toBeTrue();
+        expect(getenv('TALKINGBYTES_OPTIONAL_COLDNESS'))->not->toBe('1');
 
         return;
     }
@@ -75,7 +81,7 @@ it('keeps unrelated protocol graphs usable without optional runtime extensions',
     )->successful)->toBeTrue();
 
     $smtp = Email::sender()->usingSmtp(new SmtpConfig('smtp.example.test'));
-    expect($smtp)->toBeInstanceOf(Emailer::class);
+    Assert::assertInstanceOf(SmtpTransport::class, $smtp->transport());
 
     $grpc = GrpcClient::using(
         static fn(GrpcRequest $request): GrpcResponse => new GrpcResponse(
@@ -91,7 +97,7 @@ it('keeps unrelated protocol graphs usable without optional runtime extensions',
 
 it('keeps RSA DKIM independent from Sodium', function (): void {
     if (!talkingBytesOptionalColdnessEnabled()) {
-        expect(true)->toBeTrue();
+        expect(getenv('TALKINGBYTES_OPTIONAL_COLDNESS'))->not->toBe('1');
 
         return;
     }
@@ -107,7 +113,7 @@ it('keeps RSA DKIM independent from Sodium', function (): void {
 
 it('fails Ed25519 DKIM clearly only when the capability is selected', function (): void {
     if (!talkingBytesOptionalColdnessEnabled()) {
-        expect(true)->toBeTrue();
+        expect(getenv('TALKINGBYTES_OPTIONAL_COLDNESS'))->not->toBe('1');
 
         return;
     }

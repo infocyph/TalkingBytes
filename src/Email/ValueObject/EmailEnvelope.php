@@ -21,6 +21,7 @@ final readonly class EmailEnvelope
         public array $bcc = [],
     ) {}
 
+    /** @throws \Infocyph\TalkingBytes\Email\Exception\MissingMessageDataException */
     public function assertCanSend(): void
     {
         if ($this->from === null) {

@@ -13,6 +13,10 @@ final class RetryExecutor
 {
     /**
      * @param callable():CommunicationResult $attempt
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     public static function run(
         RetryPolicy $policy,
@@ -72,6 +76,8 @@ final class RetryExecutor
 
     /**
      * @return array{delay_ms:int,deadline_limited:bool}|null
+     *
+     * @throws \InvalidArgumentException
      */
     private static function boundedWaitMs(int $delayMs, ?OperationDeadline $deadline): ?array
     {
@@ -109,6 +115,11 @@ final class RetryExecutor
         );
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
     private static function handleRetryException(
         RetryPolicy $policy,
         Throwable $throwable,
@@ -141,6 +152,7 @@ final class RetryExecutor
         return null;
     }
 
+    /** @throws \InvalidArgumentException */
     private static function retryWaitFailure(
         Sleeper $sleeper,
         int $delayMs,
@@ -164,6 +176,7 @@ final class RetryExecutor
         return null;
     }
 
+    /** @throws \InvalidArgumentException */
     private static function wait(
         Sleeper $sleeper,
         int $delayMs,

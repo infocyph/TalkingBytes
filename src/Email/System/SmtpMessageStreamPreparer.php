@@ -15,7 +15,13 @@ final readonly class SmtpMessageStreamPreparer
         private ?int $maxMessageBytes,
     ) {}
 
-    /** @return array{stream:resource,sizeBytes:int,containsNonAscii:bool} */
+    /**
+     * @return array{stream:resource,sizeBytes:int,containsNonAscii:bool}
+     *
+     * @throws \RuntimeException
+     *
+     * @throws \Throwable
+     */
     public function prepare(EmailMessage $message): array
     {
         $stream = fopen('php://temp/maxmemory:2097152', 'w+b');
@@ -41,7 +47,7 @@ final readonly class SmtpMessageStreamPreparer
         } catch (Throwable $throwable) {
             fclose($stream);
 
-            if ($this->isSizeFailure($throwable)) {
+            if ($this->maxMessageBytes !== null && str_contains($throwable->getMessage(), 'Raw email size exceeds configured limit')) {
                 throw new RuntimeException(sprintf(
                     'Email exceeds configured SMTP max message size %d bytes.',
                     $this->maxMessageBytes,
@@ -52,7 +58,11 @@ final readonly class SmtpMessageStreamPreparer
         }
     }
 
-    /** @param resource $stream */
+    /**
+     * @param resource $stream
+     *
+     * @throws \RuntimeException
+     */
     private static function writeChunk($stream, string $chunk): void
     {
         $offset = 0;
@@ -64,11 +74,5 @@ final readonly class SmtpMessageStreamPreparer
             }
             $offset += $written;
         }
-    }
-
-    private function isSizeFailure(Throwable $throwable): bool
-    {
-        return $this->maxMessageBytes !== null
-            && str_contains($throwable->getMessage(), 'Raw email size exceeds configured limit');
     }
 }

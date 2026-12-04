@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Infocyph\TalkingBytes\Core\Event\BestEffortEventDispatcher;
 use Infocyph\TalkingBytes\Core\Event\CallableEventDispatcher;
 use Infocyph\TalkingBytes\Core\Result\CommunicationResult;
 use Infocyph\TalkingBytes\Email\EmailMessage;
@@ -18,6 +19,7 @@ use Infocyph\TalkingBytes\Http\Testing\SequenceHttpTransport;
 use Infocyph\TalkingBytes\Webhook\WebhookMessage;
 use Infocyph\TalkingBytes\Webhook\WebhookSender;
 
+/** @param array<array-key, mixed> $events */
 function observabilityJson(array $events): string
 {
     return json_encode($events, JSON_THROW_ON_ERROR);
@@ -75,6 +77,7 @@ it('keeps email events and logging decorators free of subject and raw errors', f
         $events[] = [$event, $payload];
     });
     $transport = new class implements EmailTransport {
+        #[\Override]
         public function send(EmailMessage $message): CommunicationResult
         {
             unset($message);
@@ -140,4 +143,21 @@ it('removes mailbox auth usernames and credentials from diagnostics', function (
         ->and(MailboxCommandRedactor::redact('pop3', 'PASS sentinel-password'))->toBe('PASS [REDACTED]')
         ->and(MailboxCommandRedactor::redact('pop3', 'APOP sentinel-user sentinel-digest'))
         ->toBe('APOP [REDACTED] [REDACTED]');
+});
+
+it('reuses best effort dispatchers without nesting or changing failure isolation', function (): void {
+    $calls = 0;
+    $dispatcher = BestEffortEventDispatcher::wrap(new CallableEventDispatcher(
+        static function (string $event, array $payload) use (&$calls): void {
+            unset($event, $payload);
+            $calls++;
+            throw new RuntimeException('observer failure');
+        },
+    ));
+
+    $wrapped = BestEffortEventDispatcher::wrap($dispatcher);
+    expect($wrapped)->toBe($dispatcher);
+    $wrapped->dispatch('test');
+    expect($calls)->toBe(1);
+    BestEffortEventDispatcher::wrap(null)->dispatch('test');
 });

@@ -9,6 +9,7 @@ use InvalidArgumentException;
 
 final readonly class Pop3Config
 {
+    /** @throws InvalidArgumentException */
     public function __construct(
         public string $host,
         public int $port = 110,
@@ -26,6 +27,8 @@ final readonly class Pop3Config
 
     /**
      * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
      */
     public static function fromArray(array $config): self
     {
@@ -58,6 +61,7 @@ final readonly class Pop3Config
         return in_array(strtolower(trim($this->host, '[]')), ['localhost', '127.0.0.1', '::1'], true);
     }
 
+    /** @throws InvalidArgumentException */
     private function validate(): void
     {
         foreach ($this->validators() as $validator) {

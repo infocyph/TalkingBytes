@@ -14,11 +14,9 @@ use Infocyph\TalkingBytes\Grpc\Retry\GrpcRetryPolicy;
 use Infocyph\TalkingBytes\Grpc\Sender\GrpcRequest;
 use Infocyph\TalkingBytes\Grpc\Sender\GrpcResponse;
 use Infocyph\TalkingBytes\Grpc\Testing\FakeGrpcInboundSource;
-use PhpBench\Attributes\BeforeMethods;
 use PhpBench\Attributes\Iterations;
 use PhpBench\Attributes\Revs;
 
-#[BeforeMethods('setUp')]
 final class GrpcBench
 {
     private GrpcClient $client;
@@ -33,7 +31,12 @@ final class GrpcBench
 
     private GrpcClient $retryClient;
 
-    public function setUp(): void
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \ReflectionException
+     */
+    public function __construct()
     {
         $caller = static fn(GrpcRequest $request): GrpcResponse => new GrpcResponse(
             GrpcStatus::Ok,
@@ -45,6 +48,10 @@ final class GrpcBench
             ->withGrpcRetry(GrpcRetryPolicy::standard(attempts: 2, baseDelayMs: 0));
 
         $stub = new class {
+            /**
+             * @param array<string, list<string>> $metadata
+             * @param array<string, mixed> $options
+             */
             public function GetOrder(mixed $message, array $metadata = [], array $options = []): object
             {
                 unset($metadata, $options);
@@ -52,16 +59,19 @@ final class GrpcBench
                 $call = new class {
                     public mixed $message = null;
 
+                    /** @return array{mixed, object{code: int}} */
                     public function wait(): array
                     {
                         return [$this->message, (object) ['code' => GrpcStatus::Ok->value]];
                     }
 
+                    /** @return array<string, list<string>> */
                     public function getMetadata(): array
                     {
                         return [];
                     }
 
+                    /** @return array<string, list<string>> */
                     public function getTrailingMetadata(): array
                     {
                         return [];
@@ -95,6 +105,7 @@ final class GrpcBench
         );
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(500)]
     public function benchGeneratedStubInvocation(): void
@@ -102,6 +113,7 @@ final class GrpcBench
         $this->generatedClient->send($this->request);
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchHostAcceptedExchangeBridge(): void
@@ -111,6 +123,7 @@ final class GrpcBench
         $this->dispatcher->serveOne($source);
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchInboundDispatch(): void
@@ -118,6 +131,7 @@ final class GrpcBench
         $this->dispatcher->handle($this->inboundRequest);
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchRequestAndMetadata(): void
@@ -130,6 +144,7 @@ final class GrpcBench
         );
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchRetryMiddlewareSuccessPath(): void
@@ -137,6 +152,7 @@ final class GrpcBench
         $this->retryClient->send($this->request);
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchUnaryDispatch(): void

@@ -7,6 +7,7 @@ use Infocyph\TalkingBytes\Http\Body\MultipartBody;
 use Infocyph\TalkingBytes\Http\Internal\CurlHandleConfigurator;
 use Infocyph\TalkingBytes\Http\Internal\ResponseBodyCollector;
 use Infocyph\TalkingBytes\Http\Internal\ResponseHeaderCollector;
+use PHPUnit\Framework\Assert;
 
 it('streams download chunks to a temp file and finalizes atomically', function (): void {
     $target = sys_get_temp_dir() . '/tb-http-stream-' . bin2hex(random_bytes(6)) . '.txt';
@@ -104,15 +105,16 @@ it('configures upload from file and stream sources', function (): void {
     expect($resolved->metadata['_upload_opened_by_configurator'] ?? null)->toBeTrue();
     expect(is_resource($resolved->metadata['_upload_handle'] ?? null))->toBeTrue();
 
-    if (is_resource($resolved->metadata['_upload_handle'])) {
-        fclose($resolved->metadata['_upload_handle']);
-    }
+    $upload = $resolved->metadata['_upload_handle'] ?? null;
+    Assert::assertIsResource($upload);
+    fclose($upload);
     unset($handle);
     if (is_file($path)) {
         unlink($path);
     }
 
     $stream = fopen('php://temp', 'r+');
+    Assert::assertIsResource($stream);
     fwrite($stream, 'stream-payload');
     fseek($stream, 5);
 
@@ -189,6 +191,7 @@ it('enforces max upload bytes for file and stream uploads', function (): void {
     }
 
     $stream = fopen('php://temp', 'r+');
+    Assert::assertIsResource($stream);
     fwrite($stream, 'stream-data');
     rewind($stream);
 
@@ -214,7 +217,7 @@ it('enforces max upload bytes for file and stream uploads', function (): void {
 
 it('restores caller-owned multipart stream positions after spooling', function (): void {
     $stream = fopen('php://temp', 'w+b');
-    expect($stream)->toBeResource();
+    Assert::assertIsResource($stream);
     fwrite($stream, 'prefix-payload');
     fseek($stream, 7);
 
@@ -266,7 +269,7 @@ it('can abort a finalized stream without publishing or replacing the target', fu
 
 it('drops upload state when redirects convert requests to GET', function (): void {
     $stream = fopen('php://temp', 'w+b');
-    expect($stream)->toBeResource();
+    Assert::assertIsResource($stream);
     fwrite($stream, 'payload');
     rewind($stream);
 
@@ -299,7 +302,7 @@ it('drops upload state when redirects convert requests to GET', function (): voi
 
 it('preserves repeatable upload state for 307 and 308 redirects', function (): void {
     $stream = fopen('php://temp', 'w+b');
-    expect($stream)->toBeResource();
+    Assert::assertIsResource($stream);
     fwrite($stream, 'payload');
     rewind($stream);
 
@@ -344,4 +347,22 @@ it('counts response header budgets across interim and final header blocks', func
 
     expect($collector->collect("X-Final: 1\r\n"))->toBe(0)
         ->and($collector->error())->toContain('max allowed fields (1)');
+});
+
+it('replaces informational headers with an empty final response block', function (): void {
+    $collector = new ResponseHeaderCollector();
+    foreach ([
+        "HTTP/1.1 103 Early Hints\r\n",
+        "Link: </early.css>; rel=preload\r\n",
+        "Set-Cookie: interim=untrusted\r\n",
+        "\r\n",
+        "HTTP/1.1 204 No Content\r\n",
+        "\r\n",
+    ] as $line) {
+        expect($collector->collect($line))->toBe(strlen($line));
+    }
+
+    expect($collector->statusCode())->toBe(204)
+        ->and($collector->headers())->toBe([])
+        ->and($collector->error())->toBeNull();
 });

@@ -18,6 +18,8 @@ final readonly class GrpcRetryPolicy implements RetryPolicy
 {
     /**
      * @param list<GrpcStatus> $retryStatuses
+     *
+     * @throws InvalidArgumentException
      */
     public function __construct(
         private int $maxAttempts = 3,
@@ -49,6 +51,7 @@ final readonly class GrpcRetryPolicy implements RetryPolicy
         }
     }
 
+    /** @throws InvalidArgumentException */
     public static function standard(
         int $attempts = 3,
         int $baseDelayMs = 100,
@@ -58,6 +61,8 @@ final readonly class GrpcRetryPolicy implements RetryPolicy
         return new self($attempts, $baseDelayMs, maxDelayMs: $maxDelayMs, jitterRatio: $jitterRatio);
     }
 
+    /** @throws \InvalidArgumentException */
+    #[\Override]
     public function decide(RetryContext $context): RetryDecision
     {
         if ($context->attempt >= $this->maxAttempts) {
@@ -98,7 +103,7 @@ final readonly class GrpcRetryPolicy implements RetryPolicy
             return $base;
         }
 
-        $maxJitter = (int) floor($base * $this->jitterRatio);
+        $maxJitter = (int) floor((float) $base * $this->jitterRatio);
         if ($maxJitter === 0) {
             return $base;
         }

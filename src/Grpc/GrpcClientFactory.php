@@ -34,6 +34,8 @@ final readonly class GrpcClientFactory
     /**
      * @param callable(GrpcRequest):GrpcResponse $caller
      * @param array<string, mixed> $config
+     *
+     * @throws \InvalidArgumentException
      */
     public function using(callable $caller, array $config = []): GrpcClient
     {
@@ -46,6 +48,10 @@ final readonly class GrpcClientFactory
     /**
      * @param array<string, string> $methodMap
      * @param array<string, mixed> $config
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \ReflectionException
      */
     public function usingGeneratedStub(
         object $stubClient,
@@ -66,6 +72,8 @@ final readonly class GrpcClientFactory
 
     /**
      * @param array<string, mixed> $config
+     *
+     * @throws \InvalidArgumentException
      */
     public function usingNative(
         NativeGrpcInvoker $invoker,
@@ -79,6 +87,10 @@ final readonly class GrpcClientFactory
         return $this->applyResolvedConfig($client, $config);
     }
 
+    /**
+     * @throws \LogicException
+     * @throws \RuntimeException
+     */
     public function withRunwire(
         RuntimeContext $runtime,
         ?RequestContext $request = null,
@@ -110,6 +122,8 @@ final readonly class GrpcClientFactory
 
     /**
      * @param array<string, mixed> $config
+     *
+     * @throws \InvalidArgumentException
      */
     private function applyResolvedConfig(GrpcClient $client, array $config): GrpcClient
     {

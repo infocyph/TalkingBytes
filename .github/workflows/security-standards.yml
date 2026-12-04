@@ -28,7 +28,7 @@ jobs:
     with:
       integration_services: '[]'
       service_topologies: '{}'
-      php_extensions: "curl, fileinfo, openssl"
+      php_extensions: "ctype, curl, fileinfo, filter, openssl"
     permissions:
       security-events: write
       actions: read
@@ -44,17 +44,17 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
-      - name: Checkout 2.2 baseline
+      - name: Checkout 2.3.1 baseline
         uses: actions/checkout@v7
         with:
-          ref: "2.2"
+          ref: "2.3.1"
           path: baseline
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: "8.5"
-          extensions: "curl, fileinfo, openssl"
+          extensions: "ctype, curl, fileinfo, filter, openssl"
           coverage: none
 
       - name: Install candidate dependencies
@@ -70,79 +70,61 @@ jobs:
           echo "candidate=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "baseline=$(git -C baseline rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-      - name: Run 2.2 sustained baseline
+      - name: Run 2.3.1 sustained baseline
         run: |
           mkdir -p build/sustained-performance
-          php performance/http/sustained-performance.php \
-            baseline/vendor/autoload.php \
-            performance/http/server.php \
-            build/sustained-performance/baseline.json \
+          php -d auto_prepend_file=baseline/vendor/autoload.php performance/http/sustained-performance.php \
+            baseline \
             unbound \
             "${{ steps.revisions.outputs.baseline }}"
 
-      - name: Run 2.3 sustained unbound candidate
+      - name: Run candidate sustained unbound
         run: |
-          php performance/http/sustained-performance.php \
-            vendor/autoload.php \
-            performance/http/server.php \
-            build/sustained-performance/candidate-unbound.json \
+          php -d auto_prepend_file=vendor/autoload.php performance/http/sustained-performance.php \
+            candidate-unbound \
             unbound \
             "${{ steps.revisions.outputs.candidate }}"
 
-      - name: Run 2.3 sustained Runwire candidate
+      - name: Run candidate sustained Runwire
         run: |
-          php performance/http/sustained-performance.php \
-            vendor/autoload.php \
-            performance/http/server.php \
-            build/sustained-performance/candidate-runwire.json \
+          php -d auto_prepend_file=vendor/autoload.php performance/http/sustained-performance.php \
+            candidate-runwire \
             runwire \
             "${{ steps.revisions.outputs.candidate }}"
 
       - name: Enforce sustained throughput acceptance
         id: sustained-initial
         continue-on-error: true
+        shell: bash
         run: |
-          php performance/http/compare.php \
-            build/sustained-performance/baseline.json \
-            build/sustained-performance/candidate-unbound.json \
-            build/sustained-performance/candidate-runwire.json \
-            2
+          php performance/http/compare.php initial | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Confirm suspected sustained regression
         if: steps.sustained-initial.outcome == 'failure'
+        shell: bash
         run: |
           echo "Initial sustained comparison failed; running an independent confirmation with candidate/baseline order reversed."
 
-          php performance/http/sustained-performance.php \
-            vendor/autoload.php \
-            performance/http/server.php \
-            build/sustained-performance/candidate-unbound-confirm.json \
+          php -d auto_prepend_file=vendor/autoload.php performance/http/sustained-performance.php \
+            candidate-unbound-confirm \
             unbound \
             "${{ steps.revisions.outputs.candidate }}"
 
-          php performance/http/sustained-performance.php \
-            baseline/vendor/autoload.php \
-            performance/http/server.php \
-            build/sustained-performance/baseline-confirm.json \
+          php -d auto_prepend_file=baseline/vendor/autoload.php performance/http/sustained-performance.php \
+            baseline-confirm \
             unbound \
             "${{ steps.revisions.outputs.baseline }}"
 
-          php performance/http/sustained-performance.php \
-            vendor/autoload.php \
-            performance/http/server.php \
-            build/sustained-performance/candidate-runwire-confirm.json \
+          php -d auto_prepend_file=vendor/autoload.php performance/http/sustained-performance.php \
+            candidate-runwire-confirm \
             runwire \
             "${{ steps.revisions.outputs.candidate }}"
 
-          php performance/http/compare.php \
-            build/sustained-performance/baseline-confirm.json \
-            build/sustained-performance/candidate-unbound-confirm.json \
-            build/sustained-performance/candidate-runwire-confirm.json \
-            2
+          php performance/http/compare.php confirm | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Upload sustained performance evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sustained-http-performance
           path: build/sustained-performance/*.json
@@ -160,7 +142,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: "8.5"
-          extensions: "curl, fileinfo, openssl, :grpc, :imap, :posix"
+          extensions: "ctype, curl, fileinfo, filter, openssl, :grpc, :imap, :posix"
           coverage: none
 
       - name: Verify unloadable optional extensions are absent
@@ -195,7 +177,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: "8.5"
-          extensions: "curl, fileinfo, openssl"
+          extensions: "ctype, curl, fileinfo, filter, openssl"
           coverage: none
 
       - name: Install production dependencies without Runwire
@@ -231,7 +213,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: "8.5"
-          extensions: "curl, fileinfo, openssl"
+          extensions: "ctype, curl, fileinfo, filter, openssl"
           coverage: none
 
       - name: Install development dependencies with Runwire
@@ -264,7 +246,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: "8.5"
-          extensions: "curl, fileinfo, openssl"
+          extensions: "ctype, curl, fileinfo, filter, openssl"
           coverage: none
 
       - name: Install development dependencies
@@ -279,6 +261,36 @@ jobs:
       - name: Run release guard
         run: composer ic:release:guard
 
+
+  dovecot-integration:
+    if: github.event_name != 'push' || !startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          extensions: "ctype, curl, fileinfo, filter, openssl"
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Qualify authenticated Dovecot IMAP and POP3
+        run: bash tests/Fixtures/dovecot/qualify.sh
+
+      - name: Qualify Dovecot TLS, STARTTLS, STLS and IDLE
+        run: bash tests/Fixtures/dovecot/qualify-tls.sh
+
+      - name: Record Dovecot diagnostics
+        if: always()
+        run: |
+          docker logs tb-dovecot || true
+          docker rm -f tb-dovecot || true
 
   mailpit-integration:
     if: github.event_name != 'push' || !startsWith(github.ref, 'refs/tags/')
@@ -298,7 +310,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: "8.5"
-          extensions: curl, fileinfo, openssl
+          extensions: ctype, curl, fileinfo, filter, openssl
           coverage: none
 
       - name: Install dependencies
@@ -321,7 +333,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Setup Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: "3.14"
           cache: pip
@@ -335,57 +347,131 @@ jobs:
 
 
 
+  native-grpc-packaged:
+    if: github.event_name != 'push' || !startsWith(github.ref, 'refs/tags/')
+    name: native-grpc-integration (packaged)
+    runs-on: ubuntu-latest
+    container: almalinux:9
+    env:
+      GRPC_INSTALLATION: packaged
+      COMPOSER_ALLOW_SUPERUSER: "1"
+
+    steps:
+      - name: Install signed hosting-style PHP and gRPC RPM packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          dnf install -y epel-release
+          dnf install -y https://rpms.remirepo.net/enterprise/remi-release-9.rpm
+          dnf module enable -y php:remi-8.5
+          dnf install -y git unzip tar gzip openssl python3.12 python3.12-pip \
+            php-cli php-common php-mbstring php-xml php-intl php-process php-pdo \
+            php-pecl-zip php-pecl-grpc
+          rpm -q php-cli php-pecl-grpc
+          rpm -ql php-pecl-grpc | grep -Fx "$(php -r 'echo ini_get("extension_dir");')/grpc.so"
+          php -r 'exit(PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION === 5 && extension_loaded("grpc") ? 0 : 1);'
+          php --ri grpc
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install verified Composer and Python peer environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          installer="$(mktemp)"
+          trap 'rm -f "$installer"' EXIT
+          curl -fsSL https://getcomposer.org/installer -o "$installer"
+          expected="$(curl -fsSL https://composer.github.io/installer.sig)"
+          actual="$(php -r 'echo hash_file("sha384", $argv[1]);' "$installer")"
+          test "$expected" = "$actual"
+          php "$installer" --install-dir=/usr/local/bin --filename=composer
+          python3.12 -m venv "$RUNNER_TEMP/grpc-python"
+          echo "$RUNNER_TEMP/grpc-python/bin" >> "$GITHUB_PATH"
+          composer --version
+
+      - uses: ./.github/actions/native-grpc-acceptance
+
   native-grpc-integration:
     if: github.event_name != 'push' || !startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
+    name: native-grpc-integration (versioned)
+    env:
+      GRPC_INSTALLATION: versioned
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup PHP with native gRPC extension
+      - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: "8.5"
-          extensions: "curl, fileinfo, openssl, grpc"
+          extensions: "ctype, curl, fileinfo, filter, openssl"
           coverage: none
 
-      - name: Setup Python peer runtime
-        uses: actions/setup-python@v6
+      - name: Determine versioned extension cache compatibility
+        id: grpc-platform
+        shell: bash
+        run: |
+          set -euo pipefail
+          source /etc/os-release
+          abi="$(php -r 'echo PHP_VERSION_ID, "-", PHP_ZTS, "-", PHP_DEBUG;')"
+          extension_api="$(basename "$(php-config --extension-dir)")"
+          libc="$(getconf GNU_LIBC_VERSION | tr ' ' '-')"
+          echo "key=grpc-native-v1-${ID}-${VERSION_ID}-${RUNNER_ARCH}-${abi}-${extension_api}-${libc}-1.86.0-clang" >> "$GITHUB_OUTPUT"
+
+      - name: Restore verified versioned gRPC binary
+        id: grpc-cache
+        uses: actions/cache/restore@v6
         with:
-          python-version: "3.13"
+          path: ${{ runner.temp }}/grpc-native-cache/grpc.so
+          key: ${{ steps.grpc-platform.outputs.key }}
 
-      - name: Install project dependencies
-        run: composer install --no-interaction --prefer-dist --no-progress
-
-      - name: Install pinned native gRPC integration dependencies
+      - name: Enable cached native gRPC extension
+        if: steps.grpc-cache.outputs.cache-hit == 'true'
+        shell: bash
         run: |
-          composer require --dev \
-            grpc/grpc:1.82.0 \
-            google/protobuf:4.33.6 \
-            --no-interaction \
-            --prefer-dist \
-            --no-progress \
-            --with-all-dependencies
-          python -m pip install --disable-pip-version-check grpcio==1.82.0
+          set -euo pipefail
+          sudo install -m 0644 "$RUNNER_TEMP/grpc-native-cache/grpc.so" "$(php-config --extension-dir)/grpc.so"
+          if ! php -r 'exit(extension_loaded("grpc") ? 0 : 1);'; then
+            scan_dir="$(php -r 'echo PHP_CONFIG_FILE_SCAN_DIR;')"
+            test -d "$scan_dir"
+            printf '%s\n' 'extension=grpc.so' | sudo tee "$scan_dir/30-grpc.ini" >/dev/null
+          fi
+          php -r 'if (!extension_loaded("grpc") || phpversion("grpc") !== "1.86.0") { fwrite(STDERR, "Invalid cached gRPC extension; invalidate the cache key.\n"); exit(1); }'
+          php --ri grpc
 
-      - name: Verify native prerequisites
-        run: |
-          php -r '
-          require "vendor/autoload.php";
-          if (!extension_loaded("grpc")) {
-              fwrite(STDERR, "ext-grpc is not loaded\n");
-              exit(1);
-          }
-          fwrite(STDOUT, "ext-grpc " . phpversion("grpc") . "\n");
-          if (!class_exists("Grpc\\BaseStub") || !class_exists("Google\\Protobuf\\GPBEmpty")) {
-              fwrite(STDERR, "grpc/grpc or google/protobuf is unavailable\n");
-              exit(1);
-          }
-          '
-
-      - name: Run native gRPC interoperability tests
+      - name: Install versioned gRPC extension on cache miss
+        if: steps.grpc-cache.outputs.cache-hit != 'true'
+        uses: shivammathur/setup-php@v2
         env:
-          RUN_GRPC_NATIVE_INTEGRATION: "1"
-          GRPC_PYTHON_BINARY: python
-        run: vendor/bin/pest --configuration=vendor/infocyph/phpforge/resources/pest.xml --bootstrap=vendor/autoload.php --fail-on-skipped tests/GrpcNativeIntegrationTest.php
+          GRPC_CONFIGURE_PREFIX_OPTS: CC=clang CXX=clang++
+        with:
+          php-version: "8.5"
+          extensions: "grpc-1.86.0"
+          coverage: none
+
+      - name: Stage verified-version binary for caching
+        if: steps.grpc-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          php -r 'if (!extension_loaded("grpc") || phpversion("grpc") !== "1.86.0") { fwrite(STDERR, "Versioned installation did not provide gRPC 1.86.0.\n"); exit(1); }'
+          mkdir -p "$RUNNER_TEMP/grpc-native-cache"
+          cp "$(php-config --extension-dir)/grpc.so" "$RUNNER_TEMP/grpc-native-cache/grpc.so"
+
+      - name: Setup Python peer runtime
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - uses: ./.github/actions/native-grpc-acceptance
+
+      - name: Save verified compiled native gRPC extension
+        if: steps.grpc-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}/grpc-native-cache/grpc.so
+          key: ${{ steps.grpc-platform.outputs.key }}

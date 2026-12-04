@@ -175,11 +175,12 @@ final class DeliveryStatusParser
                 continue;
             }
 
-            if (!str_contains($line, ':')) {
+            $pair = explode(':', $line, 2);
+            if (count($pair) !== 2) {
                 continue;
             }
 
-            [$name, $value] = explode(':', $line, 2);
+            [$name, $value] = $pair;
             $currentKey = strtolower(trim($name));
             $fields[$currentKey] = trim($value);
         }

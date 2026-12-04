@@ -37,7 +37,7 @@ final class AuthenticationResultsParser
             return null;
         }
 
-        [$method, $rest] = explode('=', $segment, 2);
+        [$method, $rest] = array_pad(explode('=', $segment, 2), 2, '');
         $method = strtolower(trim($method));
         if ($method === '') {
             return null;
@@ -70,7 +70,7 @@ final class AuthenticationResultsParser
                 continue;
             }
 
-            [$name, $tokenValue] = explode('=', $token, 2);
+            [$name, $tokenValue] = array_pad(explode('=', $token, 2), 2, '');
             $properties[strtolower(trim($name))] = trim($tokenValue, '"');
         }
 

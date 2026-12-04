@@ -10,6 +10,7 @@ use Infocyph\TalkingBytes\Core\Support\Sleeper;
 
 final class CurlMultiActivityWaiter
 {
+    /** @throws \InvalidArgumentException */
     public static function wait(
         \CurlMultiHandle $multiHandle,
         Sleeper $sleeper,
@@ -26,6 +27,7 @@ final class CurlMultiActivityWaiter
         self::waitBlocking($multiHandle, $sleeper, $cancellation, $operationDeadline);
     }
 
+    /** @throws \InvalidArgumentException */
     private static function waitBlocking(
         \CurlMultiHandle $multiHandle,
         Sleeper $sleeper,
@@ -49,6 +51,7 @@ final class CurlMultiActivityWaiter
         $sleeper->millisecondsInterruptibly(10, $cancellation, 10);
     }
 
+    /** @throws \InvalidArgumentException */
     private static function waitCooperatively(
         \CurlMultiHandle $multiHandle,
         Sleeper $sleeper,
@@ -61,7 +64,7 @@ final class CurlMultiActivityWaiter
 
         $delayMs = 5;
         if ($operationDeadline !== null) {
-            $remainingMs = (int) ceil($operationDeadline->remainingSeconds() * 1000);
+            $remainingMs = (int) ceil($operationDeadline->remainingSeconds() * 1000.0);
             $delayMs = min($delayMs, max(0, $remainingMs));
         }
         if ($delayMs === 0) {

@@ -29,6 +29,8 @@ final class GrpcInboundDispatcher
 
     /**
      * @param array<string, callable(GrpcInboundRequest):GrpcInboundResponse> $handlers
+     *
+     * @throws \InvalidArgumentException
      */
     public function __construct(
         array $handlers = [],
@@ -45,11 +47,13 @@ final class GrpcInboundDispatcher
         $this->events = BestEffortEventDispatcher::wrap($events);
     }
 
+    /** @throws \InvalidArgumentException */
     public static function new(): self
     {
         return new self();
     }
 
+    /** @throws \InvalidArgumentException */
     public function handle(GrpcInboundRequest $request): GrpcInboundResponse
     {
         $startedAt = $this->clock->monotonic();
@@ -67,7 +71,7 @@ final class GrpcInboundDispatcher
                 'method' => $request->method,
                 'status_code' => $response->status->value,
                 'status_name' => $response->status->name,
-                'duration_ms' => (int) (($this->clock->monotonic() - $startedAt) * 1000),
+                'duration_ms' => (int) (($this->clock->monotonic() - $startedAt) * 1000.0),
             ]);
 
             return $response;
@@ -76,7 +80,7 @@ final class GrpcInboundDispatcher
         try {
             $response = $handler($request);
         } catch (Throwable $exception) {
-            $durationMs = (int) (($this->clock->monotonic() - $startedAt) * 1000);
+            $durationMs = (int) (($this->clock->monotonic() - $startedAt) * 1000.0);
             $this->events->dispatch('grpc.inbound.failed', [
                 'method' => $request->method,
                 'duration_ms' => $durationMs,
@@ -90,12 +94,13 @@ final class GrpcInboundDispatcher
             'method' => $request->method,
             'status_code' => $response->status->value,
             'status_name' => $response->status->name,
-            'duration_ms' => (int) (($this->clock->monotonic() - $startedAt) * 1000),
+            'duration_ms' => (int) (($this->clock->monotonic() - $startedAt) * 1000.0),
         ]);
 
         return $response;
     }
 
+    /** @throws \InvalidArgumentException */
     public function receive(
         string $method,
         mixed $message,
@@ -105,6 +110,7 @@ final class GrpcInboundDispatcher
         return $this->handle(new GrpcInboundRequest($method, $message, $headers, $deadlineSeconds));
     }
 
+    /** @throws \InvalidArgumentException */
     public function serveOne(
         GrpcInboundSource $source,
         ?CancellationSignal $cancellation = null,
@@ -123,6 +129,8 @@ final class GrpcInboundDispatcher
 
     /**
      * @param callable(GrpcInboundRequest):GrpcInboundResponse|GrpcInboundHandlerInterface $handler
+     *
+     * @throws \InvalidArgumentException
      */
     public function withHandler(string $method, callable|GrpcInboundHandlerInterface $handler): self
     {
@@ -136,6 +144,7 @@ final class GrpcInboundDispatcher
         return new self($handlers, $this->events, $this->clock);
     }
 
+    /** @throws \InvalidArgumentException */
     private function completeAcceptedExchange(
         GrpcInboundExchange $exchange,
         ?CancellationSignal $cancellation,

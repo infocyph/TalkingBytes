@@ -64,6 +64,7 @@ final class FakeHttpTransport implements HttpTransport
         return $this->push($result);
     }
 
+    #[\Override]
     public function send(HttpRequest $request): CommunicationResult
     {
         $this->sentRequests[] = $request;
@@ -81,10 +82,7 @@ final class FakeHttpTransport implements HttpTransport
             );
         }
 
-        /** @var CommunicationResult $result */
-        $result = array_shift($this->queuedResults);
-
-        return $result;
+        return array_shift($this->queuedResults);
     }
 
     /**

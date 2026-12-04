@@ -16,11 +16,12 @@ final readonly class DkimTagValueParser
 
         $tags = [];
         foreach ($parts as $part) {
-            if ($part === '' || !str_contains($part, '=')) {
+            $pair = explode('=', $part, 2);
+            if (count($pair) !== 2) {
                 continue;
             }
 
-            [$name, $tagValue] = explode('=', $part, 2);
+            [$name, $tagValue] = $pair;
             $name = strtolower(trim($name));
             if ($name === '' || isset($tags[$name])) {
                 return [];

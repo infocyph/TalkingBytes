@@ -19,6 +19,8 @@ final readonly class LoggingEmailTransport implements EmailTransport
         private mixed $logger,
     ) {}
 
+    /** @throws \Throwable */
+    #[\Override]
     public function send(EmailMessage $message): CommunicationResult
     {
         ($this->logger)('email.send.start', [

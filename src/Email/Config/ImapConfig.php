@@ -9,6 +9,7 @@ use InvalidArgumentException;
 
 final readonly class ImapConfig
 {
+    /** @throws InvalidArgumentException */
     public function __construct(
         public string $host,
         #[\SensitiveParameter]
@@ -41,6 +42,8 @@ final readonly class ImapConfig
 
     /**
      * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
      */
     public static function fromArray(array $config): self
     {

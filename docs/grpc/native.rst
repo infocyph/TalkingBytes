@@ -64,11 +64,25 @@ Native interoperability lane
 ----------------------------
 
 The repository includes an opt-in localhost interoperability test for the
-actual upstream PHP call objects. CI pins ``grpc/grpc`` to 1.82.0,
-``google/protobuf`` to 4.33.6 and the Python peer to 1.82.0. The runner uses
-its current native ``ext-grpc`` build and records the loaded extension version
-in the job output.
+actual upstream PHP call objects. CI resolves ``grpc/grpc:^1.86.0`` and
+``google/protobuf:^5.36.2`` and uses Python ``grpcio==1.86.0``. Two hosted
+installation modes exercise the same native tests: PHP 8.5 and the gRPC
+binary RPM from Remi's repository in an AlmaLinux 9 container (no source-build
+fallback), and an exact 1.86.0 extension
+installed with Clang when needed or restored from a compatible verified
+binary cache. The distribution version may lag the versioned lane; the
+actual extension and package versions are recorded, and compatibility is
+not claimed until both pass. Composer dependencies are audited in both.
+
+The native gRPC extension is not bundled with PHP. On managed or shared
+hosting, use the provider's enabled extension and verify it with
+``php --ri grpc`` for CLI and the relevant web SAPI separately. If unavailable,
+ask the provider to enable it; TalkingBytes does not compile or install
+extensions at application runtime. Callback-based gRPC and the other
+protocol modules retain their existing optional-dependency contracts.
 The lane exercises unary, server-streaming, client-streaming and bidirectional
-call shapes plus native deadline and cancellation cleanup. It is intentionally
-separate from the minimal optional-capability job so gRPC remains a cold
-optional dependency for ordinary installs.
+call shapes, native deadline/cancellation cleanup, trusted TLS, untrusted CA
+and hostname rejection, and the native UNIMPLEMENTED status. It uses an
+independent localhost peer with an ephemeral CA; it does not disable TLS
+verification. It is separate from the minimal optional-capability job so
+gRPC remains a cold optional dependency for ordinary installs.

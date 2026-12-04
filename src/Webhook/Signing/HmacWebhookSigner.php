@@ -8,6 +8,8 @@ use InvalidArgumentException;
 
 final class HmacWebhookSigner implements WebhookSigner
 {
+    /** @throws InvalidArgumentException */
+    #[\Override]
     public function sign(string $payload, int $timestamp, #[\SensitiveParameter] string $secret): string
     {
         if ($secret === '') {

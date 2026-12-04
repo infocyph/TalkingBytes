@@ -6,7 +6,6 @@ namespace Infocyph\TalkingBytes\Http\Concurrent;
 
 use Infocyph\TalkingBytes\Core\Event\BestEffortEventDispatcher;
 use Infocyph\TalkingBytes\Core\Event\EventDispatcher;
-use Infocyph\TalkingBytes\Core\Event\NullEventDispatcher;
 use Infocyph\TalkingBytes\Core\Result\CommunicationResult;
 use Infocyph\TalkingBytes\Core\Support\CancellationSignal;
 use Infocyph\TalkingBytes\Core\Support\Clock;
@@ -38,12 +37,16 @@ final readonly class CurlMultiTransport
         private bool $cooperativeWait = false,
     ) {
         $this->sleeper = $sleeper ?? Sleeper::system();
-        $this->events = new BestEffortEventDispatcher($events ?? new NullEventDispatcher());
+        $this->events = BestEffortEventDispatcher::wrap($events);
         $this->clock = $clock ?? Clock::system();
     }
 
     /**
      * @param array<int|string, HttpRequest> $requests
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     public function sendMany(
         array $requests,
@@ -59,7 +62,7 @@ final readonly class CurlMultiTransport
             'transport' => 'curl-multi',
         ]);
 
-        $limit = new ConcurrencyLimit($maxConcurrency);
+        ConcurrencyLimit::assertValid($maxConcurrency);
         $startedAt = $this->clock->monotonic();
         $keys = array_keys($requests);
 
@@ -89,7 +92,7 @@ final readonly class CurlMultiTransport
                 if ($operationDeadline?->expired() === true) {
                     $deadlineExceeded = true;
                     $stoppedScheduling = true;
-                    $this->expireOutstanding($multiHandle, $keys, $nextIndex, $contexts, $results);
+                    $this->settleOutstanding($multiHandle, $keys, $nextIndex, $contexts, $results, self::deadlineExceededResult(...));
 
                     break;
                 }
@@ -99,7 +102,7 @@ final readonly class CurlMultiTransport
                     $requests,
                     $keys,
                     $nextIndex,
-                    $limit->value,
+                    $maxConcurrency,
                     $results,
                     $contexts,
                     $stopOnFailure,
@@ -112,7 +115,7 @@ final readonly class CurlMultiTransport
                 if ($scheduled['cancelled']) {
                     $cancelled = true;
                     $stoppedScheduling = true;
-                    $this->cancelOutstanding($multiHandle, $keys, $nextIndex, $contexts, $results);
+                    $this->settleOutstanding($multiHandle, $keys, $nextIndex, $contexts, $results, self::cancelledResult(...));
 
                     break;
                 }
@@ -134,7 +137,6 @@ final readonly class CurlMultiTransport
                 $stoppedScheduling = $stoppedScheduling || $progress['stopped'];
                 $cancelled = $progress['cancelled'];
                 $continue = $progress['continue'];
-
             }
         } finally {
             foreach ($contexts as $context) {
@@ -183,6 +185,16 @@ final readonly class CurlMultiTransport
         );
     }
 
+    private static function normalizeEffectiveUrl(mixed $url): string
+    {
+        return is_string($url) ? $url : '';
+    }
+
+    private static function normalizeRunningCount(mixed $running): int
+    {
+        return is_int($running) ? $running : 0;
+    }
+
     /**
      * @param array<int, array{key:int|string, handle:\CurlHandle, request:HttpRequest, headerCollector:ResponseHeaderCollector, bodyCollector:ResponseBodyCollector}> $contexts
      */
@@ -202,38 +214,11 @@ final readonly class CurlMultiTransport
     }
 
     /**
-     * @param list<int|string> $keys
-     * @param array<int, array{key:int|string, handle:\CurlHandle, request:HttpRequest, headerCollector:ResponseHeaderCollector, bodyCollector:ResponseBodyCollector}> $contexts
-     * @param array<int|string, CommunicationResult> $results
-     */
-    private function cancelOutstanding(
-        \CurlMultiHandle $multiHandle,
-        array $keys,
-        int $nextIndex,
-        array &$contexts,
-        array &$results,
-    ): void {
-        foreach ($contexts as $handleId => $context) {
-            $result = self::cancelledResult(started: true);
-            $results[$context['key']] = $result;
-            $this->dispatchRequestResultEvent($context['request'], $result);
-            $this->abortContext($multiHandle, $context);
-            unset($contexts[$handleId]);
-        }
-
-        $total = count($keys);
-        for ($index = $nextIndex; $index < $total; $index++) {
-            $key = $keys[$index];
-            if (!array_key_exists($key, $results)) {
-                $results[$key] = self::cancelledResult(started: false);
-            }
-        }
-    }
-
-    /**
      * @param array<int, array{key:int|string, handle:\CurlHandle, request:HttpRequest, headerCollector:ResponseHeaderCollector, bodyCollector:ResponseBodyCollector}> $contexts
      * @param array<int|string, CommunicationResult> $results
      * @return array{count:int, failure_observed:bool}
+     *
+     * @throws \InvalidArgumentException
      */
     private function collectCompleted(
         \CurlMultiHandle $multiHandle,
@@ -272,13 +257,12 @@ final readonly class CurlMultiTransport
     }
 
     /**
-     * @return array{error:?string, running:int}
-     */
-    /**
      * @param list<int|string> $keys
      * @param array<int, array{key:int|string, handle:\CurlHandle, request:HttpRequest, headerCollector:ResponseHeaderCollector, bodyCollector:ResponseBodyCollector}> $contexts
      * @param array<int|string, CommunicationResult> $results
      * @return array{continue:bool,stopped:bool,cancelled:bool}
+     *
+     * @throws \InvalidArgumentException
      */
     private function completeActiveCycle(
         \CurlMultiHandle $multiHandle,
@@ -292,13 +276,18 @@ final readonly class CurlMultiTransport
     ): array {
         $execution = $this->executeMulti($multiHandle);
         if ($execution['error'] !== null) {
-            $this->failOutstanding(
+            $error = $execution['error'];
+            $this->settleOutstanding(
                 $multiHandle,
                 $keys,
                 $nextIndex,
                 $contexts,
                 $results,
-                $execution['error'],
+                static fn(bool $started): CommunicationResult => CommunicationResult::failure($error, metadata: [
+                    'transport' => 'curl-multi',
+                    'scheduler_error' => true,
+                    'started' => $started,
+                ]),
             );
 
             return ['continue' => false, 'stopped' => true, 'cancelled' => false];
@@ -306,7 +295,7 @@ final readonly class CurlMultiTransport
 
         $completed = $this->collectCompleted($multiHandle, $contexts, $results, $stopOnFailure);
         if ($cancellation?->isRequested() === true) {
-            $this->cancelOutstanding($multiHandle, $keys, $nextIndex, $contexts, $results);
+            $this->settleOutstanding($multiHandle, $keys, $nextIndex, $contexts, $results, self::cancelledResult(...));
 
             return ['continue' => false, 'stopped' => true, 'cancelled' => true];
         }
@@ -334,6 +323,7 @@ final readonly class CurlMultiTransport
      */
     private function executeMulti(\CurlMultiHandle $multiHandle): array
     {
+        $running = 0;
         $status = curl_multi_exec($multiHandle, $running);
         if ($status !== CURLM_OK) {
             return [
@@ -342,78 +332,13 @@ final readonly class CurlMultiTransport
             ];
         }
 
-        return ['error' => null, 'running' => is_int($running) ? $running : 0];
-    }
-
-    /**
-     * @param list<int|string> $keys
-     * @param array<int, array{key:int|string, handle:\CurlHandle, request:HttpRequest, headerCollector:ResponseHeaderCollector, bodyCollector:ResponseBodyCollector}> $contexts
-     * @param array<int|string, CommunicationResult> $results
-     */
-    private function expireOutstanding(
-        \CurlMultiHandle $multiHandle,
-        array $keys,
-        int $nextIndex,
-        array &$contexts,
-        array &$results,
-    ): void {
-        foreach ($contexts as $handleId => $context) {
-            $result = self::deadlineExceededResult(started: true);
-            $results[$context['key']] = $result;
-            $this->dispatchRequestResultEvent($context['request'], $result);
-            $this->abortContext($multiHandle, $context);
-            unset($contexts[$handleId]);
-        }
-
-        $total = count($keys);
-        for ($index = $nextIndex; $index < $total; $index++) {
-            $key = $keys[$index];
-            if (!array_key_exists($key, $results)) {
-                $results[$key] = self::deadlineExceededResult(started: false);
-            }
-        }
-    }
-
-    /**
-     * @param list<int|string> $keys
-     * @param array<int, array{key:int|string, handle:\CurlHandle, request:HttpRequest, headerCollector:ResponseHeaderCollector, bodyCollector:ResponseBodyCollector}> $contexts
-     * @param array<int|string, CommunicationResult> $results
-     */
-    private function failOutstanding(
-        \CurlMultiHandle $multiHandle,
-        array $keys,
-        int $nextIndex,
-        array &$contexts,
-        array &$results,
-        string $error,
-    ): void {
-        foreach ($contexts as $handleId => $context) {
-            $result = CommunicationResult::failure($error, metadata: [
-                'transport' => 'curl-multi',
-                'scheduler_error' => true,
-                'started' => true,
-            ]);
-            $results[$context['key']] = $result;
-            $this->dispatchRequestResultEvent($context['request'], $result);
-            $this->abortContext($multiHandle, $context);
-            unset($contexts[$handleId]);
-        }
-
-        $total = count($keys);
-        for ($index = $nextIndex; $index < $total; $index++) {
-            $key = $keys[$index];
-            if (!array_key_exists($key, $results)) {
-                $results[$key] = CommunicationResult::failure($error, metadata: [
-                    'transport' => 'curl-multi',
-                    'scheduler_error' => true,
-                    'started' => false,
-                ]);
-            }
-        }
+        return ['error' => null, 'running' => self::normalizeRunningCount($running)];
     }
 
     /**
      * @param array{key:int|string, handle:\CurlHandle, request:HttpRequest, headerCollector:ResponseHeaderCollector, bodyCollector:ResponseBodyCollector} $context
+     *
+     * @throws \InvalidArgumentException
      */
     private function finalizeContext(array $context): CommunicationResult
     {
@@ -439,12 +364,13 @@ final readonly class CurlMultiTransport
                 ?? curl_error($context['handle']),
             $info,
             $context['headerCollector']->headers(),
+            publishBufferedDownload: false,
         );
 
-        $effectiveUrl = $info !== false ? $info['url'] : '';
+        $effectiveUrl = $info !== false ? self::normalizeEffectiveUrl($info['url']) : '';
         if ($effectiveUrl !== '') {
             try {
-                RequestSecurityGuard::assertAllowed($context['request'], $effectiveUrl);
+                RequestSecurityGuard::assertHostAllowed($context['request'], $effectiveUrl);
             } catch (InvalidArgumentException $exception) {
                 $result = CommunicationResult::failure(
                     $exception->getMessage(),
@@ -455,6 +381,7 @@ final readonly class CurlMultiTransport
             }
         }
 
+        $result = CurlResultFactory::publishBufferedDownload($context['request'], $result);
         if (!$result->successful) {
             $context['bodyCollector']->abort();
 
@@ -477,6 +404,8 @@ final readonly class CurlMultiTransport
     /**
      * @param array<int|string, HttpRequest> $requests
      * @param array<int|string, CommunicationResult> $results
+     *
+     * @throws \InvalidArgumentException
      */
     private function finishPool(
         array $requests,
@@ -487,7 +416,7 @@ final readonly class CurlMultiTransport
         bool $deadlineExceeded,
     ): PoolResult {
         $pool = new PoolResult($results, [
-            'duration_ms' => (int) (($this->clock->monotonic() - $startedAt) * 1000),
+            'duration_ms' => (int) (($this->clock->monotonic() - $startedAt) * 1000.0),
             'stopped_scheduling' => $stoppedScheduling,
             'cancelled' => $cancelled,
             'deadline_exceeded' => $deadlineExceeded,
@@ -527,6 +456,10 @@ final readonly class CurlMultiTransport
     /**
      * @param array<int|string, CommunicationResult> $results
      * @return array{handle:\CurlHandle, request:HttpRequest, headerCollector:ResponseHeaderCollector, bodyCollector:ResponseBodyCollector}|null
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function prepareContext(
         \CurlMultiHandle $multiHandle,
@@ -571,13 +504,12 @@ final readonly class CurlMultiTransport
             $prepared->options->maxResponseHeaderBytes,
             $prepared->options->maxResponseHeaderCount,
         );
-        $bodyCollector = null;
+        $bodyCollector = new ResponseBodyCollector($prepared, $collector);
 
         try {
-            $bodyCollector = new ResponseBodyCollector($prepared, $collector);
             $prepared = $configurator->configure($handle, $prepared, $collector, $bodyCollector, $pinnedResolution);
         } catch (InvalidArgumentException $exception) {
-            $bodyCollector?->abort();
+            $bodyCollector->abort();
             UploadHandleManager::cleanup($prepared);
             unset($handle);
             $results[$index] = CommunicationResult::failure(
@@ -631,6 +563,10 @@ final readonly class CurlMultiTransport
      * @param array<int|string, CommunicationResult> $results
      * @param array<int, array{key:int|string, handle:\CurlHandle, request:HttpRequest, headerCollector:ResponseHeaderCollector, bodyCollector:ResponseBodyCollector}> $contexts
      * @return array{next_index:int, stopped:bool, cancelled:bool}
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function scheduleAvailable(
         \CurlMultiHandle $multiHandle,
@@ -681,5 +617,36 @@ final readonly class CurlMultiTransport
         }
 
         return ['next_index' => $nextIndex, 'stopped' => false, 'cancelled' => false];
+    }
+
+    /**
+     * @param list<int|string> $keys
+     * @param array<int, array{key:int|string, handle:\CurlHandle, request:HttpRequest, headerCollector:ResponseHeaderCollector, bodyCollector:ResponseBodyCollector}> $contexts
+     * @param array<int|string, CommunicationResult> $results
+     * @param \Closure(bool): CommunicationResult $makeResult
+     */
+    private function settleOutstanding(
+        \CurlMultiHandle $multiHandle,
+        array $keys,
+        int $nextIndex,
+        array &$contexts,
+        array &$results,
+        \Closure $makeResult,
+    ): void {
+        foreach ($contexts as $handleId => $context) {
+            $result = $makeResult(true);
+            $results[$context['key']] = $result;
+            $this->dispatchRequestResultEvent($context['request'], $result);
+            $this->abortContext($multiHandle, $context);
+            unset($contexts[$handleId]);
+        }
+
+        $total = count($keys);
+        for ($index = $nextIndex; $index < $total; $index++) {
+            $key = $keys[$index];
+            if (!array_key_exists($key, $results)) {
+                $results[$key] = $makeResult(false);
+            }
+        }
     }
 }

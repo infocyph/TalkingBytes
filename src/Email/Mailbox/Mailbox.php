@@ -16,11 +16,25 @@ use Infocyph\TalkingBytes\Email\Parser\RawEmailParser;
 
 final readonly class Mailbox
 {
+    private EmailParser $parser;
+
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
+     */
     public function __construct(
         private MailboxTransport $transport,
-        private EmailParser $parser = new RawEmailParser(),
-    ) {}
+        ?EmailParser $parser = null,
+    ) {
+        $this->parser = $parser ?? new RawEmailParser();
+    }
 
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
+     */
     public static function usingImap(
         ImapConfig $config,
         ?EventDispatcher $events = null,
@@ -41,6 +55,7 @@ final readonly class Mailbox
         ));
     }
 
+    /** @throws \InvalidArgumentException */
     public function archive(string $sourceFolder, int $uid, ?string $archiveFolder = null): void
     {
         MailboxFolderNameGuard::assertValid($sourceFolder);
@@ -68,6 +83,8 @@ final readonly class Mailbox
 
     /**
      * @param array{archive?:string,trash?:string,all_mail?:string}|null $strategy
+     *
+     * @throws \InvalidArgumentException
      */
     public function archiveWithProviderStrategy(string $sourceFolder, int $uid, ?array $strategy = null): void
     {
@@ -81,18 +98,21 @@ final readonly class Mailbox
         $this->transport->connect();
     }
 
+    /** @throws \InvalidArgumentException */
     public function createFolder(string $name): void
     {
         MailboxFolderNameGuard::assertValid($name);
         $this->transport->createFolder($name);
     }
 
+    /** @throws \InvalidArgumentException */
     public function deleteFolder(string $name): void
     {
         MailboxFolderNameGuard::assertValid($name);
         $this->transport->deleteFolder($name);
     }
 
+    /** @throws \InvalidArgumentException */
     public function folder(string $name): MailboxFolder
     {
         MailboxFolderNameGuard::assertValid($name);
@@ -108,6 +128,7 @@ final readonly class Mailbox
         return $this->transport->folderDetails();
     }
 
+    /** @throws \InvalidArgumentException */
     public function folderExists(string $name): bool
     {
         MailboxFolderNameGuard::assertValid($name);
@@ -133,6 +154,7 @@ final readonly class Mailbox
         $this->transport->noop();
     }
 
+    /** @throws \InvalidArgumentException */
     public function renameFolder(string $name, string $targetName): void
     {
         MailboxFolderNameGuard::assertValid($name);
@@ -140,6 +162,7 @@ final readonly class Mailbox
         $this->transport->renameFolder($name, $targetName);
     }
 
+    /** @throws \InvalidArgumentException */
     public function status(string $name): MailboxStatus
     {
         MailboxFolderNameGuard::assertValid($name);
@@ -147,6 +170,7 @@ final readonly class Mailbox
         return $this->transport->status($name);
     }
 
+    /** @throws \InvalidArgumentException */
     public function subscribeFolder(string $name): void
     {
         MailboxFolderNameGuard::assertValid($name);
@@ -158,6 +182,7 @@ final readonly class Mailbox
         return $this->transport;
     }
 
+    /** @throws \InvalidArgumentException */
     public function unsubscribeFolder(string $name): void
     {
         MailboxFolderNameGuard::assertValid($name);
@@ -167,6 +192,10 @@ final readonly class Mailbox
     /**
      * @param callable(string):void $onEvent
      * @param null|callable():bool $shouldStop
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \RuntimeException
      */
     public function watch(string $folder, callable $onEvent, int $timeoutSeconds = 30, ?callable $shouldStop = null): void
     {
@@ -174,6 +203,11 @@ final readonly class Mailbox
         $this->folder($folder)->watch($onEvent, $timeoutSeconds, $shouldStop);
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \RuntimeException
+     */
     public function watchUntilCancelled(
         string $folder,
         callable $onEvent,

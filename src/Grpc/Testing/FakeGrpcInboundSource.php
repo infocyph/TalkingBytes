@@ -17,6 +17,7 @@ final class FakeGrpcInboundSource implements GrpcInboundSource
     /** @var list<FakeGrpcInboundExchange> */
     private array $pending = [];
 
+    #[\Override]
     public function accept(?CancellationSignal $cancellation = null): ?GrpcInboundExchange
     {
         if ($cancellation?->isRequested() === true) {

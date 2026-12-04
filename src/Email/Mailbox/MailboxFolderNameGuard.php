@@ -8,6 +8,7 @@ use InvalidArgumentException;
 
 final class MailboxFolderNameGuard
 {
+    /** @throws InvalidArgumentException */
     public static function assertValid(string $folder): void
     {
         $trimmed = trim($folder);

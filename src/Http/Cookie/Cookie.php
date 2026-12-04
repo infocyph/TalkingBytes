@@ -9,6 +9,7 @@ use InvalidArgumentException;
 
 final readonly class Cookie
 {
+    /** @throws InvalidArgumentException */
     public function __construct(
         public string $name,
         public string $value,

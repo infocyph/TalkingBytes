@@ -27,9 +27,18 @@ composer require infocyph/talkingbytes
 Requirements:
 
 - PHP `^8.4`
+- `ext-ctype`
 - `ext-curl`
 - `ext-fileinfo`
+- `ext-filter`
 - `ext-openssl`
+
+Native gRPC and Runwire are optional. For native gRPC, use the extension
+provided by your hosting environment; no application-side compilation is
+required. Runwire bindings target the supported 4.0.1+ 4.x line.
+
+Upgrading from 2.3.1? See the [migration guide](docs/upgrade-from-2.3.1.rst)
+and [2.4.0 release notes](docs/release-notes-2.4.rst).
 
 ## Quick Start
 

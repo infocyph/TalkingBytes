@@ -19,6 +19,12 @@ final readonly class ImapPartAttachmentContentResolver implements AttachmentCont
         private TransferDecoder $transferDecoder = new TransferDecoder(),
     ) {}
 
+    /**
+     * @throws RuntimeException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
+     */
+    #[\Override]
     public function contents(): string
     {
         $fetcher = $this->rawPartFetcher;
@@ -30,6 +36,8 @@ final readonly class ImapPartAttachmentContentResolver implements AttachmentCont
         return $this->transferDecoder->decode($raw, $this->transferEncoding);
     }
 
+    /** @throws RuntimeException */
+    #[\Override]
     public function streamTo(mixed $stream): void
     {
         if (!is_resource($stream)) {

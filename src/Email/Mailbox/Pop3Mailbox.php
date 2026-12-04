@@ -17,11 +17,25 @@ use Infocyph\TalkingBytes\Email\ValueObject\ParsedEmail;
 
 final readonly class Pop3Mailbox
 {
+    private EmailParser $parser;
+
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
+     */
     public function __construct(
         private Pop3Transport $transport,
-        private EmailParser $parser = new RawEmailParser(),
-    ) {}
+        ?EmailParser $parser = null,
+    ) {
+        $this->parser = $parser ?? new RawEmailParser();
+    }
 
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
+     */
     public static function usingConfig(
         Pop3Config $config,
         ?EventDispatcher $events = null,
@@ -47,12 +61,14 @@ final readonly class Pop3Mailbox
         $this->transport->connect();
     }
 
+    /** @throws \InvalidArgumentException */
     public function delete(int $messageNumber): void
     {
         Pop3MessageNumberGuard::assertValid($messageNumber);
         $this->transport->delete($messageNumber);
     }
 
+    /** @throws \InvalidArgumentException */
     public function fetchParsed(int $messageNumber): ParsedEmail
     {
         Pop3MessageNumberGuard::assertValid($messageNumber);
@@ -65,6 +81,7 @@ final readonly class Pop3Mailbox
         ]);
     }
 
+    /** @throws \InvalidArgumentException */
     public function fetchRaw(int $messageNumber): string
     {
         Pop3MessageNumberGuard::assertValid($messageNumber);
@@ -101,6 +118,7 @@ final readonly class Pop3Mailbox
         $this->transport->logout();
     }
 
+    /** @throws \InvalidArgumentException */
     public function receiveNewest(): ?ParsedEmail
     {
         $uids = $this->transport->search(MailboxSearch::new()->all());
@@ -113,6 +131,7 @@ final readonly class Pop3Mailbox
         return $this->fetchParsed($uids[0]);
     }
 
+    /** @throws \InvalidArgumentException */
     public function receiveOldest(): ?ParsedEmail
     {
         $uids = $this->transport->search(MailboxSearch::new()->all()->limit(1));

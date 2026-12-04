@@ -27,24 +27,29 @@ final readonly class StreamWaiter
 
     /**
      * @param resource $stream
+     *
+     * @throws \InvalidArgumentException
      */
     public function waitReadable(mixed $stream, ?OperationDeadline $deadline = null): bool
     {
         $this->assertStream($stream);
 
-        return (bool) ($this->readable)($stream, $deadline);
+        return ($this->readable)($stream, $deadline);
     }
 
     /**
      * @param resource $stream
+     *
+     * @throws \InvalidArgumentException
      */
     public function waitWritable(mixed $stream, ?OperationDeadline $deadline = null): bool
     {
         $this->assertStream($stream);
 
-        return (bool) ($this->writable)($stream, $deadline);
+        return ($this->writable)($stream, $deadline);
     }
 
+    /** @throws InvalidArgumentException */
     private function assertStream(mixed $stream): void
     {
         if (!is_resource($stream)) {

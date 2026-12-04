@@ -8,6 +8,7 @@ use InvalidArgumentException;
 
 final readonly class EmailLimits
 {
+    /** @throws InvalidArgumentException */
     public function __construct(
         public int $maxMessageBytes = 10485760,
         public int $maxAttachmentBytes = 26214400,
@@ -32,6 +33,8 @@ final readonly class EmailLimits
 
     /**
      * @param array<string, mixed> $config
+     *
+     * @throws InvalidArgumentException
      */
     public static function fromArray(array $config): self
     {
@@ -48,6 +51,7 @@ final readonly class EmailLimits
         );
     }
 
+    /** @throws InvalidArgumentException */
     private function assertPositive(string $name, int $value): void
     {
         if ($value > 0) {

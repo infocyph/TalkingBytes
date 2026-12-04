@@ -15,6 +15,8 @@ final readonly class HeaderBag
 
     /**
      * @param array<string, string|list<string>> $headers
+     *
+     * @throws \InvalidArgumentException
      */
     public function __construct(array $headers = [])
     {
@@ -41,6 +43,7 @@ final readonly class HeaderBag
         $this->headers = $normalized;
     }
 
+    /** @throws InvalidArgumentException */
     public static function assertValidHeaderName(string $name): void
     {
         if ($name === '' || preg_match('/^[!#$%&\'\*+\-.\^_`|~0-9A-Za-z]+$/', $name) !== 1) {
@@ -48,6 +51,7 @@ final readonly class HeaderBag
         }
     }
 
+    /** @throws InvalidArgumentException */
     public static function assertValidHeaderValue(string $value): void
     {
         if (str_contains($value, "\r") || str_contains($value, "\n")) {
@@ -106,26 +110,18 @@ final readonly class HeaderBag
 
     /**
      * @param string|list<string> $value
+     *
+     * @throws \InvalidArgumentException
      */
     public function with(string $name, string|array $value): self
     {
-        $normalizedName = $this->normalize($name);
-        self::assertValidHeaderName($normalizedName);
-
-        if (is_array($value)) {
-            foreach ($value as $singleValue) {
-                self::assertValidHeaderValue($singleValue);
-            }
-        } else {
-            self::assertValidHeaderValue($value);
-        }
-
         $headers = $this->headers;
-        $headers[$normalizedName] = $value;
+        $headers[$this->normalize($name)] = $value;
 
         return new self($headers);
     }
 
+    /** @throws \InvalidArgumentException */
     public function without(string $name): self
     {
         $headers = $this->headers;

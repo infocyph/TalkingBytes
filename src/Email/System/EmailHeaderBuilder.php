@@ -17,6 +17,7 @@ final readonly class EmailHeaderBuilder
         private HeaderFolder $headerFolder = new HeaderFolder(),
     ) {}
 
+    /** @throws InvalidArgumentException */
     public function build(EmailMessage $message, MimeMessage $mimeMessage, bool $includeSubject = true): string
     {
         $headerLines = $this->baseHeaders($message, $mimeMessage, $includeSubject);
@@ -33,6 +34,7 @@ final readonly class EmailHeaderBuilder
         return $rendered;
     }
 
+    /** @throws InvalidArgumentException */
     public function resolveMessageId(EmailMessage $message): ?string
     {
         $from = $message->envelope()->from;
@@ -81,6 +83,8 @@ final readonly class EmailHeaderBuilder
     /**
      * @param list<string> $headerLines
      * @return list<string>
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
      */
     private function addGeneralHeaders(EmailMessage $message, array $headerLines): array
     {
@@ -140,6 +144,8 @@ final readonly class EmailHeaderBuilder
     /**
      * @param list<string> $headerLines
      * @return list<string>
+     *
+     * @throws InvalidArgumentException
      */
     private function addMessageThreadHeaders(EmailMessage $message, array $headerLines): array
     {
@@ -204,6 +210,7 @@ final readonly class EmailHeaderBuilder
         return $headerLines;
     }
 
+    /** @throws InvalidArgumentException */
     private function assertHeaderBounds(string $headers, int $fieldCount): void
     {
         if (strlen($headers) > 131_072 || $fieldCount > 2_000) {
@@ -219,6 +226,8 @@ final readonly class EmailHeaderBuilder
 
     /**
      * @return list<string>
+     *
+     * @throws InvalidArgumentException
      */
     private function baseHeaders(EmailMessage $message, MimeMessage $mimeMessage, bool $includeSubject): array
     {
@@ -269,6 +278,7 @@ final readonly class EmailHeaderBuilder
         return $this->addressFormatter->formatList($toAddresses);
     }
 
+    /** @throws InvalidArgumentException */
     private function normalizeMessageId(?string $messageId, EmailAddress $from, bool $generateIfMissing = true): ?string
     {
         $value = trim((string) $messageId);
@@ -277,7 +287,8 @@ final readonly class EmailHeaderBuilder
                 return null;
             }
 
-            $domain = substr(strrchr($from->email, '@') ?: '@localhost', 1);
+            $suffix = strrchr($from->email, '@');
+            $domain = $suffix === false ? 'localhost' : substr($suffix, 1);
 
             return sprintf('<%s@%s>', bin2hex(random_bytes(16)), $domain);
         }

@@ -8,11 +8,13 @@ use InvalidArgumentException;
 
 final class MailboxConfigValidator
 {
+    /** @throws InvalidArgumentException */
     public static function assertHost(string $protocol, string $host): void
     {
         self::assertRequired(sprintf('%s host', $protocol), $host);
     }
 
+    /** @throws InvalidArgumentException */
     public static function assertPassword(string $protocol, string $password): void
     {
         if ($password === '') {
@@ -21,6 +23,7 @@ final class MailboxConfigValidator
         self::assertCredential($protocol, 'password', $password);
     }
 
+    /** @throws InvalidArgumentException */
     public static function assertPort(string $protocol, int $port): void
     {
         if ($port < 1 || $port > 65535) {
@@ -28,6 +31,7 @@ final class MailboxConfigValidator
         }
     }
 
+    /** @throws InvalidArgumentException */
     public static function assertRequired(string $label, string $value): void
     {
         if (trim($value) === '') {
@@ -35,6 +39,7 @@ final class MailboxConfigValidator
         }
     }
 
+    /** @throws InvalidArgumentException */
     public static function assertTimeout(string $protocol, int $timeoutSeconds): void
     {
         if ($timeoutSeconds < 1) {
@@ -42,12 +47,14 @@ final class MailboxConfigValidator
         }
     }
 
+    /** @throws InvalidArgumentException */
     public static function assertUsername(string $protocol, string $username): void
     {
         self::assertRequired(sprintf('%s username', $protocol), $username);
         self::assertCredential($protocol, 'username', $username);
     }
 
+    /** @throws InvalidArgumentException */
     private static function assertCredential(string $protocol, string $kind, string $value): void
     {
         if (preg_match('/[\x00-\x1F\x7F]/', $value) === 1) {

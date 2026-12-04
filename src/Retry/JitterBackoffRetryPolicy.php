@@ -8,6 +8,7 @@ use InvalidArgumentException;
 
 final readonly class JitterBackoffRetryPolicy implements RetryPolicy
 {
+    /** @throws \InvalidArgumentException */
     public function __construct(
         private int $maxAttempts,
         private int $baseDelayMs,
@@ -21,6 +22,8 @@ final readonly class JitterBackoffRetryPolicy implements RetryPolicy
         }
     }
 
+    /** @throws \InvalidArgumentException */
+    #[\Override]
     public function decide(RetryContext $context): RetryDecision
     {
         if ($context->attempt >= $this->maxAttempts) {

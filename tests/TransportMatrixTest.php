@@ -18,7 +18,15 @@ use Infocyph\TalkingBytes\Email\Transport\SendmailTransport;
 use Infocyph\TalkingBytes\Email\Transport\SpoolEmailTransport;
 use Infocyph\TalkingBytes\Resilience\RateLimiter;
 use Infocyph\TalkingBytes\Retry\FixedDelayRetryPolicy;
+use PHPUnit\Framework\Assert;
 
+require_once __DIR__ . '/Fixtures/filesystem.php';
+
+/**
+ * @throws \InvalidArgumentException
+ *
+ * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+ */
 function baselineEmail(): EmailMessage
 {
     return EmailMessage::new()
@@ -37,11 +45,11 @@ it('returns success metadata for null email transport', function (): void {
 });
 
 it('writes log email payload to configured directory', function (): void {
-    $directory = getcwd().'/tests/.tmp-log-'.bin2hex(random_bytes(4));
+    $directory = __DIR__.'/.tmp-log-'.bin2hex(random_bytes(4));
     $transport = new LogEmailTransport(new LogEmailConfig($directory, filenamePrefix: 'mail', dailyFiles: false));
 
     $result = $transport->send(baselineEmail());
-    $files = glob($directory.'/*') ?: [];
+    $files = talkingBytesFixtureGlob($directory.'/*');
 
     expect($result->successful)->toBeTrue();
     expect($files)->toHaveCount(1);
@@ -54,7 +62,7 @@ it('writes log email payload to configured directory', function (): void {
 });
 
 it('fails log transport when configured max message size is exceeded', function (): void {
-    $directory = getcwd().'/tests/.tmp-log-limit-'.bin2hex(random_bytes(4));
+    $directory = __DIR__.'/.tmp-log-limit-'.bin2hex(random_bytes(4));
     $transport = new LogEmailTransport(new LogEmailConfig($directory, dailyFiles: false, maxMessageBytes: 32));
 
     $result = $transport->send(baselineEmail()->text(str_repeat('x', 256)));
@@ -63,7 +71,7 @@ it('fails log transport when configured max message size is exceeded', function 
     expect($result->error)->toContain('exceeds configured limit');
 
     if (is_dir($directory)) {
-        foreach (glob($directory.'/*') ?: [] as $file) {
+        foreach (talkingBytesFixtureGlob($directory.'/*') as $file) {
             unlink($file);
         }
         rmdir($directory);
@@ -71,11 +79,11 @@ it('fails log transport when configured max message size is exceeded', function 
 });
 
 it('writes spool eml and metadata sidecar when enabled', function (): void {
-    $directory = getcwd().'/tests/.tmp-spool-'.bin2hex(random_bytes(4));
+    $directory = __DIR__.'/.tmp-spool-'.bin2hex(random_bytes(4));
     $transport = new SpoolEmailTransport(new SpoolConfig($directory, writeMetadata: true));
 
     $result = $transport->send(baselineEmail()->tag('batch', 'alpha'));
-    $files = glob($directory.'/*') ?: [];
+    $files = talkingBytesFixtureGlob($directory.'/*');
 
     expect($result->successful)->toBeTrue();
     expect($files)->toHaveCount(2);
@@ -89,7 +97,7 @@ it('writes spool eml and metadata sidecar when enabled', function (): void {
 });
 
 it('fails spool transport when configured max message size is exceeded', function (): void {
-    $directory = getcwd().'/tests/.tmp-spool-limit-'.bin2hex(random_bytes(4));
+    $directory = __DIR__.'/.tmp-spool-limit-'.bin2hex(random_bytes(4));
     $transport = new SpoolEmailTransport(new SpoolConfig($directory, writeMetadata: false, maxMessageBytes: 32));
 
     $result = $transport->send(baselineEmail()->text(str_repeat('x', 256)));
@@ -98,7 +106,7 @@ it('fails spool transport when configured max message size is exceeded', functio
     expect($result->error)->toContain('exceeds configured limit');
 
     if (is_dir($directory)) {
-        foreach (glob($directory.'/*') ?: [] as $file) {
+        foreach (talkingBytesFixtureGlob($directory.'/*') as $file) {
             unlink($file);
         }
         rmdir($directory);
@@ -110,13 +118,14 @@ it('builds sendmail command with envelope sender argument', function (): void {
     $reflection = new ReflectionMethod($transport, 'buildCommand');
     $command = $reflection->invoke($transport, baselineEmail()->returnPath('bounce@example.com'));
 
+    Assert::assertIsArray($command);
     expect($command[0])->toBe(PHP_BINARY);
     expect($command[1])->toBe('-v');
     expect($command[2])->toBe('-fbounce@example.com');
 });
 
 it('fails clearly when sendmail binary is not executable', function (): void {
-    $transport = new SendmailTransport(new SendmailConfig(getcwd().'/tests/not-a-binary', ['-t'], 1));
+    $transport = new SendmailTransport(new SendmailConfig(__DIR__.'/not-a-binary', ['-t'], 1));
     $result = $transport->send(baselineEmail());
 
     expect($result->successful)->toBeFalse();
@@ -130,6 +139,7 @@ it('retries failed transport result and succeeds on later attempt', function ():
     {
         public function __construct(private int &$attempts) {}
 
+        #[\Override]
         public function send(EmailMessage $message): CommunicationResult
         {
             unset($message);
@@ -153,6 +163,7 @@ it('retries failed transport result and succeeds on later attempt', function ():
 it('uses fallback transport and records attempted transports metadata', function (): void {
     $primary = new class implements EmailTransport
     {
+        #[\Override]
         public function send(EmailMessage $message): CommunicationResult
         {
             unset($message);
@@ -163,6 +174,7 @@ it('uses fallback transport and records attempted transports metadata', function
 
     $fallback = new class implements EmailTransport
     {
+        #[\Override]
         public function send(EmailMessage $message): CommunicationResult
         {
             unset($message);
@@ -181,6 +193,7 @@ it('uses fallback transport and records attempted transports metadata', function
 it('blocks when rate limited transport exceeds quota', function (): void {
     $inner = new class implements EmailTransport
     {
+        #[\Override]
         public function send(EmailMessage $message): CommunicationResult
         {
             unset($message);
@@ -197,13 +210,20 @@ it('blocks when rate limited transport exceeds quota', function (): void {
 });
 
 
+final class TalkingBytesFallbackCancellationState
+{
+    public bool $cancelled = false;
+    public int $fallback_calls = 0;
+}
+
 it('does not enter an email fallback after cancellation is requested', function (): void {
-    $state = (object) ['cancelled' => false, 'fallback_calls' => 0];
+    $state = new TalkingBytesFallbackCancellationState();
 
     $primary = new class($state) implements EmailTransport
     {
-        public function __construct(private object $state) {}
+        public function __construct(private TalkingBytesFallbackCancellationState $state) {}
 
+        #[\Override]
         public function send(EmailMessage $message): CommunicationResult
         {
             unset($message);
@@ -215,8 +235,9 @@ it('does not enter an email fallback after cancellation is requested', function 
 
     $fallback = new class($state) implements EmailTransport
     {
-        public function __construct(private object $state) {}
+        public function __construct(private TalkingBytesFallbackCancellationState $state) {}
 
+        #[\Override]
         public function send(EmailMessage $message): CommunicationResult
         {
             unset($message);
@@ -250,6 +271,7 @@ it('treats cancellation and deadline results as terminal for email fallbacks', f
             /** @param array<string, bool> $metadata */
             public function __construct(private array $metadata) {}
 
+            #[\Override]
             public function send(EmailMessage $message): CommunicationResult
             {
                 unset($message);
@@ -262,6 +284,7 @@ it('treats cancellation and deadline results as terminal for email fallbacks', f
         {
             public function __construct(private int &$calls) {}
 
+            #[\Override]
             public function send(EmailMessage $message): CommunicationResult
             {
                 unset($message);

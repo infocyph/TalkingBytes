@@ -25,6 +25,10 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
 
     /**
      * @param array<string, string> $methodMap Maps gRPC method path to stub method name.
+     *
+     * @throws InvalidArgumentException
+     *
+     * @throws \ReflectionException
      */
     public function __construct(
         private object $stubClient,
@@ -47,6 +51,14 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         $this->streamOpenArity = $streamOpenArity;
     }
 
+    /**
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
+    #[\Override]
     public function bidiStream(
         string $method,
         iterable $messages,
@@ -72,6 +84,14 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         }
     }
 
+    /**
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
+    #[\Override]
     public function clientStream(
         string $method,
         iterable $messages,
@@ -95,6 +115,14 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         }
     }
 
+    /**
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
+    #[\Override]
     public function invoke(
         string $method,
         mixed $message,
@@ -124,6 +152,14 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         }
     }
 
+    /**
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
+    #[\Override]
     public function serverStream(
         string $method,
         mixed $message,
@@ -166,6 +202,7 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         };
     }
 
+    /** @throws RuntimeException */
     private function assertNotCancelled(): void
     {
         if ($this->cancellation?->isRequested() === true) {
@@ -186,6 +223,7 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         }
     }
 
+    /** @throws RuntimeException */
     private function drainInboundStream(mixed $call, callable $onMessage): void
     {
         if (!is_object($call)) {
@@ -225,6 +263,7 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         throw new RuntimeException('Unsupported gRPC stream call object: expected responses() or read().');
     }
 
+    /** @throws InvalidArgumentException */
     private function extractHeaders(mixed $call): GrpcMetadata
     {
         if (!is_object($call)) {
@@ -269,6 +308,7 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         return is_int($code) ? $code : GrpcStatus::Unknown->value;
     }
 
+    /** @throws InvalidArgumentException */
     private function extractTrailers(mixed $call): GrpcMetadata
     {
         if (!is_object($call)) {
@@ -324,6 +364,11 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         return $metadata;
     }
 
+    /**
+     * @throws RuntimeException
+     *
+     * @throws InvalidArgumentException
+     */
     private function finalizeCall(mixed $call): NativeGrpcResult
     {
         if (!is_object($call) || !method_exists($call, 'wait')) {
@@ -355,6 +400,11 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         );
     }
 
+    /**
+     * @throws RuntimeException
+     *
+     * @throws InvalidArgumentException
+     */
     private function finalizeStreamingCall(mixed $call): NativeGrpcResult
     {
         if (!is_object($call) || !method_exists($call, 'getStatus')) {
@@ -371,6 +421,7 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         );
     }
 
+    /** @throws RuntimeException */
     private function finishClientWrites(mixed $call): void
     {
         if (!is_object($call)) {
@@ -388,6 +439,11 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         }
     }
 
+    /**
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     */
     private function invokeStreamOpen(string $method, GrpcMetadata $headers, ?float $deadlineSeconds): mixed
     {
         $methodName = $this->resolveMethodName($method);
@@ -410,6 +466,8 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
 
     /**
      * @param list<mixed> $args
+     *
+     * @throws RuntimeException
      */
     private function invokeStubMethod(string $methodName, array $args): mixed
     {
@@ -427,6 +485,10 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
     /**
      * @param array<array-key, mixed> $methodMap
      * @return array<string, string>
+     *
+     * @throws InvalidArgumentException
+     *
+     * @throws \ReflectionException
      */
     private function normalizeMethodMap(ReflectionObject $reflection, array $methodMap): array
     {
@@ -467,6 +529,7 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
         return $normalized;
     }
 
+    /** @throws InvalidArgumentException */
     private function resolveMethodName(string $method): string
     {
         $normalized = GrpcMethodGuard::normalize($method);
@@ -482,6 +545,8 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
 
     /**
      * @return array<string, mixed>
+     *
+     * @throws InvalidArgumentException
      */
     private function toNativeOptions(?float $deadlineSeconds): array
     {
@@ -494,6 +559,8 @@ final readonly class GeneratedStubGrpcInvoker implements NativeGrpcInvoker, Nati
 
     /**
      * @param iterable<mixed> $messages
+     *
+     * @throws RuntimeException
      */
     private function writeMessages(mixed $call, iterable $messages): void
     {

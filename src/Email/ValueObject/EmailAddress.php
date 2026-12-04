@@ -16,6 +16,11 @@ final readonly class EmailAddress
 
     public string $email;
 
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function __construct(
         string $email,
         public ?string $name = null,
@@ -28,6 +33,11 @@ final readonly class EmailAddress
         }
     }
 
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
+     */
     public static function fromMailbox(string $mailbox): self
     {
         HeaderValueGuard::assertNoCrlf($mailbox, 'Mailbox');
@@ -44,6 +54,7 @@ final readonly class EmailAddress
         return new self(trim($mailbox));
     }
 
+    /** @throws InvalidArgumentException */
     private function assertValidLocalPart(string $localPart, string $originalEmail): void
     {
         if (str_starts_with($localPart, '.') || str_ends_with($localPart, '.') || str_contains($localPart, '..')) {
@@ -59,11 +70,12 @@ final readonly class EmailAddress
             return;
         }
 
-        if (preg_match('/[\x00-\x1F\x7F\s<>]/u', $localPart) === 1) {
+        if (preg_match('/[\x00-\x1F\x7F\s<>]/u', $localPart) !== 0) {
             throw new InvalidArgumentException(sprintf('Invalid email address: %s', $originalEmail));
         }
     }
 
+    /** @throws InvalidArgumentException */
     private function normalizeAndValidateEmail(string $email): string
     {
         $parts = explode('@', $email);

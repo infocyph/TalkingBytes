@@ -83,3 +83,15 @@ non-consuming, including on oversized, unreadable, or parser-rejected input. A
 process crash can leave a claim file requiring operational recovery; this is
 at-least-once transport ownership, not an exactly-once application-processing
 guarantee.
+
+Filesystem trust boundary
+-------------------------
+
+Configure spool, processing, successful-delivery and failed-delivery directories
+as trusted local filesystem paths. Stream-wrapper paths, NUL bytes and unsafe
+publication filenames are rejected. Do not give untrusted processes write
+access to the configured directories or their parents. Source file identity
+checks and exclusive staging creation reduce accidental replacement and
+concurrent writer conflicts; they do not make attacker-controlled directory
+trees safe. Recover abandoned claim files only after confirming the owning
+worker is no longer active.

@@ -19,12 +19,17 @@ final class LogEmailTransport extends AbstractRawEmailTransport implements Email
         parent::__construct($rawEmailBuilder, $headerBuilder);
     }
 
+    /**
+     * @throws \LogicException
+     *
+     * @throws \Throwable
+     */
+    #[\Override]
     public function send(EmailMessage $message): CommunicationResult
     {
         $message = $message->prepare();
         $messageId = $this->headerBuilder->resolveMessageId($message);
         $path = '';
-        $sizeBytes = 0;
 
         $recipients = array_map(static fn($address): string => $address->email, $message->envelope()->recipients());
 
@@ -47,6 +52,7 @@ final class LogEmailTransport extends AbstractRawEmailTransport implements Email
         ]);
     }
 
+    /** @throws RuntimeException */
     private function resolvePath(): string
     {
         if (file_exists($this->config->directory) && !is_dir($this->config->directory)) {
@@ -68,7 +74,11 @@ final class LogEmailTransport extends AbstractRawEmailTransport implements Email
         return rtrim($this->config->directory, '/\\') . '/' . $this->config->filenamePrefix . '-' . $suffix . '.log';
     }
 
-    /** @param resource $stream */
+    /**
+     * @param resource $stream
+     *
+     * @throws RuntimeException
+     */
     private function writeChunk($stream, string $chunk): void
     {
         $remaining = $chunk;
@@ -81,6 +91,13 @@ final class LogEmailTransport extends AbstractRawEmailTransport implements Email
         }
     }
 
+    /**
+     * @throws RuntimeException
+     *
+     * @throws \LogicException
+     *
+     * @throws \Throwable
+     */
     private function writeLog(string $path, EmailMessage $message): int
     {
         $stream = fopen($path, 'ab');

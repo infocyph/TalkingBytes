@@ -9,6 +9,8 @@ use InvalidArgumentException;
 
 final class ResponseBodyCollector
 {
+    private readonly ResponseHeaderCollector $headers;
+
     private string $body = '';
 
     private ?string $error = null;
@@ -24,10 +26,12 @@ final class ResponseBodyCollector
 
     private ?string $tempPath;
 
+    /** @throws \InvalidArgumentException */
     public function __construct(
         private readonly HttpRequest $request,
-        private readonly ResponseHeaderCollector $headers = new ResponseHeaderCollector(),
+        ?ResponseHeaderCollector $headers = null,
     ) {
+        $this->headers = $headers ?? new ResponseHeaderCollector();
         $this->stream = null;
         $this->targetPath = null;
         $this->tempPath = null;
@@ -37,8 +41,10 @@ final class ResponseBodyCollector
     {
         if (!$this->finalized) {
             $this->finalized = true;
-            if (is_resource($this->stream)) {
-                fclose($this->stream);
+            $stream = $this->stream;
+            $this->stream = null;
+            if (is_resource($stream)) {
+                fclose($stream);
             }
         }
 
@@ -46,6 +52,7 @@ final class ResponseBodyCollector
         $this->cleanupTempFile();
     }
 
+    /** @throws \InvalidArgumentException */
     public function collect(string $chunk): int
     {
         if ($this->finalized) {
@@ -85,6 +92,7 @@ final class ResponseBodyCollector
         return $length;
     }
 
+    /** @throws \InvalidArgumentException */
     public function commit(): ?string
     {
         $error = $this->finalize();
@@ -116,6 +124,7 @@ final class ResponseBodyCollector
         return $this->error;
     }
 
+    /** @throws \InvalidArgumentException */
     public function finalize(): ?string
     {
         if ($this->finalized) {
@@ -139,8 +148,9 @@ final class ResponseBodyCollector
         if (!fflush($this->stream)) {
             $this->error = sprintf('Failed to flush streamed download file: %s', (string) $this->targetPath);
         }
-        fclose($this->stream);
+        $stream = $this->stream;
         $this->stream = null;
+        fclose($stream);
 
         if ($this->error !== null) {
             $this->cleanupTempFile();
@@ -170,6 +180,7 @@ final class ResponseBodyCollector
         return $statusCode !== null && $statusCode >= 300 && $statusCode < 400;
     }
 
+    /** @throws InvalidArgumentException */
     private function prepareStreamDownload(string $path): void
     {
         if (is_dir($path)) {

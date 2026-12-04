@@ -11,15 +11,21 @@ use Infocyph\Runwire\RuntimeCapabilities;
 use Infocyph\Runwire\RuntimeContext;
 use Infocyph\TalkingBytes\Core\Result\CommunicationResult;
 use Infocyph\TalkingBytes\Core\Support\CancellationSignal;
+use Infocyph\TalkingBytes\Core\Support\Sleeper;
 use Infocyph\TalkingBytes\Email\Config\SendmailConfig;
 use Infocyph\TalkingBytes\Email\Config\SpoolConfig;
 use Infocyph\TalkingBytes\Email\EmailMessage;
 use Infocyph\TalkingBytes\Email\EmailSenderFactory;
 use Infocyph\TalkingBytes\Email\Result\EmailSendResult;
+use Infocyph\TalkingBytes\Email\System\SendmailProcess;
 use Infocyph\TalkingBytes\Email\Transport\MailFunctionTransport;
 use Infocyph\TalkingBytes\Email\Transport\SendmailTransport;
 use Infocyph\TalkingBytes\Email\Transport\SpoolEmailTransport;
+use PHPUnit\Framework\Assert;
 
+require_once __DIR__ . '/Fixtures/filesystem.php';
+
+/** @throws \InvalidArgumentException */
 function sendmailRunwireContext(): RuntimeContext
 {
     return RuntimeContext::fromCapabilities(
@@ -147,7 +153,7 @@ it('streams large attachment payload to sendmail stdin path', function (): void 
     $transport = new SendmailTransport(new SendmailConfig($script, ['ok'], 2));
 
     $stream = fopen('php://temp', 'w+b');
-    expect($stream)->not->toBeFalse();
+    Assert::assertIsResource($stream);
     fwrite($stream, str_repeat('A', 1024 * 1024));
     rewind($stream);
 
@@ -166,7 +172,7 @@ it('streams large attachment payload to spool temp file path', function (): void
     $transport = new SpoolEmailTransport(new SpoolConfig($directory));
 
     $stream = fopen('php://temp', 'w+b');
-    expect($stream)->not->toBeFalse();
+    Assert::assertIsResource($stream);
     fwrite($stream, str_repeat('B', 1024 * 1024));
     rewind($stream);
 
@@ -177,7 +183,7 @@ it('streams large attachment payload to spool temp file path', function (): void
     expect($result->successful)->toBeTrue();
     expect(($result->metadata['size_bytes'] ?? 0))->toBeGreaterThan(1024 * 1024);
 
-    foreach (glob($directory.'/*') ?: [] as $path) {
+    foreach (talkingBytesFixtureGlob($directory.'/*') as $path) {
         if (is_file($path)) {
             unlink($path);
         }
@@ -236,7 +242,7 @@ function createSendmailTestScript(): string
     $dir = sys_get_temp_dir().'/talkingbytes-sendmail-'.bin2hex(random_bytes(6));
     mkdir($dir, 0775, true);
     register_shutdown_function(static function () use ($dir): void {
-        foreach (glob($dir.'/*') ?: [] as $file) {
+        foreach (talkingBytesFixtureGlob($dir.'/*') as $file) {
             if (is_file($file)) {
                 unlink($file);
             }
@@ -288,6 +294,7 @@ PHP
     return $script;
 }
 
+/** @throws \InvalidArgumentException */
 function testMessage(): EmailMessage
 {
     return EmailMessage::new()
@@ -316,4 +323,22 @@ it('passes all envelope recipients to sendmail without exposing bcc headers', fu
     $rawBuilder = new \Infocyph\TalkingBytes\Email\System\RawEmailBuilder();
     $raw = $rawBuilder->build($message->prepare());
     expect($raw->headers)->not->toContain('Bcc:');
+});
+
+it('reaps sendmail even when the injected termination wait throws', function (): void {
+    $waits = 0;
+    $sleeper = new Sleeper(static function (int $microseconds) use (&$waits): void {
+        unset($microseconds);
+        $waits++;
+
+        throw new InvalidArgumentException('Injected termination wait failure.');
+    });
+    $process = SendmailProcess::start([PHP_BINARY, '-r', 'usleep(5000000);'], 10, sleeper: $sleeper);
+    expect(fn() => $process->close())->toThrow(InvalidArgumentException::class, 'Injected termination wait failure.');
+    $process->close();
+    unset($process);
+
+    $abandoned = SendmailProcess::start([PHP_BINARY, '-r', 'usleep(5000000);'], 10, sleeper: $sleeper);
+    unset($abandoned);
+    expect($waits)->toBe(2);
 });

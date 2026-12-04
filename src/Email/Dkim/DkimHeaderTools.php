@@ -16,9 +16,9 @@ final class DkimHeaderTools
 
         foreach ($lines as $line) {
             if (($line[0] ?? '') === ' ' || ($line[0] ?? '') === "\t") {
-                $last = array_key_last($unfolded);
-                if ($last !== null) {
-                    $unfolded[$last] .= ' ' . ltrim($line);
+                $previous = array_pop($unfolded);
+                if ($previous !== null) {
+                    $unfolded[] = $previous . ' ' . ltrim($line);
                 }
 
                 continue;

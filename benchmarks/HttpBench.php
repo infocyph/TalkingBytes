@@ -19,11 +19,9 @@ use Infocyph\TalkingBytes\Http\HttpRequest;
 use Infocyph\TalkingBytes\Http\Support\HeaderBag;
 use Infocyph\TalkingBytes\Http\Support\QueryParams;
 use Infocyph\TalkingBytes\Http\Testing\FakeHttpTransport;
-use PhpBench\Attributes\BeforeMethods;
 use PhpBench\Attributes\Iterations;
 use PhpBench\Attributes\Revs;
 
-#[BeforeMethods('setUp')]
 final class HttpBench
 {
     private HttpClient $client;
@@ -41,15 +39,18 @@ final class HttpBench
 
     private HttpClientConfig $typedResolvedConfig;
 
-    public function setUp(): void
+    /** @throws \InvalidArgumentException */
+    public function __construct()
     {
         $middleware = new class implements HttpMiddleware {
+            #[\Override]
             public function handle(HttpRequest $request, Closure $next): CommunicationResult
             {
                 return $next($request);
             }
         };
         $transport = new class implements HttpTransport {
+            #[\Override]
             public function send(HttpRequest $request): CommunicationResult
             {
                 return CommunicationResult::success(response: $request);
@@ -109,6 +110,7 @@ final class HttpBench
             ->withApiKeyHeader('X-Api-Key', 'key-456');
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchApplyAuthenticators(): void
@@ -118,11 +120,12 @@ final class HttpBench
 
     #[Iterations(5)]
     #[Revs(1000)]
-    public function benchBuildUrl(): void
+    public function benchBuildUrl(): string
     {
-        $this->request->buildUrl();
+        return $this->request->buildUrl();
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(500)]
     public function benchCookieEnabledFakeSend(): void
@@ -130,6 +133,7 @@ final class HttpBench
         $this->cookieClient->send($this->request);
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchFakeTransportSend(): void
@@ -137,6 +141,7 @@ final class HttpBench
         $this->fakeClient->send($this->request);
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchHeaderBag(): void
@@ -144,6 +149,7 @@ final class HttpBench
         new HeaderBag(['Accept' => 'application/json', 'X-Trace' => ['one', 'two']]);
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchImmutableClientConstruction(): void
@@ -151,6 +157,7 @@ final class HttpBench
         HttpClient::using(new FakeHttpTransport());
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchMiddlewarePipeline(): void
@@ -158,6 +165,7 @@ final class HttpBench
         $this->client->send($this->request);
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchOrderedQueryParams(): void
@@ -165,6 +173,11 @@ final class HttpBench
         new QueryParams(['a' => [1, 2], 'active' => true]);
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchPrepareRequest(): void
@@ -172,6 +185,7 @@ final class HttpBench
         $this->request->prepareForTransport();
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(250)]
     public function benchResolvedFactoryConstruction(): void
@@ -179,6 +193,7 @@ final class HttpBench
         (new HttpClientFactory())->fromArray($this->resolvedConfig, new FakeHttpTransport());
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(250)]
     public function benchResolvedTypedFactoryConstruction(): void
@@ -190,6 +205,11 @@ final class HttpBench
         );
     }
 
+    /**
+     * @throws \LogicException
+     *
+     * @throws \RuntimeException
+     */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchRunwireBoundFactoryConstruction(): void
@@ -197,6 +217,13 @@ final class HttpBench
         (new HttpClientFactory())->withRunwire($this->runwireRuntime);
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \LogicException
+     *
+     * @throws \RuntimeException
+     */
     #[Iterations(5)]
     #[Revs(250)]
     public function benchRunwireBoundResolvedFactoryConstruction(): void
@@ -212,8 +239,8 @@ final class HttpBench
 
     #[Iterations(5)]
     #[Revs(1000)]
-    public function benchUnboundFactoryConstruction(): void
+    public function benchUnboundFactoryConstruction(): HttpClientFactory
     {
-        new HttpClientFactory();
+        return new HttpClientFactory();
     }
 }

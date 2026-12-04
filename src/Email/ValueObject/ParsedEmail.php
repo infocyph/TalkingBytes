@@ -79,7 +79,7 @@ final readonly class ParsedEmail
         $subject = strtolower($this->subjectOrEmpty());
         $bounceHints = ['delivery status notification', 'mail delivery failed', 'undelivered'];
 
-        return array_any($bounceHints, fn($hint) => str_contains($subject, (string) $hint));
+        return array_any($bounceHints, fn($hint) => str_contains($subject, $hint));
     }
 
     public function isReply(): bool

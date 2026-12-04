@@ -12,11 +12,14 @@ final readonly class InMemoryAttachmentContentResolver implements AttachmentCont
         private string $contents,
     ) {}
 
+    #[\Override]
     public function contents(): string
     {
         return $this->contents;
     }
 
+    /** @throws \RuntimeException */
+    #[\Override]
     public function streamTo(mixed $stream): void
     {
         if (!is_resource($stream)) {

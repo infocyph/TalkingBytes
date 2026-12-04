@@ -9,6 +9,7 @@ use InvalidArgumentException;
 
 final readonly class BearerTokenAuth implements AuthenticatorInterface
 {
+    /** @throws InvalidArgumentException */
     public function __construct(#[\SensitiveParameter] private string $token)
     {
         if (trim($this->token) === '') {
@@ -16,6 +17,8 @@ final readonly class BearerTokenAuth implements AuthenticatorInterface
         }
     }
 
+    /** @throws InvalidArgumentException */
+    #[\Override]
     public function apply(HttpRequest $request): HttpRequest
     {
         return $request->markSensitiveHeader('Authorization')->header('Authorization', 'Bearer ' . $this->token);

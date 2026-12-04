@@ -17,6 +17,7 @@ final class FakeGrpcCaller
     /** @var list<GrpcRequest> */
     private array $requests = [];
 
+    /** @throws LogicException */
     public function __invoke(GrpcRequest $request): GrpcResponse
     {
         $this->requests[] = $request;
@@ -40,11 +41,13 @@ final class FakeGrpcCaller
         return $this;
     }
 
+    /** @throws \InvalidArgumentException */
     public function pushOk(mixed $message = null): self
     {
         return $this->push(new GrpcResponse(GrpcStatus::Ok, $message));
     }
 
+    /** @throws \InvalidArgumentException */
     public function pushStatus(GrpcStatus $status, mixed $message = null): self
     {
         return $this->push(new GrpcResponse($status, $message));

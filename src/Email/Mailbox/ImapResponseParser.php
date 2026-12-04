@@ -20,15 +20,16 @@ final readonly class ImapResponseParser
     public function capabilities(ImapResponse $response): array
     {
         $capabilities = [];
+        $taggedPattern = '/^' . preg_quote($response->tag, '/') . '\s+OK\s+\[CAPABILITY\s+([^\]]+)\](?:\s|$)/i';
 
         foreach ($response->lines as $line) {
-            if (preg_match('/^\*\s+CAPABILITY\s+(.+)$/i', $line, $matches) !== 1) {
+            if (preg_match('/^\*\s+CAPABILITY\s+(.+)$/i', $line, $matches) !== 1
+                && preg_match($taggedPattern, $line, $matches) !== 1) {
                 continue;
             }
 
-            foreach (preg_split('/\s+/', trim($matches[1])) ?: [] as $capability) {
-                $capabilities[] = strtoupper($capability);
-            }
+            $tokens = preg_split('/\s+/', strtoupper(trim($matches[1])), -1, PREG_SPLIT_NO_EMPTY);
+            $capabilities = $tokens === false ? [] : $tokens;
         }
 
         return array_values(array_unique($capabilities));
@@ -57,8 +58,8 @@ final readonly class ImapResponseParser
             }
 
             if (($line[0] === ' ' || $line[0] === "\t") && $currentName !== null) {
-                $lastIndex = array_key_last($headers[$currentName]);
-                $headers[$currentName][$lastIndex] .= ' ' . trim($line);
+                $previous = array_pop($headers[$currentName]);
+                $headers[$currentName][] = $previous . ' ' . trim($line);
 
                 continue;
             }
@@ -67,7 +68,7 @@ final readonly class ImapResponseParser
                 continue;
             }
 
-            [$name, $value] = explode(':', $line, 2);
+            [$name, $value] = array_pad(explode(':', $line, 2), 2, '');
             $currentName = strtolower(trim($name));
             $headers[$currentName] ??= [];
             $headers[$currentName][] = trim($value);
@@ -135,6 +136,7 @@ final readonly class ImapResponseParser
         return '';
     }
 
+    /** @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException */
     public function parseEnvelopeSummary(ImapResponse $response, int $uid): MailboxMessageRef
     {
         $fetchMeta = $this->parseFetchMeta($response);

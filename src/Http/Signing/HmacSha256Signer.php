@@ -8,6 +8,7 @@ use InvalidArgumentException;
 
 final readonly class HmacSha256Signer implements RequestSigner
 {
+    /** @throws \InvalidArgumentException */
     public function __construct(#[\SensitiveParameter] private string $secret)
     {
         if ($this->secret === '') {
@@ -15,6 +16,7 @@ final readonly class HmacSha256Signer implements RequestSigner
         }
     }
 
+    #[\Override]
     public function sign(string $payload): string
     {
         return hash_hmac('sha256', $payload, $this->secret);

@@ -27,6 +27,14 @@ use Infocyph\TalkingBytes\Webhook\Replay\InMemoryWebhookReplayStore;
 use Infocyph\TalkingBytes\Webhook\Support\WebhookHeaders;
 use Infocyph\TalkingBytes\Webhook\Webhook;
 use Infocyph\TalkingBytes\Webhook\WebhookMessage;
+use PHPUnit\Framework\Assert;
+
+function requireResolvedRequest(?HttpRequest $request): HttpRequest
+{
+    Assert::assertNotNull($request);
+
+    return $request;
+}
 
 it('builds resolved http protocol composition without host-side middleware construction', function (): void {
     $transport = new FakeHttpTransport();
@@ -130,7 +138,10 @@ it('reuses prevalidated typed HTTP config without losing resolved protocol compo
     $client->send(HttpRequest::post('https://example.test/orders')->json(['id' => 7]));
     $client->get('https://example.test/orders/7');
 
-    [$first, $second] = $transport->sentRequests();
+    $requests = $transport->sentRequests();
+    Assert::assertCount(2, $requests);
+    $first = requireResolvedRequest(array_shift($requests));
+    $second = requireResolvedRequest(array_shift($requests));
 
     expect($client->hasRetryMiddleware())->toBeTrue()
         ->and($first->options->timeoutSeconds)->toBe(7)
@@ -144,7 +155,12 @@ it('reuses prevalidated typed HTTP config without losing resolved protocol compo
 
     $reflection = new ReflectionClass($client);
     $middleware = $reflection->getProperty('middlewares')->getValue($client);
-    $types = array_map(static fn(object $item): string => $item::class, $middleware);
+    Assert::assertIsArray($middleware);
+    $types = [];
+    foreach ($middleware as $item) {
+        Assert::assertIsObject($item);
+        $types[] = $item::class;
+    }
 
     expect($types)
         ->toContain(Infocyph\TalkingBytes\Http\Middleware\RetryMiddleware::class)
@@ -164,7 +180,7 @@ it('parses email limits and composes resolved sender transport decorators', func
         'private_key_bits' => 2048,
         'private_key_type' => OPENSSL_KEYTYPE_RSA,
     ]);
-    expect($key)->not->toBeFalse();
+    Assert::assertInstanceOf(OpenSSLAsymmetricKey::class, $key);
 
     $privateKey = '';
     expect(openssl_pkey_export($key, $privateKey))->toBeTrue();
@@ -237,6 +253,10 @@ it('builds grpc retry and generated stub clients from resolved protocol config',
     );
 
     $stub = new class {
+        /**
+         * @param array<string, list<string>> $metadata
+         * @param array<string, mixed> $options
+         */
         public function Ping(mixed $message, array $metadata = [], array $options = []): object
         {
             unset($metadata, $options);
@@ -244,6 +264,7 @@ it('builds grpc retry and generated stub clients from resolved protocol config',
             return new class($message) {
                 public function __construct(private readonly mixed $message) {}
 
+                /** @return array{array{echo: mixed}, array{code: int}} */
                 public function wait(): array
                 {
                     return [['echo' => $this->message], ['code' => 0]];
@@ -255,10 +276,11 @@ it('builds grpc retry and generated stub clients from resolved protocol config',
     $generated = GrpcClient::usingGeneratedStub($stub);
     $generatedResult = $generated->send(new GrpcRequest('/example.PingService/Ping', ['ping' => true]));
 
+    Assert::assertInstanceOf(GrpcResponse::class, $generatedResult->response);
     expect($result->successful)->toBeTrue()
         ->and($attempts)->toBe(2)
         ->and($generatedResult->successful)->toBeTrue()
-        ->and($generatedResult->response->message['echo']['ping'] ?? false)->toBeTrue();
+        ->and($generatedResult->response->message)->toBe(['echo' => ['ping' => true]]);
 });
 
 it('builds webhook signing retry and replay-aware receiver policies from resolved config', function (): void {
@@ -333,6 +355,7 @@ it('propagates the injected clock to resolved http resilience owners', function 
 
     expect($client->get('https://example.test/one')->successful)->toBeTrue();
     $now += 1.0;
+    Assert::assertSame($now, $clock->monotonic());
     expect($client->get('https://example.test/two')->successful)->toBeTrue();
 
     $sequence = new SequenceHttpTransport([
@@ -352,6 +375,7 @@ it('propagates the injected clock to resolved http resilience owners', function 
         ->toThrow(RuntimeException::class, 'Circuit breaker is open');
 
     $now += 2.0;
+    Assert::assertSame($now, $clock->monotonic());
     expect($breaker->get('https://example.test/recovered')->successful)->toBeTrue();
 });
 
@@ -382,6 +406,7 @@ it('propagates injected sleepers through resolved http email and grpc retries', 
     $emailTransport = new class($emailAttempts) implements EmailTransport {
         public function __construct(private int &$attempts) {}
 
+        #[\Override]
         public function send(EmailMessage $message): CommunicationResult
         {
             unset($message);
@@ -455,6 +480,7 @@ it('propagates the injected clock to resolved email rate limiting', function ():
 
     expect($emailer->send($message)->successful)->toBeTrue();
     $now += 1.0;
+    Assert::assertSame($now, $clock->monotonic());
     expect($emailer->send($message)->successful)->toBeTrue();
 });
 

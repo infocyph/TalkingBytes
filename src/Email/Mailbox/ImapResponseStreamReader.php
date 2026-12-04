@@ -15,6 +15,10 @@ final class ImapResponseStreamReader
     /**
      * @param resource $socket
      * @param callable():string $readLine
+     *
+     * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
      */
     public static function idleLine(
         mixed $socket,
@@ -46,6 +50,8 @@ final class ImapResponseStreamReader
      * @param callable():string $readLine
      * @param callable(int):string $readLiteral
      * @param callable(string):?int $literalSize
+     *
+     * @throws MailboxProtocolException
      */
     public static function read(
         string $tag,

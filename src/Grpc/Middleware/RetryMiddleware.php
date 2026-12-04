@@ -31,6 +31,8 @@ final readonly class RetryMiddleware implements GrpcMiddleware
         $this->sleeper = $sleeper ?? Sleeper::system();
     }
 
+    /** @throws \InvalidArgumentException */
+    #[\Override]
     public function handle(GrpcRequest $request, Closure $next): CommunicationResult
     {
         if (!$request->retrySafe()) {
@@ -90,15 +92,17 @@ final readonly class RetryMiddleware implements GrpcMiddleware
         );
     }
 
+    /** @throws \InvalidArgumentException */
     private function delayFitsDeadline(GrpcRequest $request, float $startedAt, int $delayMs): bool
     {
         if ($request->deadlineSeconds === null) {
             return true;
         }
 
-        return ($this->clock->monotonic() - $startedAt) + ($delayMs / 1000) < $request->deadlineSeconds;
+        return ($this->clock->monotonic() - $startedAt) + ((float) $delayMs / 1000.0) < $request->deadlineSeconds;
     }
 
+    /** @throws \InvalidArgumentException */
     private function retryWaitFailure(
         GrpcRequest $request,
         float $startedAt,
@@ -115,6 +119,7 @@ final readonly class RetryMiddleware implements GrpcMiddleware
         return null;
     }
 
+    /** @throws \InvalidArgumentException */
     private function waitBeforeRetry(int $delayMs): bool
     {
         if ($this->cancellation === null) {
@@ -126,6 +131,7 @@ final readonly class RetryMiddleware implements GrpcMiddleware
         return $this->sleeper->millisecondsInterruptibly($delayMs, $this->cancellation);
     }
 
+    /** @throws \InvalidArgumentException */
     private function withRemainingDeadline(GrpcRequest $request, float $startedAt): ?GrpcRequest
     {
         if ($request->deadlineSeconds === null) {

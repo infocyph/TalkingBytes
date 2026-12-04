@@ -20,10 +20,13 @@ final readonly class SendmailTransport implements EmailTransport
 {
     private Clock $clock;
 
+    private SendmailConfig $config;
+
     private Sleeper $sleeper;
 
+    /** @throws \InvalidArgumentException */
     public function __construct(
-        private SendmailConfig $config = new SendmailConfig(),
+        ?SendmailConfig $config = null,
         private RawEmailBuilder $rawEmailBuilder = new RawEmailBuilder(),
         private EmailHeaderBuilder $headerBuilder = new EmailHeaderBuilder(),
         private ?CancellationSignal $cancellation = null,
@@ -31,10 +34,17 @@ final readonly class SendmailTransport implements EmailTransport
         ?Sleeper $sleeper = null,
         private ?OperationDeadline $operationDeadline = null,
     ) {
+        $this->config = $config ?? new SendmailConfig();
         $this->clock = $clock ?? Clock::system();
         $this->sleeper = $sleeper ?? Sleeper::system();
     }
 
+    /**
+     * @throws \LogicException
+     *
+     * @throws \Throwable
+     */
+    #[\Override]
     public function send(EmailMessage $message): CommunicationResult
     {
         $message = $message->prepare();
@@ -84,6 +94,13 @@ final readonly class SendmailTransport implements EmailTransport
         return $command;
     }
 
+    /**
+     * @throws RuntimeException
+     *
+     * @throws \LogicException
+     *
+     * @throws \Throwable
+     */
     private function executeSendmail(EmailMessage $message): int
     {
         $process = SendmailProcess::start(

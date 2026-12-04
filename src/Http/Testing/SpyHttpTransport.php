@@ -17,6 +17,7 @@ final class SpyHttpTransport implements HttpTransport
 
     public function __construct(private readonly HttpTransport $inner) {}
 
+    #[\Override]
     public function send(HttpRequest $request): CommunicationResult
     {
         $this->sentRequests[] = $request;

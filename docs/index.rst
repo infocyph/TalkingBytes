@@ -41,6 +41,8 @@ It provides:
    extensions
    naming
    release-checklist
+   upgrade-from-2.3.1
    release-notes-2.2
    release-notes-2.3
    release-notes-2.3.1
+   release-notes-2.4

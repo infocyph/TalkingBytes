@@ -78,13 +78,25 @@ final readonly class SustainedHttpPerformance
 
     private const float WARMUP_SECONDS = 1.0;
 
-    public function __construct(
-        private string $serverScript,
-        private string $mode,
-        private string $revision,
-    ) {}
+    public function __construct(private string $mode, private string $revision) {}
 
-    /** @return PerformanceReport */
+    /**
+     * @return PerformanceReport
+     *
+     * @throws \RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \LogicException
+     *
+     * @throws \Infocyph\Runwire\Coroutine\Exception\CoroutineOverflowException
+     *
+     * @throws \OverflowException
+     *
+     * @throws \Infocyph\Runwire\Coroutine\Exception\CoroutineDeadlockException
+     *
+     * @throws \Throwable
+     */
     public function run(): array
     {
         /** @var list<LevelResult> $levels */
@@ -105,17 +117,23 @@ final readonly class SustainedHttpPerformance
     }
 
     /**
-     * @param array<array-key, mixed> $usage
+     * @param array<array-key, mixed>|false $usage
+     *
+     * @throws \RuntimeException
      */
-    private static function cpuSeconds(array $usage): float
+    private static function cpuSeconds(array|false $usage): float
     {
+        if ($usage === false) {
+            throw new RuntimeException('Unable to read process resource usage.');
+        }
+
         $userSeconds = self::usageInt($usage, 'ru_utime.tv_sec');
         $systemSeconds = self::usageInt($usage, 'ru_stime.tv_sec');
         $userMicroseconds = self::usageInt($usage, 'ru_utime.tv_usec');
         $systemMicroseconds = self::usageInt($usage, 'ru_stime.tv_usec');
 
-        return ($userSeconds + $systemSeconds)
-            + (($userMicroseconds + $systemMicroseconds) / 1_000_000);
+        return (float) ($userSeconds + $systemSeconds)
+            + ((float) ($userMicroseconds + $systemMicroseconds) / 1_000_000.0);
     }
 
     /**
@@ -128,13 +146,15 @@ final readonly class SustainedHttpPerformance
         }
 
         sort($values, SORT_NUMERIC);
-        $index = (int) ceil(($percentile / 100) * count($values)) - 1;
+        $index = (int) ceil(((float) $percentile / 100.0) * (float) count($values)) - 1;
 
         return (float) $values[max(0, min(count($values) - 1, $index))];
     }
 
     /**
      * @param array<array-key, mixed> $usage
+     *
+     * @throws \RuntimeException
      */
     private static function usageInt(array $usage, string $key): int
     {
@@ -146,25 +166,27 @@ final readonly class SustainedHttpPerformance
         return $value;
     }
 
-    /** @return TrialResult */
+    /**
+     * @return TrialResult
+     *
+     * @throws \RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
     private function executePoolTrial(RequestPool $pool, int $port, int $concurrency): array
     {
         $warmup = $this->executeWindow($pool, $port, $concurrency, self::WARMUP_SECONDS, false);
 
         $resourcesBefore = count(get_resources());
         $usageBefore = getrusage();
-        if ($usageBefore === false) {
-            throw new RuntimeException('Unable to read process resource usage before sustained HTTP trial.');
-        }
 
         $startedAt = hrtime(true);
         $steady = $this->executeWindow($pool, $port, $concurrency, self::STEADY_STATE_SECONDS, true);
-        $elapsedSeconds = (hrtime(true) - $startedAt) / 1_000_000_000;
+        $elapsedSeconds = (float) (hrtime(true) - $startedAt) / 1_000_000_000.0;
 
         $usageAfter = getrusage();
-        if ($usageAfter === false) {
-            throw new RuntimeException('Unable to read process resource usage after sustained HTTP trial.');
-        }
 
         $resourcesAfter = count(get_resources());
         $cpuSeconds = self::cpuSeconds($usageAfter) - self::cpuSeconds($usageBefore);
@@ -177,17 +199,33 @@ final readonly class SustainedHttpPerformance
             'warmup_timeouts' => $warmup['timeouts'],
             'elapsed_seconds' => $elapsedSeconds,
             'rpm' => $elapsedSeconds > 0.0
-                ? $successfulRequests / $elapsedSeconds * 60
+                ? (float) $successfulRequests / $elapsedSeconds * 60.0
                 : 0.0,
             'cpu_percent' => $elapsedSeconds > 0.0
-                ? ($cpuSeconds / $elapsedSeconds) * 100
+                ? ($cpuSeconds / $elapsedSeconds) * 100.0
                 : 0.0,
             'memory_bytes' => memory_get_peak_usage(true),
             'resource_delta' => $resourcesAfter - $resourcesBefore,
         ];
     }
 
-    /** @return TrialResult */
+    /**
+     * @return TrialResult
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \LogicException
+     *
+     * @throws \Infocyph\Runwire\Coroutine\Exception\CoroutineOverflowException
+     *
+     * @throws \OverflowException
+     *
+     * @throws \Infocyph\Runwire\Coroutine\Exception\CoroutineDeadlockException
+     *
+     * @throws \RuntimeException
+     *
+     * @throws \Throwable
+     */
     private function executeTrial(int $port, int $concurrency): array
     {
         if ($this->mode === 'unbound') {
@@ -215,22 +253,22 @@ final readonly class SustainedHttpPerformance
             concurrent: true,
         );
 
-        $result = new CoroutineRuntime()->run(
+        return new CoroutineRuntime()->run(
             fn(CoroutineScope $scope): array => $this->executePoolTrial(
                 HttpClient::multi($concurrency)->withRunwire($runtime, scope: $scope),
                 $port,
                 $concurrency,
             ),
         );
-        if (!is_array($result)) {
-            throw new RuntimeException('Runwire sustained HTTP trial returned an invalid result.');
-        }
-
-        /** @var TrialResult $result */
-        return $result;
     }
 
-    /** @return WindowResult */
+    /**
+     * @return WindowResult
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
     private function executeWindow(
         RequestPool $pool,
         int $port,
@@ -246,7 +284,7 @@ final readonly class SustainedHttpPerformance
         $requestNumber = 0;
         $maxResourceCount = count(get_resources());
         $batchSize = max(1, $concurrency * self::BATCH_MULTIPLIER);
-        $deadline = hrtime(true) + (int) round($durationSeconds * 1_000_000_000);
+        $deadline = hrtime(true) + (int) round($durationSeconds * 1_000_000_000.0);
 
         do {
             $requests = [];
@@ -289,7 +327,23 @@ final readonly class SustainedHttpPerformance
         ];
     }
 
-    /** @return LevelResult */
+    /**
+     * @return LevelResult
+     *
+     * @throws \RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \LogicException
+     *
+     * @throws \Infocyph\Runwire\Coroutine\Exception\CoroutineOverflowException
+     *
+     * @throws \OverflowException
+     *
+     * @throws \Infocyph\Runwire\Coroutine\Exception\CoroutineDeadlockException
+     *
+     * @throws \Throwable
+     */
     private function runConcurrency(int $concurrency): array
     {
         /** @var list<TrialResult> $trials */
@@ -298,7 +352,7 @@ final readonly class SustainedHttpPerformance
         $batchLatencies = [];
 
         for ($trial = 0; $trial < self::TRIALS; $trial++) {
-            $result = $this->runTrial($trial, $concurrency);
+            $result = $this->runTrial($concurrency);
             $trials[] = $result;
             array_push($batchLatencies, ...$result['batch_latency_ms']);
         }
@@ -331,10 +385,26 @@ final readonly class SustainedHttpPerformance
         ];
     }
 
-    /** @return TrialResult */
-    private function runTrial(int $trial, int $concurrency): array
+    /**
+     * @return TrialResult
+     *
+     * @throws \RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \LogicException
+     *
+     * @throws \Infocyph\Runwire\Coroutine\Exception\CoroutineOverflowException
+     *
+     * @throws \OverflowException
+     *
+     * @throws \Infocyph\Runwire\Coroutine\Exception\CoroutineDeadlockException
+     *
+     * @throws \Throwable
+     */
+    private function runTrial(int $concurrency): array
     {
-        [$process, $pipes, $port, $readyPath] = $this->startServer($trial, $concurrency);
+        [$process, $pipes, $port, $readyPath] = $this->startServer();
 
         try {
             return $this->executeTrial($port, $concurrency);
@@ -345,27 +415,23 @@ final readonly class SustainedHttpPerformance
 
     /**
      * @return array{0:resource,1:array<int, resource>,2:int,3:string}
+     *
+     * @throws \RuntimeException
      */
-    private function startServer(int $trial, int $concurrency): array
+    private function startServer(): array
     {
-        $readyPath = sprintf(
-            '%s/tb-throughput-%d-%d-%d.json',
-            sys_get_temp_dir(),
-            getmypid(),
-            $concurrency,
-            $trial,
-        );
-        if (is_file($readyPath)) {
-            unlink($readyPath);
+        $directory = sys_get_temp_dir() . '/tb-throughput-' . bin2hex(random_bytes(12));
+        if (!mkdir($directory, 0700)) {
+            throw new RuntimeException('Unable to create sustained HTTP server directory.');
         }
+        $readyPath = $directory . '/ready.json';
 
         $process = proc_open(
             [
                 PHP_BINARY,
-                $this->serverScript,
+                __DIR__ . '/server.php',
                 '0',
                 (string) self::DELAY_MICROSECONDS,
-                $readyPath,
             ],
             [
                 0 => ['pipe', 'r'],
@@ -373,8 +439,11 @@ final readonly class SustainedHttpPerformance
                 2 => ['pipe', 'w'],
             ],
             $pipes,
+            $directory,
         );
         if (!is_resource($process)) {
+            rmdir($directory);
+
             throw new RuntimeException('Unable to start sustained HTTP performance server.');
         }
 
@@ -422,6 +491,7 @@ final readonly class SustainedHttpPerformance
                 unlink($path);
             }
         }
+        rmdir(dirname($readyPath));
     }
 
     /** @param resource $process */
@@ -445,21 +515,26 @@ final readonly class SustainedHttpPerformance
     }
 }
 
-$autoloadPath = $argv[1] ?? '';
-$serverScript = $argv[2] ?? '';
-$outputPath = $argv[3] ?? '';
-$mode = $argv[4] ?? '';
-$revision = $argv[5] ?? '';
-
-if ($autoloadPath === '' || $serverScript === '' || $outputPath === '' || $revision === '') {
-    throw new InvalidArgumentException(
-        'Usage: php http-sustained-performance.php <autoload> <server> <output> <mode> <revision>',
-    );
+$outputPath = match ($argv[1] ?? '') {
+    'baseline' => __DIR__ . '/../../build/sustained-performance/baseline.json',
+    'candidate-unbound' => __DIR__ . '/../../build/sustained-performance/candidate-unbound.json',
+    'candidate-runwire' => __DIR__ . '/../../build/sustained-performance/candidate-runwire.json',
+    'baseline-confirm' => __DIR__ . '/../../build/sustained-performance/baseline-confirm.json',
+    'candidate-unbound-confirm' => __DIR__ . '/../../build/sustained-performance/candidate-unbound-confirm.json',
+    'candidate-runwire-confirm' => __DIR__ . '/../../build/sustained-performance/candidate-runwire-confirm.json',
+    default => throw new InvalidArgumentException('Unknown sustained HTTP report.'),
+};
+$mode = match ($argv[2] ?? '') {
+    'unbound' => 'unbound',
+    'runwire' => 'runwire',
+    default => throw new InvalidArgumentException('Unknown sustained HTTP mode.'),
+};
+$revision = $argv[3] ?? '';
+if (preg_match('/^[0-9a-f]{40}$/D', $revision) !== 1) {
+    throw new InvalidArgumentException('Expected a full compared Git revision.');
 }
 
-require $autoloadPath;
-
-$report = new SustainedHttpPerformance($serverScript, $mode, $revision)->run();
+$report = new SustainedHttpPerformance($mode, $revision)->run();
 file_put_contents(
     $outputPath,
     json_encode($report, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . PHP_EOL,
@@ -468,7 +543,7 @@ file_put_contents(
 foreach ($report['levels'] as $level) {
     printf(
         "%s %s c=%d: %.2f RPM, p95 %.2f ms, errors %d, timeouts %d\n",
-        $revision,
+        htmlspecialchars($revision, ENT_QUOTES, 'UTF-8'),
         $mode,
         $level['concurrency'],
         $level['median_rpm'],

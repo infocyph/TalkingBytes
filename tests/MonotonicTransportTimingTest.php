@@ -90,6 +90,8 @@ it('preserves the injected monotonic clock across gRPC immutable streaming graph
     );
 
     $invoker = new class implements NativeGrpcInvoker, NativeGrpcStreamingInvoker {
+        /** @throws \InvalidArgumentException */
+        #[\Override]
         public function invoke(
             string $method,
             mixed $message,
@@ -101,6 +103,8 @@ it('preserves the injected monotonic clock across gRPC immutable streaming graph
             return new NativeGrpcResult(GrpcStatus::Ok->value, $message);
         }
 
+        /** @throws \InvalidArgumentException */
+        #[\Override]
         public function bidiStream(
             string $method,
             iterable $messages,
@@ -117,6 +121,8 @@ it('preserves the injected monotonic clock across gRPC immutable streaming graph
             return new NativeGrpcResult(GrpcStatus::Ok->value);
         }
 
+        /** @throws \InvalidArgumentException */
+        #[\Override]
         public function clientStream(
             string $method,
             iterable $messages,
@@ -132,6 +138,8 @@ it('preserves the injected monotonic clock across gRPC immutable streaming graph
             return new NativeGrpcResult(GrpcStatus::Ok->value);
         }
 
+        /** @throws \InvalidArgumentException */
+        #[\Override]
         public function serverStream(
             string $method,
             mixed $message,

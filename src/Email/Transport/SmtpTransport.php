@@ -46,6 +46,12 @@ final readonly class SmtpTransport implements EmailTransport
         $this->io = new SmtpIoRuntime($cancellation, $operationDeadline, $streamWaiter);
     }
 
+    /**
+     * @throws \LogicException
+     *
+     * @throws \Throwable
+     */
+    #[\Override]
     public function send(EmailMessage $message): CommunicationResult
     {
         $message = $message->prepare();
@@ -145,6 +151,10 @@ final readonly class SmtpTransport implements EmailTransport
 
     /**
      * @param resource $connection
+     *
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
      */
     private function applyReadDeadline(mixed $connection, OperationDeadline $deadline): void
     {
@@ -160,6 +170,7 @@ final readonly class SmtpTransport implements EmailTransport
         );
     }
 
+    /** @throws RuntimeException */
     private function assertSizeWithinLimit(SmtpCapabilities $capabilities, int $messageSizeBytes): ?int
     {
         $sizeLimit = $capabilities->sizeLimit();
@@ -175,6 +186,10 @@ final readonly class SmtpTransport implements EmailTransport
     /**
      * @param resource $connection
      * @param list<string> $transcript
+     *
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
      */
     private function authenticate($connection, SmtpCapabilities $capabilities, array &$transcript): ?string
     {
@@ -213,6 +228,8 @@ final readonly class SmtpTransport implements EmailTransport
      * @param array<string, mixed> $metadata
      * @param list<string> $transcript
      * @return array<string, mixed>
+     *
+     * @throws \InvalidArgumentException
      */
     private function buildRuntimeMetadata(
         ?string $messageId,
@@ -229,7 +246,7 @@ final readonly class SmtpTransport implements EmailTransport
             'smtp_port' => $this->config->port,
             'security' => $this->config->security->value,
             'ehlo_capabilities' => array_keys($capabilities->values),
-            'duration_ms' => (int) round(($this->clock->monotonic() - $startedAt) * 1000),
+            'duration_ms' => (int) round(($this->clock->monotonic() - $startedAt) * 1000.0),
             'message_id' => $messageId,
             'auth_mechanism' => $authMechanism,
             'server_greeting' => $serverGreeting !== null ? trim($serverGreeting) : null,
@@ -242,6 +259,7 @@ final readonly class SmtpTransport implements EmailTransport
         return array_merge($base, $metadata);
     }
 
+    /** @throws \InvalidArgumentException */
     private function commandDeadline(): OperationDeadline
     {
         $deadline = OperationDeadline::after((float) $this->config->timeoutSeconds, $this->clock);
@@ -251,6 +269,10 @@ final readonly class SmtpTransport implements EmailTransport
 
     /**
      * @param resource $connection
+     *
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
      */
     private function enableTls(mixed $connection): void
     {
@@ -281,6 +303,10 @@ final readonly class SmtpTransport implements EmailTransport
      * @param list<int> $expectedCodes
      * @param list<string> $transcript
      * @return array{0:int,1:string,2:list<string>}
+     *
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
      */
     private function expect($connection, array $expectedCodes, string $stage, array &$transcript = []): array
     {
@@ -318,6 +344,10 @@ final readonly class SmtpTransport implements EmailTransport
     /**
      * @param resource $connection
      * @param list<string> $transcript
+     *
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
      */
     private function initializeSession($connection, array &$transcript): SmtpCapabilities
     {
@@ -355,6 +385,10 @@ final readonly class SmtpTransport implements EmailTransport
 
     /**
      * @return resource
+     *
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
      */
     private function openConnection()
     {
@@ -408,6 +442,10 @@ final readonly class SmtpTransport implements EmailTransport
      * @param resource $connection
      * @param list<string> $transcript
      * @return array{0:int,1:string,2:list<string>}
+     *
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
      */
     private function readResponse($connection, array &$transcript = []): array
     {
@@ -449,6 +487,10 @@ final readonly class SmtpTransport implements EmailTransport
 
     /**
      * @param resource $connection
+     *
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
      */
     private function readResponseLine($connection, OperationDeadline $deadline): string
     {
@@ -508,6 +550,7 @@ final readonly class SmtpTransport implements EmailTransport
         return $this->config->security === SmtpSecurity::StartTlsRequired;
     }
 
+    /** @throws RuntimeException */
     private function resolveAuthMechanism(SmtpCapabilities $capabilities): SmtpAuthMechanism
     {
         if ($this->config->authMechanism !== SmtpAuthMechanism::Auto) {
@@ -536,6 +579,10 @@ final readonly class SmtpTransport implements EmailTransport
      * @param resource $connection
      * @param resource $messageStream
      * @param list<string> $transcript
+     *
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
      */
     private function sendEmailData(
         $connection,
@@ -643,6 +690,10 @@ final readonly class SmtpTransport implements EmailTransport
     /**
      * @param resource $connection
      * @param list<string> $transcript
+     *
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
      */
     private function sendMailFrom(
         $connection,
@@ -674,6 +725,10 @@ final readonly class SmtpTransport implements EmailTransport
      * @param resource $connection
      * @param list<string> $transcript
      * @return array{accepted:list<string>,rejected:array<string,string>,results:list<EmailRecipientResult>}
+     *
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
      */
     private function sendMailFromAndRecipientsPipelined(
         $connection,
@@ -743,6 +798,10 @@ final readonly class SmtpTransport implements EmailTransport
      * @param resource $connection
      * @param list<string> $transcript
      * @return array{accepted:list<string>,rejected:array<string,string>,results:list<EmailRecipientResult>}
+     *
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
      */
     private function sendRecipients(
         $connection,
@@ -812,6 +871,10 @@ final readonly class SmtpTransport implements EmailTransport
     /**
      * @param resource $connection
      * @param list<string> $transcript
+     *
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
      */
     private function write($connection, string $data, array &$transcript = [], bool $sensitive = false, bool $dataPayload = false): void
     {
@@ -823,6 +886,10 @@ final readonly class SmtpTransport implements EmailTransport
      * @param resource $connection
      * @param resource $messageStream
      * @param list<string> $transcript
+     *
+     * @throws \RuntimeException
+     *
+     * @throws \InvalidArgumentException
      */
     private function writeDataPayloadFromStream($connection, $messageStream, int $messageSizeBytes, array &$transcript): void
     {

@@ -24,6 +24,7 @@ final class InMemoryWebhookReplayStore implements WebhookReplayStore
      */
     private array $entries = [];
 
+    /** @throws InvalidArgumentException */
     public function __construct(private readonly int $maxEntries = 10000, ?Clock $clock = null)
     {
         if ($this->maxEntries < 1) {
@@ -32,6 +33,12 @@ final class InMemoryWebhookReplayStore implements WebhookReplayStore
         $this->clock = $clock ?? Clock::system();
     }
 
+    /**
+     * @throws InvalidArgumentException
+     *
+     * @throws RuntimeException
+     */
+    #[\Override]
     public function claim(string $namespace, string $deliveryId, int $ttlSeconds): bool
     {
         WebhookNameGuard::assertNamespace($namespace);
@@ -55,12 +62,13 @@ final class InMemoryWebhookReplayStore implements WebhookReplayStore
         }
 
         $now = $this->clock->monotonic();
-        $expiresAt = $now + $ttlSeconds;
+        $expiresAt = $now + (float) $ttlSeconds;
         $this->entries[$key] = is_finite($expiresAt) ? $expiresAt : PHP_FLOAT_MAX;
 
         return true;
     }
 
+    /** @throws \InvalidArgumentException */
     private function purgeExpired(): void
     {
         $now = $this->clock->monotonic();

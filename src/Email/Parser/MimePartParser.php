@@ -11,13 +11,26 @@ use Infocyph\TalkingBytes\Email\ValueObject\ParsedEmailPart;
 
 final readonly class MimePartParser
 {
+    private HeaderParser $headerParser;
+
+    private EmailLimits $limits;
+
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws EmailParseException
+     */
     public function __construct(
-        private HeaderParser $headerParser = new HeaderParser(),
+        ?HeaderParser $headerParser = null,
         private TransferDecoder $transferDecoder = new TransferDecoder(),
         private CharsetDecoder $charsetDecoder = new CharsetDecoder(),
-        private EmailLimits $limits = new EmailLimits(),
-    ) {}
+        ?EmailLimits $limits = null,
+    ) {
+        $this->headerParser = $headerParser ?? new HeaderParser();
+        $this->limits = $limits ?? new EmailLimits();
+    }
 
+    /** @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException */
     public function parse(string $rawPart, ?string $partNumber = null): ParsedEmailPart
     {
         $partCount = 0;
@@ -26,6 +39,7 @@ final readonly class MimePartParser
         return $this->parseRawPart($rawPart, $partNumber, 1, $partCount, $decodedBytes);
     }
 
+    /** @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException */
     public function parseFromHeadersAndBody(HeaderBag $headers, string $body, ?string $partNumber = null): ParsedEmailPart
     {
         $partCount = 0;
@@ -36,11 +50,12 @@ final readonly class MimePartParser
 
     /**
      * @param list<string> $parts
-     * @param list<string> $buffer
+     *
+     * @throws EmailParseException
      */
-    private function appendMultipartPart(array &$parts, array &$buffer, int $maxParts): void
+    private function appendMultipartPart(array &$parts, string $part, int $maxParts): void
     {
-        if ($buffer === []) {
+        if ($part === '') {
             return;
         }
         if (count($parts) >= $maxParts) {
@@ -50,8 +65,7 @@ final readonly class MimePartParser
             ));
         }
 
-        $parts[] = implode("\r\n", $buffer);
-        $buffer = [];
+        $parts[] = $part;
     }
 
     private function contentId(HeaderBag $headers): ?string
@@ -61,6 +75,7 @@ final readonly class MimePartParser
         return $contentId === null ? null : trim($contentId, '<>');
     }
 
+    /** @throws EmailParseException */
     private function countPart(int $depth, int &$partCount): void
     {
         $partCount++;
@@ -124,7 +139,11 @@ final readonly class MimePartParser
         return $token !== '' ? $token : 'text/plain';
     }
 
-    /** @return array{0:string,1:list<ParsedEmailPart>} */
+    /**
+     * @return array{0:string,1:list<ParsedEmailPart>}
+     *
+     * @throws EmailParseException
+     */
     private function parseBody(
         string $body,
         string $contentType,
@@ -166,12 +185,12 @@ final readonly class MimePartParser
      */
     private function parseParameterSegment(string $segment, array &$parameters, array &$continuations): void
     {
-        $trimmed = trim($segment);
-        if ($trimmed === '' || !str_contains($trimmed, '=')) {
+        $pair = explode('=', trim($segment), 2);
+        if (count($pair) !== 2) {
             return;
         }
 
-        [$rawName, $rawValue] = explode('=', $trimmed, 2);
+        [$rawName, $rawValue] = $pair;
         $name = strtolower(trim($rawName));
         $parameterValue = trim($rawValue, " \t\n\r\0\x0B\"");
 
@@ -189,6 +208,7 @@ final readonly class MimePartParser
         $parameters[$baseName] = $this->decodeParameterValue($parameterValue, $isEncoded);
     }
 
+    /** @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException */
     private function parsePart(
         HeaderBag $headers,
         string $body,
@@ -242,6 +262,7 @@ final readonly class MimePartParser
         );
     }
 
+    /** @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException */
     private function parseRawPart(
         string $rawPart,
         ?string $partNumber,
@@ -254,6 +275,19 @@ final readonly class MimePartParser
         $headers = $this->headerParser->parse($rawHeaders);
 
         return $this->parsePart($headers, $rawBody, $partNumber, $depth, $partCount, $decodedBytes);
+    }
+
+    private function partBeforeBoundary(string $body, int $start, int $end): string
+    {
+        // The line ending immediately before a boundary belongs to MIME framing.
+        $length = $end - $start;
+        if ($length >= 2 && substr($body, $end - 2, 2) === "\r\n") {
+            $length -= 2;
+        } elseif ($length >= 1 && ($body[$end - 1] === "\r" || $body[$end - 1] === "\n")) {
+            $length--;
+        }
+
+        return substr($body, $start, $length);
     }
 
     /**
@@ -290,37 +324,39 @@ final readonly class MimePartParser
 
     /**
      * @return list<string>
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
      */
     private function splitMultipartBody(string $body, string $boundary, int $maxParts): array
     {
-        $normalized = str_replace("\n", "\r\n", str_replace(["\r\n", "\r"], "\n", $body));
+        $pattern = '~(?:\A|(?<=[\r\n]))(--[^\r\n]*)(?:\r\n|\r|\n|\z)~';
         $startDelimiter = '--' . $boundary;
         $endDelimiter = $startDelimiter . '--';
-        $lines = preg_split('/\r\n/', $normalized) ?: [];
         $parts = [];
-        $buffer = [];
-        $inPart = false;
+        $offset = 0;
+        $partStart = null;
 
-        foreach ($lines as $line) {
-            if ($line !== $startDelimiter && $line !== $endDelimiter) {
-                if ($inPart) {
-                    $buffer[] = $line;
-                }
-
+        while (preg_match($pattern, $body, $matches, PREG_OFFSET_CAPTURE, $offset) === 1) {
+            $offset = $matches[0][1] + strlen($matches[0][0]);
+            $delimiter = rtrim($matches[1][0], " \t");
+            if ($delimiter !== $startDelimiter && $delimiter !== $endDelimiter) {
                 continue;
             }
 
-            if ($inPart) {
-                $this->appendMultipartPart($parts, $buffer, $maxParts);
+            if ($partStart !== null) {
+                $part = $this->partBeforeBoundary($body, $partStart, $matches[0][1]);
+                $this->appendMultipartPart($parts, $part, $maxParts);
             }
-            if ($line === $endDelimiter) {
-                break;
+            if ($delimiter === $endDelimiter) {
+                return $parts;
             }
 
-            $inPart = true;
+            $partStart = $offset;
         }
 
-        $this->appendMultipartPart($parts, $buffer, $maxParts);
+        if ($partStart !== null) {
+            $this->appendMultipartPart($parts, substr($body, $partStart), $maxParts);
+        }
 
         return $parts;
     }
@@ -330,9 +366,9 @@ final readonly class MimePartParser
      */
     private function splitRawMessage(string $raw): array
     {
-        $normalized = str_replace("\n", "\r\n", str_replace(["\r\n", "\r"], "\n", $raw));
-        $parts = preg_split("/\r\n\r\n/", $normalized, 2) ?: [];
+        $parts = preg_split('/\A(?>\r\n|\r|\n)|(?>\r\n|\r|\n){2}/', $raw, 2) ?: [];
+        $headers = str_replace("\n", "\r\n", str_replace(["\r\n", "\r"], "\n", $parts[0] ?? ''));
 
-        return [$parts[0] ?? '', $parts[1] ?? ''];
+        return [$headers, $parts[1] ?? ''];
     }
 }

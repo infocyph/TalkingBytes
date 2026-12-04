@@ -9,13 +9,12 @@ use Infocyph\TalkingBytes\Email\Config\SendmailConfig;
 use Infocyph\TalkingBytes\Email\Config\SmtpConfig;
 use Infocyph\TalkingBytes\Email\Config\SpoolConfig;
 use Infocyph\TalkingBytes\Email\Email;
-use Infocyph\TalkingBytes\Email\Emailer;
 use Infocyph\TalkingBytes\Email\Enum\ImapSecurity;
 use Infocyph\TalkingBytes\Email\Enum\Pop3Security;
 use Infocyph\TalkingBytes\Email\Enum\SmtpSecurity;
 use Infocyph\TalkingBytes\Email\Mailbox\Mailbox;
-use Infocyph\TalkingBytes\Email\Mailbox\Pop3Mailbox;
-use Infocyph\TalkingBytes\Email\Receiver\SpoolEmailReceiver;
+use Infocyph\TalkingBytes\Email\Mailbox\Pop3SocketTransport;
+use Infocyph\TalkingBytes\Email\Transport\NullEmailTransport;
 
 it('builds config objects from arrays', function (): void {
     $smtp = SmtpConfig::fromArray([
@@ -80,8 +79,17 @@ it('exposes unified email facade factories', function (): void {
         password: 'p',
     ));
 
-    expect($sender)->toBeInstanceOf(Emailer::class);
-    expect($receiver)->toBeInstanceOf(SpoolEmailReceiver::class);
-    expect($pop3)->toBeInstanceOf(Pop3Mailbox::class);
-    expect(method_exists(Mailbox::class, 'usingPop3'))->toBeFalse();
+    expect($sender->transport())->toBeInstanceOf(NullEmailTransport::class);
+    expect($receiver->receiveMany(0))->toBe([]);
+    expect($pop3->transport())->toBeInstanceOf(Pop3SocketTransport::class);
+    expect((new ReflectionClass(Mailbox::class))->hasMethod('usingPop3'))->toBeFalse();
+});
+
+it('constructs sendmail transports with omitted and explicit default configuration', function (): void {
+    expect(Email::sender()->usingSendmail()->transport())
+        ->toBeInstanceOf(\Infocyph\TalkingBytes\Email\Transport\SendmailTransport::class)
+        ->and(Email::sender()->usingSendmail(null)->transport())
+        ->toBeInstanceOf(\Infocyph\TalkingBytes\Email\Transport\SendmailTransport::class)
+        ->and(Email::sender()->usingSendmail(new SendmailConfig())->transport())
+        ->toBeInstanceOf(\Infocyph\TalkingBytes\Email\Transport\SendmailTransport::class);
 });

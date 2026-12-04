@@ -6,7 +6,6 @@ namespace Infocyph\TalkingBytes\Email\Mailbox;
 
 use Infocyph\TalkingBytes\Core\Event\BestEffortEventDispatcher;
 use Infocyph\TalkingBytes\Core\Event\EventDispatcher;
-use Infocyph\TalkingBytes\Core\Event\NullEventDispatcher;
 use Infocyph\TalkingBytes\Core\Support\CancellationSignal;
 use Infocyph\TalkingBytes\Core\Support\Clock;
 use Infocyph\TalkingBytes\Core\Support\OperationDeadline;
@@ -45,7 +44,7 @@ final class Pop3SocketTransport implements Pop3Transport
         private readonly ?OperationDeadline $operationDeadline = null,
         private readonly ?StreamWaiter $streamWaiter = null,
     ) {
-        $this->events = new BestEffortEventDispatcher($events ?? new NullEventDispatcher());
+        $this->events = BestEffortEventDispatcher::wrap($events);
         $this->clock = $clock ?? Clock::system();
         $this->sleeper = $sleeper ?? Sleeper::system();
     }
@@ -57,7 +56,14 @@ final class Pop3SocketTransport implements Pop3Transport
 
     /**
      * @return list<string>
+     *
+     * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
+    #[\Override]
     public function capabilities(): array
     {
         $this->connect();
@@ -65,6 +71,14 @@ final class Pop3SocketTransport implements Pop3Transport
         return $this->capabilities;
     }
 
+    /**
+     * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
+    #[\Override]
     public function connect(): void
     {
         $this->assertExecutionAllowed();
@@ -79,7 +93,7 @@ final class Pop3SocketTransport implements Pop3Transport
             'POP3',
             $this->config->security === Pop3Security::Ssl,
             $this->streamWaiter,
-            $this->commandDeadline(),
+            SocketMailboxRuntime::commandDeadline($this->config->timeoutSeconds, $this->clock, $this->operationDeadline),
         );
 
         try {
@@ -98,6 +112,14 @@ final class Pop3SocketTransport implements Pop3Transport
         }
     }
 
+    /**
+     * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
+    #[\Override]
     public function delete(int $messageNumber): void
     {
         Pop3MessageNumberGuard::assertValid($messageNumber);
@@ -107,7 +129,16 @@ final class Pop3SocketTransport implements Pop3Transport
 
     /**
      * @return array<int, int>
+     *
+     * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
+    #[\Override]
     public function list(): array
     {
         $result = [];
@@ -130,6 +161,7 @@ final class Pop3SocketTransport implements Pop3Transport
         return $result;
     }
 
+    #[\Override]
     public function logout(): void
     {
         if (!is_resource($this->connection)) {
@@ -145,12 +177,30 @@ final class Pop3SocketTransport implements Pop3Transport
         $this->closeConnection();
     }
 
+    /**
+     * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
+    #[\Override]
     public function noop(): void
     {
         $response = $this->runSingleCommand('NOOP');
         $this->expectOk($response, 'NOOP');
     }
 
+    /**
+     * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
+    #[\Override]
     public function rawMessage(int $messageNumber): string
     {
         Pop3MessageNumberGuard::assertValid($messageNumber);
@@ -161,6 +211,14 @@ final class Pop3SocketTransport implements Pop3Transport
         );
     }
 
+    /**
+     * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
+    #[\Override]
     public function reset(): void
     {
         $response = $this->runSingleCommand('RSET');
@@ -169,7 +227,16 @@ final class Pop3SocketTransport implements Pop3Transport
 
     /**
      * @return list<int>
+     *
+     * @throws MailboxProtocolException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
+    #[\Override]
     public function search(MailboxSearch $search): array
     {
         $criteria = strtoupper($search->toCriteriaString());
@@ -192,6 +259,16 @@ final class Pop3SocketTransport implements Pop3Transport
         return $uids;
     }
 
+    /**
+     * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
+    #[\Override]
     public function status(): MailboxStatus
     {
         $response = $this->runSingleCommand('STAT');
@@ -208,7 +285,16 @@ final class Pop3SocketTransport implements Pop3Transport
 
     /**
      * @return array<int, string>
+     *
+     * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
+    #[\Override]
     public function uidl(): array
     {
         if (!$this->hasCapability('UIDL')) {
@@ -237,11 +323,20 @@ final class Pop3SocketTransport implements Pop3Transport
     /**
      * @param callable(string):void $onEvent
      * @param null|callable():bool $shouldStop
+     *
+     * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
+    #[\Override]
     public function watch(callable $onEvent, int $timeoutSeconds = 30, ?callable $shouldStop = null): void
     {
         $stop = $shouldStop ?? static fn(): bool => false;
-        $deadline = $this->clock->monotonic() + max(1, $timeoutSeconds);
+        $deadline = $this->clock->monotonic() + (float) max(1, $timeoutSeconds);
 
         while ($this->clock->monotonic() < $deadline && !$stop() && !$this->executionStopRequested()) {
             $status = $this->status();
@@ -250,23 +345,7 @@ final class Pop3SocketTransport implements Pop3Transport
         }
     }
 
-    /**
-     * @param resource $connection
-     */
-    private function applyReadDeadline(mixed $connection, OperationDeadline $deadline): void
-    {
-        $remainingMicros = $deadline->remainingMicroseconds();
-        if ($remainingMicros === 0) {
-            throw new MailboxConnectionException('POP3 command deadline exceeded.');
-        }
-
-        stream_set_timeout(
-            $connection,
-            intdiv($remainingMicros, 1_000_000),
-            $remainingMicros % 1_000_000,
-        );
-    }
-
+    /** @throws MailboxConnectionException */
     private function assertExecutionAllowed(): void
     {
         if ($this->cancellation?->isRequested() === true) {
@@ -280,19 +359,13 @@ final class Pop3SocketTransport implements Pop3Transport
 
     private function closeConnection(): void
     {
-        if (is_resource($this->connection)) {
-            fclose($this->connection);
+        $connection = $this->connection;
+        $this->connection = null;
+        if (is_resource($connection)) {
+            fclose($connection);
         }
 
-        $this->connection = null;
         $this->capabilities = [];
-    }
-
-    private function commandDeadline(): OperationDeadline
-    {
-        $deadline = OperationDeadline::after((float) $this->config->timeoutSeconds, $this->clock);
-
-        return $this->operationDeadline?->earliest($deadline) ?? $deadline;
     }
 
     /** @phpstan-impure */
@@ -307,10 +380,10 @@ final class Pop3SocketTransport implements Pop3Transport
      *
      * @param class-string<T> $exceptionClass
      */
-    private function expectOk(string $response, string $stage, string $exceptionClass = MailboxProtocolException::class): string
+    private function expectOk(string $response, string $stage, string $exceptionClass = MailboxProtocolException::class): void
     {
         if ($this->isOkResponse($response)) {
-            return $response;
+            return;
         }
 
         throw new $exceptionClass(sprintf('POP3 %s failed: %s', $stage, trim($response)));
@@ -326,6 +399,13 @@ final class Pop3SocketTransport implements Pop3Transport
         return str_starts_with(strtoupper($response), '+OK');
     }
 
+    /**
+     * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
     private function login(): void
     {
         foreach ([
@@ -337,6 +417,15 @@ final class Pop3SocketTransport implements Pop3Transport
         }
     }
 
+    /**
+     * @throws MailboxConnectionException
+     *
+     * @throws MailboxProtocolException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
     private function negotiateStartTls(): void
     {
         $mustUseTls = match ($this->config->security) {
@@ -359,22 +448,36 @@ final class Pop3SocketTransport implements Pop3Transport
             $this->requireConnection(),
             'pop3',
             $this->streamWaiter,
-            $this->commandDeadline(),
+            SocketMailboxRuntime::commandDeadline($this->config->timeoutSeconds, $this->clock, $this->operationDeadline),
         );
 
         $this->refreshCapabilities();
     }
 
+    /**
+     * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
     private function readLine(): string
     {
-        return $this->readLineUntil($this->commandDeadline());
+        return $this->readLineUntil(SocketMailboxRuntime::commandDeadline($this->config->timeoutSeconds, $this->clock, $this->operationDeadline));
     }
 
+    /**
+     * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
     private function readLineUntil(OperationDeadline $deadline): string
     {
         $this->assertExecutionAllowed();
         $connection = $this->requireConnection();
-        $this->applyReadDeadline($connection, $deadline);
+        SocketMailboxRuntime::applyCommandTimeout($connection, $deadline, 'pop3', 'read');
         $line = SocketMailboxRuntime::readLine(
             $connection,
             'pop3',
@@ -392,10 +495,18 @@ final class Pop3SocketTransport implements Pop3Transport
 
     /**
      * @return list<string>
+     *
+     * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function readMultilineResponse(?OperationDeadline $deadline = null): array
     {
-        $deadline ??= $this->commandDeadline();
+        $deadline ??= SocketMailboxRuntime::commandDeadline($this->config->timeoutSeconds, $this->clock, $this->operationDeadline);
         $lines = [];
         $bytes = 0;
 
@@ -425,9 +536,17 @@ final class Pop3SocketTransport implements Pop3Transport
         }
     }
 
+    /**
+     * @throws MailboxConnectionException
+     * @throws MailboxProtocolException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
     private function refreshCapabilities(): void
     {
-        $deadline = $this->commandDeadline();
+        $deadline = SocketMailboxRuntime::commandDeadline($this->config->timeoutSeconds, $this->clock, $this->operationDeadline);
 
         try {
             $this->write("CAPA\r\n");
@@ -457,6 +576,12 @@ final class Pop3SocketTransport implements Pop3Transport
 
     /**
      * @return resource
+     *
+     * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function requireConnection()
     {
@@ -480,10 +605,18 @@ final class Pop3SocketTransport implements Pop3Transport
 
     /**
      * @return list<string>
+     *
+     * @throws MailboxProtocolException
+     *
+     * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function runMultilineCommand(string $command, string $stage): array
     {
-        $deadline = $this->commandDeadline();
+        $deadline = SocketMailboxRuntime::commandDeadline($this->config->timeoutSeconds, $this->clock, $this->operationDeadline);
 
         try {
             $status = $this->runSingleCommand($command, $deadline);
@@ -495,6 +628,13 @@ final class Pop3SocketTransport implements Pop3Transport
         }
     }
 
+    /**
+     * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
     private function runSingleCommand(string $command, ?OperationDeadline $deadline = null): string
     {
         $this->assertExecutionAllowed();
@@ -517,10 +657,17 @@ final class Pop3SocketTransport implements Pop3Transport
         return $response;
     }
 
+    /**
+     * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
+     */
     private function write(string $value): void
     {
         $this->assertExecutionAllowed();
-        $deadline = $this->commandDeadline();
+        $deadline = SocketMailboxRuntime::commandDeadline($this->config->timeoutSeconds, $this->clock, $this->operationDeadline);
         SocketMailboxRuntime::write(
             $this->requireConnection(),
             $value,

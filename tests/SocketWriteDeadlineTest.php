@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Infocyph\TalkingBytes\Core\Support\Clock;
 use Infocyph\TalkingBytes\Core\Support\OperationDeadline;
 use Infocyph\TalkingBytes\Email\Exception\MailboxConnectionException;
 use Infocyph\TalkingBytes\Email\Mailbox\SocketMailboxRuntime;
@@ -113,5 +114,42 @@ it('bounds blocking SMTP and mailbox writes by their operation deadline', functi
     } finally {
         fclose($mailboxPair[0]);
         fclose($mailboxPair[1]);
+    }
+});
+
+it('shares mailbox command deadlines without renewing the operation bound', function (): void {
+    $clock = Clock::system();
+    $bound = OperationDeadline::after(1.0, $clock);
+
+    expect(SocketMailboxRuntime::commandDeadline(30, $clock, $bound))->toBe($bound);
+    expect(SocketMailboxRuntime::commandDeadline(1, $clock, null)->remainingSeconds())->toBeLessThanOrEqual(1.0);
+    $expired = OperationDeadline::at(0.0, $clock);
+    $pair = stream_socket_pair(STREAM_PF_UNIX, STREAM_SOCK_STREAM, STREAM_IPPROTO_IP);
+    if ($pair === false) {
+        throw new RuntimeException('Unable to create mailbox deadline socket pair.');
+    }
+
+    try {
+        foreach (['imap', 'pop3'] as $protocol) {
+            expect(fn() => SocketMailboxRuntime::applyCommandTimeout($pair[0], $expired, $protocol, 'read'))
+                ->toThrow(MailboxConnectionException::class, strtoupper($protocol) . ' command deadline exceeded');
+        }
+    } finally {
+        fclose($pair[0]);
+        fclose($pair[1]);
+    }
+});
+
+it('fails closed when a stream cannot enforce a mailbox command timeout', function (): void {
+    $stream = fopen('php://temp', 'r+');
+    if (!is_resource($stream)) {
+        throw new RuntimeException('Unable to allocate mailbox timeout control stream.');
+    }
+
+    try {
+        expect(fn() => SocketMailboxRuntime::applyCommandTimeout($stream, OperationDeadline::after(1.0), 'imap', 'read'))
+            ->toThrow(MailboxConnectionException::class, 'Unable to bound IMAP socket read by the command deadline.');
+    } finally {
+        fclose($stream);
     }
 });

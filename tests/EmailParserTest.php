@@ -10,7 +10,64 @@ use Infocyph\TalkingBytes\Email\Parser\RawEmailParser;
 use Infocyph\TalkingBytes\Email\Receiver\SpoolEmailReceiver;
 use Infocyph\TalkingBytes\Email\ValueObject\InMemoryAttachmentContentResolver;
 use Infocyph\TalkingBytes\Email\ValueObject\ParsedEmail;
+use Infocyph\TalkingBytes\Email\ValueObject\ParsedEmailPart;
 use Infocyph\TalkingBytes\Email\ValueObject\ReceivedAttachment;
+use PHPUnit\Framework\Assert;
+
+require_once __DIR__ . '/Fixtures/filesystem.php';
+
+it('parses MIME headers when optional charset functions are unavailable', function (string $disabled): void {
+    $script = <<<'PHP'
+require $argv[1] . '/vendor/composer/ClassLoader.php';
+$loader = new Composer\Autoload\ClassLoader();
+$loader->addPsr4('Infocyph\\TalkingBytes\\', $argv[1] . '/src');
+$loader->register();
+$parser = new Infocyph\TalkingBytes\Email\Parser\HeaderParser();
+$headers = $parser->parse(implode("\r\n", [
+    'Subject: plain ASCII',
+    'X-Base64: =?UTF-8?B?VGVzdCDDpA==?=',
+    'X-Quoted: =?UTF-8?Q?hello_=C3=A4?=',
+    'X-Adjacent: =?UTF-8?B?VGVzdA==?= =?UTF-8?B?IMOk?=',
+    'X-Legacy: =?ISO-8859-1?Q?caf=E9?=',
+]));
+echo json_encode([
+    $headers->first('Subject'),
+    $headers->first('X-Base64'),
+    $headers->first('X-Quoted'),
+    $headers->first('X-Adjacent'),
+    bin2hex((string) $headers->first('X-Legacy')),
+], JSON_THROW_ON_ERROR);
+PHP;
+    $process = proc_open(
+        [PHP_BINARY, '-d', 'disable_functions=' . $disabled, '-r', $script, dirname(__DIR__)],
+        [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+        $pipes,
+    );
+    Assert::assertIsResource($process);
+
+    try {
+        fclose($pipes[0]);
+        $output = stream_get_contents($pipes[1]);
+        $error = stream_get_contents($pipes[2]);
+    } finally {
+        foreach ([$pipes[1], $pipes[2]] as $pipe) {
+            if (is_resource($pipe)) {
+                fclose($pipe);
+            }
+        }
+        $exitCode = proc_close($process);
+    }
+
+    expect($error)->toBe('')
+        ->and($exitCode)->toBe(0)
+        ->and(json_decode((string) $output, true, flags: JSON_THROW_ON_ERROR))->toBe([
+            'plain ASCII', 'Test ä', 'hello ä', 'Test ä',
+            str_contains($disabled, 'mb_convert_encoding') ? '636166e9' : '636166c3a9',
+        ]);
+})->with([
+    'iconv absent' => ['iconv_mime_decode,iconv'],
+    'iconv and mbstring absent' => ['iconv_mime_decode,iconv,mb_convert_encoding'],
+]);
 
 it('parses folded and duplicate headers', function (): void {
     $raw = implode("\r\n", [
@@ -48,6 +105,43 @@ it('preserves duplicate Authentication-Results headers', function (): void {
     $parsed = (new RawEmailParser)->parse($raw);
 
     expect($parsed->headers['authentication-results'] ?? [])->toHaveCount(2);
+});
+
+it('preserves binary MIME attachment bytes through every message boundary', function (string $layout, string $eol): void {
+    $bytes = "prefix\0\xff\rbare-cr\nbare-lf\r\n--outer-suffix\r\npaired\t suffix\r\n";
+    $part = implode($eol, [
+        'Content-Type: application/octet-stream',
+        'Content-Disposition: attachment; filename=blob.bin',
+        'Content-Transfer-Encoding: binary',
+        '', '',
+    ]) . $bytes;
+    $raw = match ($layout) {
+        'single' => $part,
+        'multipart' => 'Content-Type: multipart/mixed; boundary=outer' . $eol . $eol
+            . '--outer' . $eol . $part . $eol . '--outer--' . $eol,
+        'nested' => 'Content-Type: multipart/mixed; boundary=outer' . $eol . $eol
+            . '--outer' . $eol . 'Content-Type: multipart/mixed; boundary=inner' . $eol . $eol
+            . '--inner' . $eol . $part . $eol . '--inner--' . $eol . $eol . '--outer--' . $eol,
+        default => throw new InvalidArgumentException('Unknown MIME test layout.'),
+    };
+
+    $parsed = (new RawEmailParser())->parse($raw);
+    expect($parsed->attachments)->toHaveCount(1)
+        ->and($parsed->attachments[0]->contents())->toBe($bytes);
+})->with(['single', 'multipart', 'nested'])->with([
+    'CRLF framing' => ["\r\n"],
+    'LF framing' => ["\n"],
+    'CR framing' => ["\r"],
+]);
+
+it('parses headerless MIME parts and padded delimiters without consuming their body bytes', function (): void {
+    $raw = "Content-Type: multipart/mixed; boundary=frame\r\n\r\n"
+        . "preamble\r\n--frame \t\r\n\r\nplain\rbody\nbytes\r\n"
+        . "--frame-- \t\r\nepilogue";
+    $parsed = (new RawEmailParser())->parse($raw);
+
+    expect($parsed->textBody)->toBe("plain\rbody\nbytes")
+        ->and($parsed->parts)->toHaveCount(2);
 });
 
 it('parses nested multipart email and extracts attachments', function (): void {
@@ -140,6 +234,7 @@ it('assigns stable MIME part numbers for nested multipart structures', function 
     $partNumbers = [];
     $collect = function (array $parts) use (&$collect, &$partNumbers): void {
         foreach ($parts as $part) {
+            Assert::assertInstanceOf(ParsedEmailPart::class, $part);
             if ($part->filename !== null) {
                 $partNumbers[] = $part->partNumber;
             }
@@ -155,7 +250,7 @@ it('assigns stable MIME part numbers for nested multipart structures', function 
 });
 
 it('supports spool receiver peek and receiveMany with parser-backed output', function (): void {
-    $directory = getcwd().'/tests/.tmp-spool-parse-'.bin2hex(random_bytes(4));
+    $directory = __DIR__.'/.tmp-spool-parse-'.bin2hex(random_bytes(4));
     mkdir($directory, 0775, true);
 
     file_put_contents($directory.'/20260101_000001_a.eml', "From: sender@example.com\r\nTo: a@example.com\r\nSubject: A\r\n\r\nBody A");
@@ -170,13 +265,13 @@ it('supports spool receiver peek and receiveMany with parser-backed output', fun
     expect($emails)->toHaveCount(2);
     expect($emails[0]->subject)->toBe('A');
     expect($emails[1]->subject)->toBe('B');
-    expect(glob($directory.'/*.eml') ?: [])->toHaveCount(0);
+    expect(talkingBytesFixtureGlob($directory.'/*.eml'))->toHaveCount(0);
 
     rmdir($directory);
 });
 
 it('moves unreadable spool files to failed directory', function (): void {
-    $directory = getcwd().'/tests/.tmp-spool-failed-'.bin2hex(random_bytes(4));
+    $directory = __DIR__.'/.tmp-spool-failed-'.bin2hex(random_bytes(4));
     $failed = $directory.'/failed';
     mkdir($directory, 0775, true);
 
@@ -186,7 +281,9 @@ it('moves unreadable spool files to failed directory', function (): void {
         new SpoolConfig($directory),
         parser: new class implements EmailParser
         {
-            public function parse(string $rawEmail, array $metadata = []): ParsedEmail
+            /** @throws \RuntimeException */
+            #[\Override]
+            public function parse(string $rawEmail, array $metadata = []): never
             {
                 unset($rawEmail, $metadata);
 
@@ -199,10 +296,10 @@ it('moves unreadable spool files to failed directory', function (): void {
     $email = $receiver->receiveParsed();
 
     expect($email)->toBeNull();
-    expect(glob($failed.'/*.eml') ?: [])->toHaveCount(1);
-    expect(glob($failed.'/*.error.txt') ?: [])->toHaveCount(1);
+    expect(talkingBytesFixtureGlob($failed.'/*.eml'))->toHaveCount(1);
+    expect(talkingBytesFixtureGlob($failed.'/*.error.txt'))->toHaveCount(1);
 
-    foreach (glob($failed.'/*') ?: [] as $path) {
+    foreach (talkingBytesFixtureGlob($failed.'/*') as $path) {
         unlink($path);
     }
     rmdir($failed);
@@ -369,12 +466,12 @@ it('exposes received attachment helper methods', function (): void {
 
     expect($parsed->hasAttachments())->toBeTrue();
     expect($parsed->attachmentCount())->toBe(1);
-    expect($attachment)->not->toBeNull();
-    expect($attachment?->extension())->toBe('png');
-    expect($attachment?->isImage())->toBeTrue();
-    expect($attachment?->isInline())->toBeTrue();
-    expect($attachment?->safeFilename())->toBe('logo_bad__2x.png');
-    expect($attachment?->contentHash())->toBe(hash('sha256', 'png-bytes'));
+    Assert::assertNotNull($attachment);
+    expect($attachment->extension())->toBe('png');
+    expect($attachment->isImage())->toBeTrue();
+    expect($attachment->isInline())->toBeTrue();
+    expect($attachment->safeFilename())->toBe('logo_bad__2x.png');
+    expect($attachment->contentHash())->toBe(hash('sha256', 'png-bytes'));
 });
 
 it('normalizes unsafe attachment filenames for filesystem use', function (): void {
@@ -401,8 +498,8 @@ it('normalizes unsafe attachment filenames for filesystem use', function (): voi
     $parsed = (new RawEmailParser)->parse($raw);
     $attachment = $parsed->firstAttachment();
 
-    expect($attachment)->not->toBeNull();
-    expect($attachment?->safeFilename())->toBe('passwd');
+    Assert::assertNotNull($attachment);
+    expect($attachment->safeFilename())->toBe('passwd');
 });
 
 it('sanitizes unsafe attachment filenames with control and traversal characters', function (): void {
@@ -421,7 +518,7 @@ it('sanitizes unsafe attachment filenames with control and traversal characters'
 });
 
 it('supports processing directory flow and metadata on spool receive', function (): void {
-    $baseDirectory = getcwd().'/tests/.tmp-spool-processing-'.bin2hex(random_bytes(4));
+    $baseDirectory = __DIR__.'/.tmp-spool-processing-'.bin2hex(random_bytes(4));
     $processingDirectory = $baseDirectory.'/processing';
     $processedDirectory = $baseDirectory.'/processed';
     mkdir($baseDirectory, 0775, true);
@@ -436,15 +533,15 @@ it('supports processing directory flow and metadata on spool receive', function 
 
     $email = $receiver->receiveParsed();
 
-    expect($email)->not->toBeNull();
-    expect($email?->metadata['source'] ?? null)->toBe('spool');
-    expect($email?->metadata['original_path'] ?? null)->toContain('.eml');
-    expect($email?->metadata['processing_path'] ?? null)->toContain('/processing/');
-    expect(glob($baseDirectory.'/*.eml') ?: [])->toHaveCount(0);
-    expect(glob($processingDirectory.'/*.eml') ?: [])->toHaveCount(0);
-    expect(glob($processedDirectory.'/*.eml') ?: [])->toHaveCount(1);
+    Assert::assertNotNull($email);
+    expect($email->metadata['source'] ?? null)->toBe('spool');
+    expect($email->metadata['original_path'] ?? null)->toContain('.eml');
+    expect($email->metadata['processing_path'] ?? null)->toContain('/processing/');
+    expect(talkingBytesFixtureGlob($baseDirectory.'/*.eml'))->toHaveCount(0);
+    expect(talkingBytesFixtureGlob($processingDirectory.'/*.eml'))->toHaveCount(0);
+    expect(talkingBytesFixtureGlob($processedDirectory.'/*.eml'))->toHaveCount(1);
 
-    foreach (glob($processedDirectory.'/*') ?: [] as $path) {
+    foreach (talkingBytesFixtureGlob($processedDirectory.'/*') as $path) {
         unlink($path);
     }
     rmdir($processedDirectory);
@@ -544,11 +641,12 @@ it('assigns imap-compatible part numbers for mixed-related-alternative nesting',
         }
 
         foreach ($parts as $part) {
+            Assert::assertInstanceOf(ParsedEmailPart::class, $part);
             if ($part->partNumber !== null) {
                 $partNumbers[] = $part->partNumber;
             }
 
-            if (is_array($part->children) && $part->children !== []) {
+            if ($part->children !== []) {
                 $collect($part->children);
             }
         }
@@ -595,7 +693,7 @@ it('keeps attachment parts out of selected text and html body content', function
 
 
 it('prevents overlapping spool consumers from returning the same message', function (): void {
-    $directory = getcwd().'/tests/.tmp-spool-claim-'.bin2hex(random_bytes(4));
+    $directory = __DIR__.'/.tmp-spool-claim-'.bin2hex(random_bytes(4));
     mkdir($directory, 0775, true);
     file_put_contents(
         $directory.'/20260101_000001_a.eml',
@@ -608,6 +706,14 @@ it('prevents overlapping spool consumers from returning the same message', funct
 
         public function __construct(private string $directory) {}
 
+        /**
+         * @throws \InvalidArgumentException
+         *
+         * @throws \RuntimeException
+         *
+         * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
+         */
+        #[\Override]
         public function parse(string $rawEmail, array $metadata = []): ParsedEmail
         {
             $this->nested = (new SpoolEmailReceiver(
@@ -627,8 +733,8 @@ it('prevents overlapping spool consumers from returning the same message', funct
 
     expect($received?->subject)->toBe('A');
     expect($parser->nested)->toBeNull();
-    expect(glob($directory.'/*.eml') ?: [])->toBe([]);
-    expect(glob($directory.'/*.processing') ?: [])->toBe([]);
+    expect(talkingBytesFixtureGlob($directory.'/*.eml'))->toBe([]);
+    expect(talkingBytesFixtureGlob($directory.'/*.processing'))->toBe([]);
 
     rmdir($directory);
 });
@@ -644,11 +750,12 @@ it('keeps a claimed spool message exclusive across independent processes', funct
     file_put_contents($source, "From: sender@example.com\r\nTo: a@example.com\r\nSubject: A\r\n\r\nBody");
 
     $first = proc_open(
-        [PHP_BINARY, __DIR__.'/Fixtures/spool-consumer.php', $directory, 'hold', $marker, $firstOutput],
+        [PHP_BINARY, __DIR__.'/Fixtures/spool-consumer.php', 'hold', 'legacy', 'first.json'],
         [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
         $firstPipes,
+        $directory,
     );
-    expect($first)->toBeResource();
+    Assert::assertIsResource($first);
 
     $deadline = microtime(true) + 2.0;
     while (!is_file($marker) && microtime(true) < $deadline) {
@@ -657,17 +764,16 @@ it('keeps a claimed spool message exclusive across independent processes', funct
     expect(is_file($marker))->toBeTrue();
 
     $second = proc_open(
-        [PHP_BINARY, __DIR__.'/Fixtures/spool-consumer.php', $directory, 'consume', '', $secondOutput],
+        [PHP_BINARY, __DIR__.'/Fixtures/spool-consumer.php', 'consume', 'legacy', 'second.json'],
         [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
         $secondPipes,
+        $directory,
     );
-    expect($second)->toBeResource();
+    Assert::assertIsResource($second);
 
     foreach ([$firstPipes, $secondPipes] as $pipes) {
         foreach ($pipes as $pipe) {
-            if (is_resource($pipe)) {
-                fclose($pipe);
-            }
+            fclose($pipe);
         }
     }
 
@@ -677,12 +783,14 @@ it('keeps a claimed spool message exclusive across independent processes', funct
     $firstResult = json_decode((string) file_get_contents($firstOutput), true);
     $secondResult = json_decode((string) file_get_contents($secondOutput), true);
 
+    Assert::assertIsArray($firstResult);
+    Assert::assertIsArray($secondResult);
     expect($firstResult['subject'] ?? null)->toBe('A');
     expect($secondResult['subject'] ?? null)->toBeNull();
-    expect(glob($directory.'/*.eml') ?: [])->toBe([]);
-    expect(glob($directory.'/*.processing') ?: [])->toBe([]);
+    expect(talkingBytesFixtureGlob($directory.'/*.eml'))->toBe([]);
+    expect(talkingBytesFixtureGlob($directory.'/*.processing'))->toBe([]);
 
-    foreach (glob($directory.'/*') ?: [] as $path) {
+    foreach (talkingBytesFixtureGlob($directory.'/*') as $path) {
         if (is_file($path)) {
             unlink($path);
         }
@@ -694,24 +802,21 @@ it('leaves a crash-time spool claim recoverable without duplicating consumption'
     $directory = sys_get_temp_dir().'/tb-spool-crash-'.bin2hex(random_bytes(6));
     mkdir($directory, 0775, true);
     $source = $directory.'/20260101_000001_a.eml';
-    $marker = $directory.'/claimed';
-    $output = $directory.'/crash.json';
     file_put_contents($source, "From: sender@example.com\r\nTo: a@example.com\r\nSubject: Crash\r\n\r\nBody");
 
     $process = proc_open(
-        [PHP_BINARY, __DIR__.'/Fixtures/spool-consumer.php', $directory, 'crash', $marker, $output],
+        [PHP_BINARY, __DIR__.'/Fixtures/spool-consumer.php', 'crash', 'legacy', 'crash.json'],
         [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
         $pipes,
+        $directory,
     );
-    expect($process)->toBeResource();
+    Assert::assertIsResource($process);
     foreach ($pipes as $pipe) {
-        if (is_resource($pipe)) {
-            fclose($pipe);
-        }
+        fclose($pipe);
     }
     expect(proc_close($process))->toBe(0);
 
-    $claims = glob($directory.'/.'.'*.processing') ?: [];
+    $claims = talkingBytesFixtureGlob($directory.'/.'.'*.processing');
     expect($claims)->toHaveCount(1);
     expect(is_file($source))->toBeFalse();
 
@@ -724,7 +829,7 @@ it('leaves a crash-time spool claim recoverable without duplicating consumption'
     expect($recovered?->subject)->toBe('Crash');
     expect(is_file($source))->toBeFalse();
 
-    foreach (glob($directory.'/*') ?: [] as $path) {
+    foreach (talkingBytesFixtureGlob($directory.'/*') as $path) {
         if (is_file($path)) {
             unlink($path);
         }
@@ -775,9 +880,9 @@ it('avoids success target collisions and preserves sources when cross-device cla
 
     expect($received?->subject)->toBe('Collision');
     expect(file_get_contents($success.'/20260101_000001_a.eml'))->toBe('existing');
-    expect(glob($success.'/20260101_000001_a-*.eml') ?: [])->toHaveCount(1);
+    expect(talkingBytesFixtureGlob($success.'/20260101_000001_a-*.eml'))->toHaveCount(1);
 
-    foreach (glob($success.'/*') ?: [] as $path) {
+    foreach (talkingBytesFixtureGlob($success.'/*') as $path) {
         unlink($path);
     }
     rmdir($success);
@@ -785,8 +890,8 @@ it('avoids success target collisions and preserves sources when cross-device cla
     $sharedMemory = '/dev/shm';
     $sourceStat = stat($directory);
     $targetStat = stat($sharedMemory);
-    $sourceDevice = is_array($sourceStat) ? ($sourceStat['dev'] ?? null) : null;
-    $targetDevice = is_array($targetStat) ? ($targetStat['dev'] ?? null) : null;
+    $sourceDevice = is_array($sourceStat) ? $sourceStat['dev'] : null;
+    $targetDevice = is_array($targetStat) ? $targetStat['dev'] : null;
     if (is_dir($sharedMemory) && is_writable($sharedMemory)
         && is_int($sourceDevice) && is_int($targetDevice) && $sourceDevice !== $targetDevice
     ) {
@@ -826,7 +931,7 @@ it('keeps spool peek non-destructive across oversized unreadable and parser fail
 
         expect($oversizedReceiver->peek())->toBeNull()
             ->and(is_file($oversized))->toBeTrue()
-            ->and(is_dir($failed) ? (glob($failed.'/*') ?: []) : [])->toBe([]);
+            ->and(is_dir($failed) ? (talkingBytesFixtureGlob($failed.'/*')) : [])->toBe([]);
 
         unlink($oversized);
 
@@ -842,7 +947,7 @@ it('keeps spool peek non-destructive across oversized unreadable and parser fail
             );
             expect($unreadableReceiver->peek())->toBeNull()
                 ->and(is_file($unreadable))->toBeTrue()
-                ->and(is_dir($failed) ? (glob($failed.'/*') ?: []) : [])->toBe([]);
+                ->and(is_dir($failed) ? (talkingBytesFixtureGlob($failed.'/*')) : [])->toBe([]);
         } finally {
             chmod($unreadable, 0600);
         }
@@ -853,7 +958,9 @@ it('keeps spool peek non-destructive across oversized unreadable and parser fail
         file_put_contents($rejected, "From: sender@example.com\r\nTo: a@example.com\r\nSubject: Rejected\r\n\r\nBody");
         $rejectingParser = new class implements EmailParser
         {
-            public function parse(string $rawEmail, array $metadata = []): ParsedEmail
+            /** @throws \RuntimeException */
+            #[\Override]
+            public function parse(string $rawEmail, array $metadata = []): never
             {
                 unset($rawEmail, $metadata);
 
@@ -869,9 +976,9 @@ it('keeps spool peek non-destructive across oversized unreadable and parser fail
 
         expect($rejectedReceiver->peek())->toBeNull()
             ->and(is_file($rejected))->toBeTrue()
-            ->and(is_dir($failed) ? (glob($failed.'/*') ?: []) : [])->toBe([]);
+            ->and(is_dir($failed) ? (talkingBytesFixtureGlob($failed.'/*')) : [])->toBe([]);
     } finally {
-        foreach (glob($failed.'/*') ?: [] as $path) {
+        foreach (talkingBytesFixtureGlob($failed.'/*') as $path) {
             if (is_file($path)) {
                 unlink($path);
             }
@@ -879,7 +986,7 @@ it('keeps spool peek non-destructive across oversized unreadable and parser fail
         if (is_dir($failed)) {
             rmdir($failed);
         }
-        foreach (glob($directory.'/*') ?: [] as $path) {
+        foreach (talkingBytesFixtureGlob($directory.'/*') as $path) {
             if (is_file($path)) {
                 chmod($path, 0600);
                 unlink($path);
@@ -889,4 +996,21 @@ it('keeps spool peek non-destructive across oversized unreadable and parser fail
             rmdir($directory);
         }
     }
+});
+
+it('preserves parser defaults and explicit parser policy at construction', function (): void {
+    $raw = "Subject: defaults\r\n\r\nBody";
+    $implicit = new RawEmailParser();
+    $explicit = new RawEmailParser(
+        headerParser: new HeaderParser(),
+        limits: new \Infocyph\TalkingBytes\Email\Config\EmailLimits(),
+    );
+    $defaulted = new RawEmailParser(headerParser: null, limits: null);
+
+    expect($implicit->parse($raw)->subject)->toBe('defaults')
+        ->and($explicit->parse($raw)->subject)->toBe('defaults')
+        ->and($defaulted->parse($raw)->subject)->toBe('defaults');
+
+    $restricted = new RawEmailParser(limits: new \Infocyph\TalkingBytes\Email\Config\EmailLimits(maxMessageBytes: 1));
+    expect(fn() => $restricted->parse($raw))->toThrow(EmailParseException::class);
 });

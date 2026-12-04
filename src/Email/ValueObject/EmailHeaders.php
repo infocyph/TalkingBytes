@@ -19,6 +19,8 @@ final readonly class EmailHeaders
     /**
      * @param list<string> $references
      * @param array<string, string|list<string>> $customHeaders
+     *
+     * @throws InvalidArgumentException
      */
     public function __construct(
         public string $subject = '',
@@ -52,6 +54,7 @@ final readonly class EmailHeaders
         $this->validateCustomHeaders();
     }
 
+    /** @throws MissingMessageDataException */
     public function assertCanSend(): void
     {
         if (trim($this->subject) === '') {
@@ -61,6 +64,8 @@ final readonly class EmailHeaders
 
     /**
      * @param string|list<string> $value
+     *
+     * @throws InvalidArgumentException
      */
     public function withCustomHeader(string $name, string|array $value): self
     {
@@ -75,6 +80,8 @@ final readonly class EmailHeaders
 
     /**
      * @param array<string, string|list<string>> $headers
+     *
+     * @throws InvalidArgumentException
      */
     public function withCustomHeaders(array $headers, bool $replace = false): self
     {
@@ -89,6 +96,7 @@ final readonly class EmailHeaders
         return $this->copy(['customHeaders' => $current]);
     }
 
+    /** @throws InvalidArgumentException */
     public function withDeliveryNotification(
         bool $success = false,
         bool $failure = true,
@@ -105,16 +113,19 @@ final readonly class EmailHeaders
         ]);
     }
 
+    /** @throws InvalidArgumentException */
     public function withDsnEnvelopeId(?string $envelopeId): self
     {
         return $this->copy(['dsnEnvelopeId' => $envelopeId]);
     }
 
+    /** @throws InvalidArgumentException */
     public function withGeneralHeaders(string $language = '', ?Priority $priority = null, string $mailer = ''): self
     {
         return $this->copy(['language' => $language, 'priority' => $priority, 'mailer' => $mailer]);
     }
 
+    /** @throws InvalidArgumentException */
     public function withListHeaders(
         ?string $listId = null,
         ?string $unsubscribe = null,
@@ -133,12 +144,15 @@ final readonly class EmailHeaders
 
     /**
      * @param list<string> $references
+     *
+     * @throws InvalidArgumentException
      */
     public function withMessageDetails(?string $messageId = null, ?string $inReplyTo = null, array $references = []): self
     {
         return $this->copy(['messageId' => $messageId, 'inReplyTo' => $inReplyTo, 'references' => $references]);
     }
 
+    /** @throws InvalidArgumentException */
     public function withMiscHeaders(
         ?bool $confirmedOptIn = null,
         ?string $spamStatus = null,
@@ -153,6 +167,7 @@ final readonly class EmailHeaders
         ]);
     }
 
+    /** @throws InvalidArgumentException */
     public function withOneClickUnsubscribe(string $url): self
     {
         return $this->copy([
@@ -161,6 +176,7 @@ final readonly class EmailHeaders
         ]);
     }
 
+    /** @throws InvalidArgumentException */
     public function withoutCustomHeader(string $name): self
     {
         $headers = $this->customHeaders;
@@ -169,6 +185,7 @@ final readonly class EmailHeaders
         return $this->copy(['customHeaders' => $headers]);
     }
 
+    /** @throws InvalidArgumentException */
     public function withoutListHeaders(): self
     {
         return $this->copy([
@@ -180,36 +197,43 @@ final readonly class EmailHeaders
         ]);
     }
 
+    /** @throws InvalidArgumentException */
     public function withoutReplyTo(): self
     {
         return $this->copy(['replyTo' => null]);
     }
 
+    /** @throws InvalidArgumentException */
     public function withoutSender(): self
     {
         return $this->copy(['sender' => null]);
     }
 
+    /** @throws InvalidArgumentException */
     public function withReadReceiptTo(?EmailAddress $dispositionNotificationTo): self
     {
         return $this->copy(['dispositionNotificationTo' => $dispositionNotificationTo]);
     }
 
+    /** @throws InvalidArgumentException */
     public function withReplyTo(?EmailAddress $replyTo): self
     {
         return $this->copy(['replyTo' => $replyTo]);
     }
 
+    /** @throws InvalidArgumentException */
     public function withSender(?EmailAddress $sender): self
     {
         return $this->copy(['sender' => $sender]);
     }
 
+    /** @throws InvalidArgumentException */
     public function withSubject(string $subject): self
     {
         return $this->copy(['subject' => $subject]);
     }
 
+    /** @throws InvalidArgumentException */
     private function assertNotStructuralHeader(string $name): void
     {
         if (in_array(strtolower(trim($name)), self::STRUCTURAL_HEADERS, true)) {
@@ -222,6 +246,8 @@ final readonly class EmailHeaders
 
     /**
      * @param array<string, mixed> $overrides
+     *
+     * @throws InvalidArgumentException
      */
     private function copy(array $overrides): self
     {
@@ -266,6 +292,8 @@ final readonly class EmailHeaders
 
     /**
      * @return string|list<string>
+     *
+     * @throws InvalidArgumentException
      */
     private function normalizeCustomHeaderValue(mixed $value, string $key): string|array
     {
@@ -293,7 +321,7 @@ final readonly class EmailHeaders
         $normalized = [];
 
         foreach ($value as $item) {
-            $normalized[] = (string) $item;
+            $normalized[] = $item;
         }
 
         return $normalized;
@@ -302,6 +330,8 @@ final readonly class EmailHeaders
     /**
      * @param array<mixed> $values
      * @return list<string>
+     *
+     * @throws InvalidArgumentException
      */
     private function normalizeStringList(array $values, string $key): array
     {
@@ -320,6 +350,8 @@ final readonly class EmailHeaders
 
     /**
      * @param array<string, mixed> $overrides
+     *
+     * @throws InvalidArgumentException
      */
     private function overrideBool(array $overrides, string $key, bool $current): bool
     {
@@ -339,6 +371,8 @@ final readonly class EmailHeaders
      * @param array<string, mixed> $overrides
      * @param array<string, string|list<string>> $current
      * @return array<string, string|list<string>>
+     *
+     * @throws InvalidArgumentException
      */
     private function overrideCustomHeaders(array $overrides, string $key, array $current): array
     {
@@ -361,6 +395,8 @@ final readonly class EmailHeaders
 
     /**
      * @param array<string, mixed> $overrides
+     *
+     * @throws InvalidArgumentException
      */
     private function overrideEmailAddress(array $overrides, string $key, ?EmailAddress $current): ?EmailAddress
     {
@@ -378,6 +414,8 @@ final readonly class EmailHeaders
 
     /**
      * @param array<string, mixed> $overrides
+     *
+     * @throws InvalidArgumentException
      */
     private function overrideNullableBool(array $overrides, string $key, ?bool $current): ?bool
     {
@@ -395,6 +433,8 @@ final readonly class EmailHeaders
 
     /**
      * @param array<string, mixed> $overrides
+     *
+     * @throws InvalidArgumentException
      */
     private function overrideNullableString(array $overrides, string $key, ?string $current): ?string
     {
@@ -412,6 +452,8 @@ final readonly class EmailHeaders
 
     /**
      * @param array<string, mixed> $overrides
+     *
+     * @throws InvalidArgumentException
      */
     private function overridePriority(array $overrides, string $key, ?Priority $current): ?Priority
     {
@@ -431,6 +473,8 @@ final readonly class EmailHeaders
      * @param array<string, mixed> $overrides
      * @param list<string> $current
      * @return list<string>
+     *
+     * @throws InvalidArgumentException
      */
     private function overrideReferences(array $overrides, string $key, array $current): array
     {
@@ -444,6 +488,8 @@ final readonly class EmailHeaders
 
     /**
      * @param array<string, mixed> $overrides
+     *
+     * @throws InvalidArgumentException
      */
     private function overrideString(array $overrides, string $key, string $current): string
     {
@@ -461,6 +507,8 @@ final readonly class EmailHeaders
 
     /**
      * @param array<string, mixed> $overrides
+     *
+     * @throws InvalidArgumentException
      */
     private function overrideValue(
         array $overrides,
@@ -481,6 +529,7 @@ final readonly class EmailHeaders
         return $value;
     }
 
+    /** @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException */
     private function validateCommonHeaderValues(): void
     {
         foreach ([
@@ -506,6 +555,7 @@ final readonly class EmailHeaders
         }
     }
 
+    /** @throws InvalidArgumentException */
     private function validateCustomHeaders(): void
     {
         foreach ($this->customHeaders as $name => $value) {
@@ -524,6 +574,7 @@ final readonly class EmailHeaders
         }
     }
 
+    /** @throws InvalidArgumentException */
     private function validateDsnEnvelopeId(): void
     {
         if ($this->dsnEnvelopeId === null || $this->dsnEnvelopeId === '') {
@@ -535,6 +586,7 @@ final readonly class EmailHeaders
         }
     }
 
+    /** @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException */
     private function validateReferences(): void
     {
         foreach ($this->references as $reference) {

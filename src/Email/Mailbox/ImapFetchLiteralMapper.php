@@ -63,7 +63,7 @@ final readonly class ImapFetchLiteralMapper
             return false;
         }
 
-        return array_any($sections, fn($section): bool => str_contains($token, (string) $section));
+        return array_any($sections, fn($section): bool => str_contains($token, $section));
     }
 
     /**

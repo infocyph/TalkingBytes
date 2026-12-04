@@ -7,7 +7,6 @@ namespace Infocyph\TalkingBytes\Email\Receiver;
 use FilesystemIterator;
 use Infocyph\TalkingBytes\Core\Event\BestEffortEventDispatcher;
 use Infocyph\TalkingBytes\Core\Event\EventDispatcher;
-use Infocyph\TalkingBytes\Core\Event\NullEventDispatcher;
 use Infocyph\TalkingBytes\Core\Support\CancellationSignal;
 use Infocyph\TalkingBytes\Core\Support\Clock;
 use Infocyph\TalkingBytes\Core\Support\OperationDeadline;
@@ -24,9 +23,16 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
 
     private EventDispatcher $events;
 
+    private EmailParser $parser;
+
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
+     */
     public function __construct(
         private SpoolConfig $config,
-        private EmailParser $parser = new RawEmailParser(),
+        ?EmailParser $parser = null,
         private bool $deleteAfterRead = false,
         private ?string $moveAfterRead = null,
         private ?string $failedDirectory = null,
@@ -35,7 +41,8 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
         private ?CancellationSignal $cancellation = null,
         private ?OperationDeadline $operationDeadline = null,
     ) {
-        $this->events = new BestEffortEventDispatcher($events ?? new NullEventDispatcher());
+        $this->parser = $parser ?? new RawEmailParser();
+        $this->events = BestEffortEventDispatcher::wrap($events);
         $this->clock = $clock ?? Clock::system();
         $directories = array_filter([
             $this->config->directory,
@@ -43,6 +50,11 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
             $this->moveAfterRead,
             $this->failedDirectory,
         ], is_string(...));
+        foreach ($directories as $directory) {
+            if ($directory !== '') {
+                SpoolConfig::assertLocalPath($directory);
+            }
+        }
         $normalized = array_map(
             static fn(string $path): string => rtrim(str_replace('\\', '/', $path), '/'),
             $directories,
@@ -52,11 +64,22 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
         }
     }
 
+    /**
+     * @throws \RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function peek(): ?ParsedEmail
     {
         return $this->readNext(consume: false);
     }
 
+    /**
+     * @throws \RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     */
+    #[\Override]
     public function receive(): ?ParsedEmail
     {
         return $this->receiveParsed();
@@ -64,6 +87,10 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
 
     /**
      * @return list<ParsedEmail>
+     *
+     * @throws \RuntimeException
+     *
+     * @throws \InvalidArgumentException
      */
     public function receiveMany(?int $limit = null): array
     {
@@ -87,11 +114,17 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
         return $received;
     }
 
+    /**
+     * @throws \RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function receiveParsed(): ?ParsedEmail
     {
         return $this->readNext(consume: true);
     }
 
+    /** @throws RuntimeException */
     private function assertExecutionAllowed(): void
     {
         if ($this->cancellation?->isRequested() === true) {
@@ -117,7 +150,7 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
                 }
 
                 return $this->moveFileToDirectory($file, $this->config->processingDirectory, ensureUnique: true);
-            } catch (RuntimeException) {
+            } catch (RuntimeException|\InvalidArgumentException) {
                 return null;
             }
         }
@@ -135,16 +168,19 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
      */
     private function buildMetadata(string $originalPath, string $processingPath, bool $consume): array
     {
+        $sizeBytes = filesize($processingPath);
+
         return [
             'source' => 'spool',
             'path' => $originalPath,
             'original_path' => $originalPath,
             'processing_path' => $processingPath,
             'consumed_at' => $consume ? gmdate(DATE_ATOM, (int) floor($this->clock->timestamp())) : null,
-            'size_bytes' => filesize($processingPath) ?: 0,
+            'size_bytes' => $sizeBytes === false ? 0 : $sizeBytes,
         ];
     }
 
+    /** @throws RuntimeException */
     private function deleteFile(string $file, bool $strict): void
     {
         if (!file_exists($file)) {
@@ -179,6 +215,7 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
         return $file;
     }
 
+    /** @throws RuntimeException */
     private function ensureDirectory(string $directory): void
     {
         if (!is_dir($directory) && !mkdir($directory, 0700, true) && !is_dir($directory)) {
@@ -186,6 +223,11 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
         }
     }
 
+    /**
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     */
     private function finalizeRead(string $file, string $sourceFile): void
     {
         if ($this->moveAfterRead !== null && $this->moveAfterRead !== '') {
@@ -210,6 +252,7 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
         }
     }
 
+    /** @throws \InvalidArgumentException */
     private function firstSpoolFile(): ?string
     {
         $directory = rtrim($this->config->directory, '/\\\\');
@@ -245,6 +288,7 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
         return $source['dev'] === $target['dev'];
     }
 
+    /** @throws RuntimeException */
     private function markFailed(string $file, string $reason, string $sourceFile): void
     {
         if ($this->failedDirectory !== null && $this->failedDirectory !== '') {
@@ -275,12 +319,17 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
         if ($file !== $sourceFile && file_exists($file)) {
             try {
                 SpoolFilePublisher::move($file, dirname($sourceFile), targetBasename: basename($sourceFile));
-            } catch (RuntimeException) {
+            } catch (RuntimeException|\InvalidArgumentException) {
                 // Preserve the claimed file if a replacement was already published.
             }
         }
     }
 
+    /**
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     */
     private function moveFileToDirectory(
         string $file,
         string $directory,
@@ -298,6 +347,7 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
         return $this->parser->parse($raw, $metadata);
     }
 
+    /** @throws RuntimeException */
     private function readFile(string $file, bool $exclusiveLock): string|false
     {
         $maxBytes = $this->config->maxMessageBytes ?? 10_485_760;
@@ -346,6 +396,11 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
         return is_string($contents) && strlen($contents) <= $maxBytes ? $contents : false;
     }
 
+    /**
+     * @throws RuntimeException
+     *
+     * @throws \InvalidArgumentException
+     */
     private function readNext(bool $consume): ?ParsedEmail
     {
         $this->assertExecutionAllowed();
@@ -369,7 +424,7 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
                     'source' => 'spool',
                     'successful' => false,
                     'failure_category' => 'claim_failure',
-                    'duration_ms' => (int) round(($this->clock->monotonic() - $startedAt) * 1000),
+                    'duration_ms' => (int) round(($this->clock->monotonic() - $startedAt) * 1000.0),
                 ]);
 
                 return null;
@@ -386,7 +441,7 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
                     'source' => 'spool',
                     'successful' => false,
                     'failure_category' => 'read_failure',
-                    'duration_ms' => (int) round(($this->clock->monotonic() - $startedAt) * 1000),
+                    'duration_ms' => (int) round(($this->clock->monotonic() - $startedAt) * 1000.0),
                 ]);
 
                 return null;
@@ -407,7 +462,7 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
                 'successful' => false,
                 'failure_category' => 'parse_failure',
                 'exception_class' => $exception::class,
-                'duration_ms' => (int) round(($this->clock->monotonic() - $startedAt) * 1000),
+                'duration_ms' => (int) round(($this->clock->monotonic() - $startedAt) * 1000.0),
             ]);
 
             return null;
@@ -420,7 +475,7 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
         $this->events->dispatch('email.receive.finish', [
             'source' => 'spool',
             'successful' => true,
-            'duration_ms' => (int) round(($this->clock->monotonic() - $startedAt) * 1000),
+            'duration_ms' => (int) round(($this->clock->monotonic() - $startedAt) * 1000.0),
         ]);
 
         return $parsed;

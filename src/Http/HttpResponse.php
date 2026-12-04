@@ -171,7 +171,7 @@ final readonly class HttpResponse
         }
 
         $group = intdiv($this->statusCode, 100);
-        if ($group < 1 || $group > 5) {
+        if ($group > 5) {
             return null;
         }
 

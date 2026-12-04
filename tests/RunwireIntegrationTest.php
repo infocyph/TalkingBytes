@@ -38,6 +38,7 @@ use Infocyph\TalkingBytes\Resilience\RateLimiter;
 use Infocyph\TalkingBytes\Webhook\Webhook;
 use Infocyph\TalkingBytes\Webhook\WebhookMessage;
 
+/** @throws \InvalidArgumentException */
 function talkingBytesRunwireContext(bool $cooperative = false): RuntimeContext
 {
     return RuntimeContext::fromCapabilities(
@@ -55,6 +56,11 @@ function talkingBytesRunwireContext(bool $cooperative = false): RuntimeContext
     );
 }
 
+/**
+ * @throws \InvalidArgumentException
+ *
+ * @throws \LogicException
+ */
 function talkingBytesRunwireRequest(
     RuntimeContext $runtime,
     ?float $maxExecutionSeconds = null,
@@ -67,6 +73,7 @@ function talkingBytesRunwireRequest(
     );
 }
 
+/** @throws \InvalidArgumentException */
 function talkingBytesRunwireMessage(): EmailMessage
 {
     return EmailMessage::new()
@@ -87,8 +94,8 @@ it('surfaces closed borrowed Runwire coroutine scopes instead of silently blocki
     $binding = new RunwireBinding($runtime, scope: $closedScope);
     $sleeper = $binding->sleeper();
 
-    expect($sleeper)->not->toBeNull();
-    expect(fn() => $sleeper?->milliseconds(1))
+    \PHPUnit\Framework\Assert::assertNotNull($sleeper);
+    expect(fn() => $sleeper->milliseconds(1))
         ->toThrow(LogicException::class, 'Coroutine scope is already closed.');
 });
 
@@ -143,7 +150,7 @@ it('bounds borrowed Runwire stream readiness without owning the scope', function
         $read = (new CoroutineRuntime())->run(
             static function (CoroutineScope $scope) use ($runtime, $pair, &$events): string {
                 $waiter = (new RunwireBinding($runtime, scope: $scope))->streamWaiter();
-                expect($waiter)->not->toBeNull();
+                \PHPUnit\Framework\Assert::assertNotNull($waiter);
 
                 $scope->spawn(static function () use ($scope, $pair, &$events): void {
                     $scope->sleep(0.02);
@@ -151,7 +158,7 @@ it('bounds borrowed Runwire stream readiness without owning the scope', function
                     $events[] = 'writer';
                 });
 
-                $ready = $waiter?->waitReadable($pair[0], OperationDeadline::after(0.2));
+                $ready = $waiter->waitReadable($pair[0], OperationDeadline::after(0.2));
                 expect($ready)->toBeTrue();
                 $events[] = 'reader';
 
@@ -285,6 +292,7 @@ it('keeps explicitly shared resilience state across independent request bindings
 
     $breaker = new CircuitBreaker(1, 60);
     $failingTransport = new class implements HttpTransport {
+        #[\Override]
         public function send(HttpRequest $request): CommunicationResult
         {
             unset($request);
@@ -349,9 +357,10 @@ it('keeps interleaved tenant request cancellation isolated', function (): void {
         },
     );
 
+    $resultB = $results['b'] ?? throw new RuntimeException('Tenant B request did not complete.');
     expect($results['a']->metadata['cancelled'] ?? false)->toBeTrue()
         ->and($transportA->sentRequests())->toBe([])
-        ->and($results['b']->successful)->toBeTrue()
+        ->and($resultB->successful)->toBeTrue()
         ->and($transportB->sentRequests())->toHaveCount(1)
         ->and($requestB->completed())->toBeFalse();
 
@@ -505,17 +514,22 @@ it('uses a borrowed Runwire scope for retry waits without closing or driving it'
                 $events[] = 'peer';
             });
 
-            $transport = new class($events, $attempts) implements HttpTransport {
+            $record = static function (string $event) use (&$events): void {
+                $events[] = $event;
+            };
+            $transport = new class($record, $attempts) implements HttpTransport {
+                /** @param Closure(string): void $record */
                 public function __construct(
-                    private array &$events,
+                    private Closure $record,
                     private int &$attempts,
                 ) {}
 
+                #[\Override]
                 public function send(HttpRequest $request): CommunicationResult
                 {
                     unset($request);
                     $this->attempts++;
-                    $this->events[] = 'attempt-' . $this->attempts;
+                    ($this->record)('attempt-' . $this->attempts);
 
                     return $this->attempts === 1
                         ? CommunicationResult::failure(
@@ -568,9 +582,10 @@ it('maps host cancellation during cooperative backoff to the normal cancellation
             $transport = new class($attempts) implements HttpTransport {
                 public function __construct(private int &$attempts) {}
 
-                public function send(HttpRequest $httpRequest): CommunicationResult
+                #[\Override]
+                public function send(HttpRequest $request): CommunicationResult
                 {
-                    unset($httpRequest);
+                    unset($request);
                     $this->attempts++;
 
                     return CommunicationResult::failure(
@@ -626,6 +641,7 @@ it('preserves host cancellation through later pool grpc and email composition', 
     {
         public function __construct(private int &$calls) {}
 
+        #[\Override]
         public function send(EmailMessage $message): CommunicationResult
         {
             unset($message);

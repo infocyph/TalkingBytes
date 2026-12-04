@@ -7,16 +7,16 @@ use Infocyph\TalkingBytes\Email\Enum\Pop3Security;
 use Infocyph\TalkingBytes\Email\Exception\MailboxConnectionException;
 use Infocyph\TalkingBytes\Email\Mailbox\Pop3SocketTransport;
 
+require_once __DIR__ . '/Fixtures/mailbox-socket.php';
+
+/**
+ * @return resource
+ *
+ * @throws \RuntimeException
+ */
 function setPop3TransportConnection(Pop3SocketTransport $transport, string $buffer): mixed
 {
-    $stream = fopen('php://temp', 'r+');
-    if (! is_resource($stream)) {
-        throw new RuntimeException('Unable to allocate temp stream.');
-    }
-
-    fwrite($stream, $buffer);
-    rewind($stream);
-    stream_set_timeout($stream, 1);
+    $stream = talkingBytesMailboxFixtureSocket($buffer);
 
     $property = new ReflectionProperty($transport, 'connection');
     $property->setValue($transport, $stream);
@@ -24,9 +24,6 @@ function setPop3TransportConnection(Pop3SocketTransport $transport, string $buff
     return $stream;
 }
 
-/**
- * @param  resource  $stream
- */
 function teardownPop3TransportConnection(Pop3SocketTransport $transport, mixed $stream): void
 {
     if (is_resource($stream)) {

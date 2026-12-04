@@ -8,6 +8,10 @@ use Infocyph\TalkingBytes\Http\HttpClient;
 use Infocyph\TalkingBytes\Http\HttpRequest;
 use Infocyph\TalkingBytes\Http\Testing\SpyHttpTransport;
 use Infocyph\TalkingBytes\Http\Transport\CurlTransport;
+use Infocyph\TalkingBytes\Http\HttpResponse;
+use PHPUnit\Framework\Assert;
+
+require_once __DIR__ . '/Fixtures/filesystem.php';
 
 final class HttpResponseParityServer
 {
@@ -23,6 +27,7 @@ final class HttpResponseParityServer
         $this->stop();
     }
 
+    /** @throws \RuntimeException */
     public static function start(): self
     {
         $process = proc_open(
@@ -34,23 +39,72 @@ final class HttpResponseParityServer
             throw new RuntimeException('Unable to start HTTP response fixture.');
         }
 
+        $pipes = array_values($pipes);
         if (is_resource($pipes[0] ?? null)) {
             fclose($pipes[0]);
             $pipes[0] = null;
         }
 
-        if (!is_resource($pipes[1] ?? null)) {
+        $readyPipe = $pipes[1] ?? null;
+        if (!is_resource($readyPipe)) {
             proc_terminate($process);
             proc_close($process);
 
             throw new RuntimeException('HTTP response fixture readiness pipe is unavailable.');
         }
 
-        stream_set_blocking($pipes[1], false);
+        $pipes[1] = null;
+        $readyPayload = self::readReadyPayload($process, $readyPipe);
+        fclose($readyPipe);
+
+        $decoded = is_string($readyPayload) ? talkingBytesFixtureJsonArray(json_decode($readyPayload, true)) : null;
+        $port = talkingBytesFixturePort($decoded['port'] ?? null);
+        if ($port === null) {
+            self::failStartup($process, $pipes);
+        }
+
+        return new self($process, $pipes, $port);
+    }
+
+    /**
+     * @param resource $process
+     * @param array<int, resource|null> $pipes
+     *
+     * @throws \RuntimeException
+     */
+    private static function failStartup(mixed $process, array $pipes): never
+    {
+        $status = proc_get_status($process);
+        if ($status['running']) {
+            proc_terminate($process);
+        }
+
+        $error = '';
+        $errorPipe = $pipes[2] ?? null;
+        if (is_resource($errorPipe)) {
+            stream_set_blocking($errorPipe, false);
+            $error = trim((string) stream_get_contents($errorPipe));
+            fclose($errorPipe);
+        }
+        proc_close($process);
+
+        throw new RuntimeException(
+            $error === ''
+                ? 'HTTP response fixture did not become ready.'
+                : 'HTTP response fixture failed: ' . $error,
+        );
+    }
+
+    /** @param resource $process
+     * @param resource $pipe
+     */
+    private static function readReadyPayload(mixed $process, mixed $pipe): ?string
+    {
+        stream_set_blocking($pipe, false);
         $readyPayload = null;
         $deadline = microtime(true) + 15.0;
         while (microtime(true) < $deadline) {
-            $line = fgets($pipes[1]);
+            $line = fgets($pipe);
             if (is_string($line) && trim($line) !== '') {
                 $readyPayload = trim($line);
 
@@ -64,43 +118,16 @@ final class HttpResponseParityServer
 
             usleep(10_000);
         }
-
-        fclose($pipes[1]);
-        $pipes[1] = null;
-
-        $decoded = is_string($readyPayload) ? json_decode($readyPayload, true) : null;
-        $port = is_array($decoded) ? ($decoded['port'] ?? null) : null;
-        if (!is_int($port) || $port < 1) {
-            $status = proc_get_status($process);
-            if ($status['running']) {
-                proc_terminate($process);
-            }
-
-            $error = '';
-            if (is_resource($pipes[2] ?? null)) {
-                stream_set_blocking($pipes[2], false);
-                $error = trim((string) stream_get_contents($pipes[2]));
-                fclose($pipes[2]);
-                $pipes[2] = null;
-            }
-            proc_close($process);
-
-            throw new RuntimeException(
-                $error === ''
-                    ? 'HTTP response fixture did not become ready.'
-                    : 'HTTP response fixture failed: ' . $error,
-            );
-        }
-
-        return new self($process, $pipes, $port);
+        return $readyPayload;
     }
 
     public function stop(): void
     {
         foreach ([1, 2] as $index) {
-            if (is_resource($this->pipes[$index] ?? null)) {
-                fclose($this->pipes[$index]);
-                $this->pipes[$index] = null;
+            $pipe = $this->pipes[$index] ?? null;
+            $this->pipes[$index] = null;
+            if (is_resource($pipe)) {
+                fclose($pipe);
             }
         }
 
@@ -116,6 +143,41 @@ final class HttpResponseParityServer
     }
 }
 
+function talkingBytesParityBody(mixed $response): string
+{
+    Assert::assertInstanceOf(HttpResponse::class, $response);
+
+    return $response->body;
+}
+
+it('discards early hints headers and cookies when the final response has no fields', function (): void {
+    $server = HttpResponseParityServer::start();
+
+    try {
+        $base = sprintf('http://127.0.0.1:%d', $server->port);
+        $client = HttpClient::using(new CurlTransport())->withCookieJar(new CookieJar());
+        $single = $client->get($base . '/early-hints-empty-final');
+        $multi = (new CurlMultiTransport())->sendMany([
+            'request' => HttpRequest::get($base . '/early-hints-empty-final'),
+        ])->get('request');
+
+        foreach ([$single, $multi] as $result) {
+            expect($result?->successful)->toBeTrue()
+                ->and($result?->statusCode)->toBe(204);
+            Assert::assertNotNull($result);
+            $response = $result->response;
+            Assert::assertInstanceOf(HttpResponse::class, $response);
+            expect($response->headers)->toBe([]);
+        }
+
+        $echo = $client->get($base . '/cookie-echo');
+        expect($echo->successful)->toBeTrue()
+            ->and(talkingBytesParityBody($echo->response))->toBe('');
+    } finally {
+        $server->stop();
+    }
+});
+
 it('accepts valid bodyless responses and follows empty redirects', function (): void {
     $server = HttpResponseParityServer::start();
 
@@ -127,14 +189,14 @@ it('accepts valid bodyless responses and follows empty redirects', function (): 
             $result = $transport->send(HttpRequest::get($base . $path));
             expect($result->successful)->toBeTrue();
             expect($result->statusCode)->toBe($status);
-            expect($result->response?->body)->toBe('');
+            expect(talkingBytesParityBody($result->response))->toBe('');
 
             $multi = (new CurlMultiTransport())->sendMany([
                 'request' => HttpRequest::get($base . $path),
             ])->get('request');
             expect($multi?->successful)->toBeTrue();
             expect($multi?->statusCode)->toBe($status);
-            expect($multi?->response?->body)->toBe('');
+            expect(talkingBytesParityBody($multi?->response))->toBe('');
         }
 
         $redirected = $transport->send(
@@ -142,7 +204,7 @@ it('accepts valid bodyless responses and follows empty redirects', function (): 
         );
         expect($redirected->successful)->toBeTrue();
         expect($redirected->statusCode)->toBe(200);
-        expect($redirected->response?->body)->toBe('');
+        expect(talkingBytesParityBody($redirected->response))->toBe('');
     } finally {
         $server->stop();
     }
@@ -236,9 +298,9 @@ it('publishes buffered downloads only after the redirect transaction succeeds', 
         );
         expect($success->successful)->toBeTrue()
             ->and(file_get_contents($target))->toBe('FINAL-BODY')
-            ->and(glob($directory . '/tb-http-download-*') ?: [])->toBe([]);
+            ->and(talkingBytesFixtureGlob($directory . '/tb-http-download-*'))->toBe([]);
     } finally {
-        foreach (glob($directory . '/*') ?: [] as $path) {
+        foreach (talkingBytesFixtureGlob($directory . '/*') as $path) {
             if (is_file($path)) {
                 unlink($path);
             }
@@ -267,13 +329,13 @@ it('preserves cookie provenance through supported native transport decoration', 
                 HttpRequest::get($base . '/cookie-chain-start')->followRedirects(),
             );
             expect($chain->successful)->toBeTrue()
-                ->and($chain->response?->body)->toContain('origin_cookie=origin-value')
-                ->and($chain->response?->body)->not->toContain('target_cookie=target-value');
+                ->and(talkingBytesParityBody($chain->response))->toContain('origin_cookie=origin-value')
+                ->and(talkingBytesParityBody($chain->response))->not->toContain('target_cookie=target-value');
 
             $targetEcho = $client->get(sprintf('http://localhost:%d/cookie-echo', $server->port));
             expect($targetEcho->successful)->toBeTrue()
-                ->and($targetEcho->response?->body)->toContain('target_cookie=target-value')
-                ->and($targetEcho->response?->body)->not->toContain('origin_cookie=origin-value');
+                ->and(talkingBytesParityBody($targetEcho->response))->toContain('target_cookie=target-value')
+                ->and(talkingBytesParityBody($targetEcho->response))->not->toContain('origin_cookie=origin-value');
         }
     } finally {
         $server->stop();
@@ -290,7 +352,7 @@ it('sends no upload bytes after a 303 redirect converts the request to GET', fun
 
         foreach (['/upload-303', '/upload-cross-303'] as $path) {
             $stream = fopen('php://temp', 'w+b');
-            expect($stream)->toBeResource();
+            Assert::assertIsResource($stream);
             fwrite($stream, 'audit-sentinel');
             rewind($stream);
 
@@ -301,8 +363,8 @@ it('sends no upload bytes after a 303 redirect converts the request to GET', fun
             );
 
             expect($result->successful)->toBeTrue()
-                ->and($result->response?->body)->toBe('GET:')
-                ->and(is_resource($stream))->toBeTrue();
+                ->and(talkingBytesParityBody($result->response))->toBe('GET:')
+                ->and(ftell($stream))->toBeInt();
 
             fclose($stream);
         }

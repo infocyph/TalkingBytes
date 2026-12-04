@@ -30,11 +30,13 @@ final readonly class EmailMessage
         private array $metadata,
     ) {}
 
+    /** @throws InvalidArgumentException */
     public static function new(): self
     {
         return new self(new EmailEnvelope(), new EmailHeaders(), '', '', [], []);
     }
 
+    /** @throws \LogicException */
     public function assertReadyToSend(): void
     {
         $this->envelope->assertCanSend();
@@ -45,6 +47,11 @@ final readonly class EmailMessage
         }
     }
 
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
+     *
+     * @throws InvalidArgumentException
+     */
     public function attach(string $filePath, ?string $filename = null, int $maxSizeBytes = 26214400): self
     {
         $attachments = $this->attachments;
@@ -53,6 +60,11 @@ final readonly class EmailMessage
         return new self($this->envelope, $this->headers, $this->htmlBody, $this->textBody, $attachments, $this->metadata);
     }
 
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function attachData(
         string $content,
         string $name,
@@ -65,6 +77,11 @@ final readonly class EmailMessage
         return new self($this->envelope, $this->headers, $this->htmlBody, $this->textBody, $attachments, $this->metadata);
     }
 
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
+     *
+     * @throws InvalidArgumentException
+     */
     public function attachInline(string $filePath, string $contentId, ?string $filename = null, int $maxSizeBytes = 26214400): self
     {
         $attachments = $this->attachments;
@@ -73,6 +90,11 @@ final readonly class EmailMessage
         return new self($this->envelope, $this->headers, $this->htmlBody, $this->textBody, $attachments, $this->metadata);
     }
 
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function attachInlineData(
         string $content,
         string $name,
@@ -95,6 +117,9 @@ final readonly class EmailMessage
 
     /**
      * @param resource $stream
+     *
+     * @throws InvalidArgumentException
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
      */
     public function attachInlineStream(
         mixed $stream,
@@ -128,6 +153,9 @@ final readonly class EmailMessage
 
     /**
      * @param resource $stream
+     *
+     * @throws InvalidArgumentException
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
      */
     public function attachStream(
         mixed $stream,
@@ -148,6 +176,11 @@ final readonly class EmailMessage
         return new self($this->envelope, $this->headers, $this->htmlBody, $this->textBody, $attachments, $this->metadata);
     }
 
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function bcc(string ...$mailboxes): self
     {
         $bcc = array_merge($this->envelope->bcc, $this->parseMailboxes(...$mailboxes));
@@ -162,11 +195,21 @@ final readonly class EmailMessage
         );
     }
 
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function bounceTo(string $mailbox): self
     {
         return $this->returnPath($mailbox);
     }
 
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function cc(string ...$mailboxes): self
     {
         $cc = array_merge($this->envelope->cc, $this->parseMailboxes(...$mailboxes));
@@ -181,6 +224,7 @@ final readonly class EmailMessage
         );
     }
 
+    /** @throws InvalidArgumentException */
     public function deliveryNotification(
         bool $success = false,
         bool $failure = true,
@@ -209,6 +253,7 @@ final readonly class EmailMessage
         return array_values(array_filter($values, is_string(...)));
     }
 
+    /** @throws InvalidArgumentException */
     public function dsnEnvelopeId(?string $envelopeId): self
     {
         return new self(
@@ -223,6 +268,10 @@ final readonly class EmailMessage
 
     /**
      * @return array{0:self,1:string}
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
+     *
+     * @throws InvalidArgumentException
      */
     public function embed(
         string $filePath,
@@ -243,6 +292,11 @@ final readonly class EmailMessage
         return $this->envelope;
     }
 
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function from(string $email, ?string $name = null): self
     {
         $from = new EmailAddress($email, $name);
@@ -250,6 +304,7 @@ final readonly class EmailMessage
         return new self($this->envelope->withFrom($from), $this->headers, $this->htmlBody, $this->textBody, $this->attachments, $this->metadata);
     }
 
+    /** @throws InvalidArgumentException */
     public function generalHeaders(string $language = '', ?Priority $priority = null, string $mailer = ''): self
     {
         return new self(
@@ -264,6 +319,8 @@ final readonly class EmailMessage
 
     /**
      * @param string|list<string> $value
+     *
+     * @throws InvalidArgumentException
      */
     public function header(string $name, string|array $value): self
     {
@@ -279,6 +336,8 @@ final readonly class EmailMessage
 
     /**
      * @param array<string, string|list<string>> $headers
+     *
+     * @throws InvalidArgumentException
      */
     public function headers(array $headers): self
     {
@@ -307,6 +366,7 @@ final readonly class EmailMessage
         return $this->htmlBody;
     }
 
+    /** @throws InvalidArgumentException */
     public function listHeaders(
         ?string $listId = null,
         ?string $unsubscribe = null,
@@ -326,6 +386,8 @@ final readonly class EmailMessage
 
     /**
      * @param list<string> $references
+     *
+     * @throws InvalidArgumentException
      */
     public function messageDetails(?string $messageId = null, ?string $inReplyTo = null, array $references = []): self
     {
@@ -347,6 +409,7 @@ final readonly class EmailMessage
         return $this->metadata;
     }
 
+    /** @throws \LogicException */
     public function mimeBoundary(string $role): string
     {
         $seed = $this->metadata['_mime_boundary_seed'] ?? null;
@@ -357,6 +420,7 @@ final readonly class EmailMessage
         return substr(hash_hmac('sha256', $role, $seed), 0, 32);
     }
 
+    /** @throws InvalidArgumentException */
     public function miscHeaders(
         ?bool $confirmedOptIn = null,
         ?string $spamStatus = null,
@@ -377,11 +441,13 @@ final readonly class EmailMessage
         );
     }
 
+    /** @throws InvalidArgumentException */
     public function oneClickUnsubscribe(string $url): self
     {
         return $this->withHeadersData($this->headers->withOneClickUnsubscribe($url));
     }
 
+    /** @throws \LogicException */
     public function prepare(): self
     {
         if (isset($this->metadata['_prepared_date'], $this->metadata['_mime_boundary_seed'])) {
@@ -396,7 +462,8 @@ final readonly class EmailMessage
 
         $messageId = $this->headers->messageId;
         if ($messageId === null || trim($messageId) === '') {
-            $domain = substr(strrchr($from->email, '@') ?: '@localhost', 1);
+            $suffix = strrchr($from->email, '@');
+            $domain = $suffix === false ? 'localhost' : substr($suffix, 1);
             $messageId = sprintf('<%s@%s>', bin2hex(random_bytes(16)), $domain);
         }
 
@@ -419,16 +486,31 @@ final readonly class EmailMessage
         return is_string($value) ? $value : null;
     }
 
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function readReceiptTo(string $mailbox): self
     {
         return $this->withMailboxAddressHeader($mailbox, static fn(EmailHeaders $headers, EmailAddress $address): EmailHeaders => $headers->withReadReceiptTo($address));
     }
 
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function replyTo(string $mailbox): self
     {
         return $this->withMailboxAddressHeader($mailbox, static fn(EmailHeaders $headers, EmailAddress $address): EmailHeaders => $headers->withReplyTo($address));
     }
 
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function returnPath(string $mailbox): self
     {
         return new self(
@@ -441,11 +523,17 @@ final readonly class EmailMessage
         );
     }
 
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function sender(string $mailbox): self
     {
         return $this->withMailboxAddressHeader($mailbox, static fn(EmailHeaders $headers, EmailAddress $address): EmailHeaders => $headers->withSender($address));
     }
 
+    /** @throws InvalidArgumentException */
     public function subject(string $subject): self
     {
         return new self($this->envelope, $this->headers->withSubject($subject), $this->htmlBody, $this->textBody, $this->attachments, $this->metadata);
@@ -487,6 +575,11 @@ final readonly class EmailMessage
         return $this->textBody;
     }
 
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function to(string ...$mailboxes): self
     {
         $to = array_merge($this->envelope->to, $this->parseMailboxes(...$mailboxes));
@@ -501,6 +594,11 @@ final readonly class EmailMessage
         );
     }
 
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function withBcc(string ...$mailboxes): self
     {
         return new self(
@@ -513,6 +611,11 @@ final readonly class EmailMessage
         );
     }
 
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function withCc(string ...$mailboxes): self
     {
         return new self(
@@ -525,6 +628,7 @@ final readonly class EmailMessage
         );
     }
 
+    /** @throws InvalidArgumentException */
     public function withDkimSignature(string $value): self
     {
         if ($value === '' || preg_match('/[\r\n\0]/', $value) === 1) {
@@ -544,6 +648,8 @@ final readonly class EmailMessage
 
     /**
      * @param array<string, string|list<string>> $headers
+     *
+     * @throws InvalidArgumentException
      */
     public function withHeaders(array $headers): self
     {
@@ -572,6 +678,7 @@ final readonly class EmailMessage
         );
     }
 
+    /** @throws InvalidArgumentException */
     public function withoutDeliveryNotification(): self
     {
         return new self(
@@ -584,6 +691,7 @@ final readonly class EmailMessage
         );
     }
 
+    /** @throws InvalidArgumentException */
     public function withoutHeader(string $name): self
     {
         return new self(
@@ -596,6 +704,7 @@ final readonly class EmailMessage
         );
     }
 
+    /** @throws InvalidArgumentException */
     public function withoutListHeaders(): self
     {
         return new self(
@@ -608,6 +717,7 @@ final readonly class EmailMessage
         );
     }
 
+    /** @throws InvalidArgumentException */
     public function withoutReadReceipt(): self
     {
         return new self(
@@ -620,6 +730,7 @@ final readonly class EmailMessage
         );
     }
 
+    /** @throws InvalidArgumentException */
     public function withoutReplyTo(): self
     {
         return new self(
@@ -644,6 +755,7 @@ final readonly class EmailMessage
         );
     }
 
+    /** @throws InvalidArgumentException */
     public function withoutSender(): self
     {
         return new self(
@@ -656,6 +768,11 @@ final readonly class EmailMessage
         );
     }
 
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
+     */
     public function withTo(string ...$mailboxes): self
     {
         return new self(
@@ -680,7 +797,7 @@ final readonly class EmailMessage
 
         $normalized = [];
         foreach ($value as $item) {
-            $normalized[] = (string) $item;
+            $normalized[] = $item;
         }
 
         return $normalized;
@@ -688,6 +805,10 @@ final readonly class EmailMessage
 
     /**
      * @return list<EmailAddress>
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
      */
     private function parseMailboxes(string ...$mailboxes): array
     {
@@ -714,6 +835,10 @@ final readonly class EmailMessage
 
     /**
      * @param callable(EmailHeaders, EmailAddress):EmailHeaders $apply
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException
+     *
+     * @throws \InvalidArgumentException
      */
     private function withMailboxAddressHeader(string $mailbox, callable $apply): self
     {

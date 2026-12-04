@@ -13,6 +13,7 @@ final readonly class OperationDeadline
         private float $deadlineAt,
     ) {}
 
+    /** @throws InvalidArgumentException */
     public static function after(float $seconds, ?Clock $clock = null): self
     {
         if (!is_finite($seconds) || $seconds <= 0.0) {
@@ -24,6 +25,7 @@ final readonly class OperationDeadline
         return self::at($clock->monotonic() + $seconds, $clock);
     }
 
+    /** @throws InvalidArgumentException */
     public static function at(float $monotonicSeconds, ?Clock $clock = null): self
     {
         if (!is_finite($monotonicSeconds) || $monotonicSeconds < 0.0) {
@@ -33,6 +35,7 @@ final readonly class OperationDeadline
         return new self($clock ?? Clock::system(), $monotonicSeconds);
     }
 
+    /** @throws \InvalidArgumentException */
     public function earliest(self $other): self
     {
         return $this->remainingSeconds() <= $other->remainingSeconds()
@@ -40,30 +43,47 @@ final readonly class OperationDeadline
             : $other;
     }
 
-    /** @phpstan-impure */
+    /**
+     * @phpstan-impure
+     *
+     * @throws \InvalidArgumentException
+     */
     public function expired(): bool
     {
         return $this->remainingSeconds() <= 0.0;
     }
 
-    /** @phpstan-impure */
+    /**
+     * @phpstan-impure
+     *
+     * @throws \InvalidArgumentException
+     */
     public function remainingMicroseconds(): int
     {
         return $this->remainingUnits(1_000_000);
     }
 
-    /** @phpstan-impure */
+    /**
+     * @phpstan-impure
+     *
+     * @throws \InvalidArgumentException
+     */
     public function remainingMilliseconds(): int
     {
         return $this->remainingUnits(1_000);
     }
 
-    /** @phpstan-impure */
+    /**
+     * @phpstan-impure
+     *
+     * @throws \InvalidArgumentException
+     */
     public function remainingSeconds(): float
     {
         return max(0.0, $this->deadlineAt - $this->clock->monotonic());
     }
 
+    /** @throws \InvalidArgumentException */
     private function remainingUnits(int $unitsPerSecond): int
     {
         $remaining = $this->remainingSeconds();
@@ -71,7 +91,7 @@ final readonly class OperationDeadline
             return 0;
         }
 
-        $scaled = $remaining * $unitsPerSecond;
+        $scaled = $remaining * (float) $unitsPerSecond;
         if ($scaled >= PHP_INT_MAX) {
             return PHP_INT_MAX;
         }

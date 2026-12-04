@@ -38,9 +38,9 @@ function readWithoutWarnings(mixed $stream): string|false
 }
 
 /**
- * @param list<resource> $read
- * @param list<resource> $write
- * @param list<resource> $except
+ * @param array<array-key, resource> $read
+ * @param array<array-key, resource> $write
+ * @param array<array-key, resource> $except
  */
 function selectWithoutWarnings(array &$read, array &$write, array &$except): int|false
 {
@@ -75,9 +75,9 @@ function writeWithoutWarnings(mixed $stream, string $data): int|false
 
 $expectedRequests = (int) ($argv[1] ?? 0);
 $delayMicroseconds = (int) ($argv[2] ?? 0);
-$readyPath = $argv[3] ?? '';
+$readyPath = 'ready.json';
 
-if ($expectedRequests < 0 || $delayMicroseconds < 0 || $readyPath === '') {
+if ($expectedRequests < 0 || $delayMicroseconds < 0) {
     throw new InvalidArgumentException('Invalid sustained HTTP server arguments.');
 }
 
@@ -155,7 +155,7 @@ while (($unbounded || $completed < $expectedRequests) && microtime(true) < $dead
 
         $clients[$id]['buffer'] .= $chunk;
         if ($clients[$id]['due'] === null && str_contains($clients[$id]['buffer'], "\r\n\r\n")) {
-            $clients[$id]['due'] = microtime(true) + ($delayMicroseconds / 1_000_000);
+            $clients[$id]['due'] = microtime(true) + ((float) $delayMicroseconds / 1_000_000.0);
         }
     }
 
