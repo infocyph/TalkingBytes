@@ -9,7 +9,6 @@ use Infocyph\Runwire\RequestContext;
 use Infocyph\Runwire\RuntimeContext;
 use Infocyph\TalkingBytes\Core\Event\BestEffortEventDispatcher;
 use Infocyph\TalkingBytes\Core\Event\EventDispatcher;
-use Infocyph\TalkingBytes\Core\Event\NullEventDispatcher;
 use Infocyph\TalkingBytes\Core\Support\CancellationSignal;
 use Infocyph\TalkingBytes\Core\Support\Clock;
 use Infocyph\TalkingBytes\Core\Support\OperationDeadline;
@@ -31,7 +30,7 @@ final readonly class EmailReceiverFactory
         private ?OperationDeadline $operationDeadline = null,
         private ?RunwireBinding $runwireBinding = null,
     ) {
-        $this->events = new BestEffortEventDispatcher($events ?? new NullEventDispatcher());
+        $this->events = BestEffortEventDispatcher::wrap($events);
         $this->clock = $clock ?? Clock::system();
     }
 

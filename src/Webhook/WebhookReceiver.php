@@ -6,7 +6,6 @@ namespace Infocyph\TalkingBytes\Webhook;
 
 use Infocyph\TalkingBytes\Core\Event\BestEffortEventDispatcher;
 use Infocyph\TalkingBytes\Core\Event\EventDispatcher;
-use Infocyph\TalkingBytes\Core\Event\NullEventDispatcher;
 use Infocyph\TalkingBytes\Webhook\Contracts\WebhookReplayStore;
 use Infocyph\TalkingBytes\Webhook\Model\WebhookEvent;
 use Infocyph\TalkingBytes\Webhook\Support\WebhookHeaders;
@@ -32,7 +31,7 @@ final readonly class WebhookReceiver
         if ($this->replayTtlSeconds < 1 || $this->maxPayloadBytes < 1) {
             throw new InvalidArgumentException('Webhook replay TTL and payload limit must be greater than zero.');
         }
-        $this->events = new BestEffortEventDispatcher($events ?? new NullEventDispatcher());
+        $this->events = BestEffortEventDispatcher::wrap($events);
     }
 
     /**
