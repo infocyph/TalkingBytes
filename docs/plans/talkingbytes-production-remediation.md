@@ -27,7 +27,7 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 | B14 | Webhook signing and replay | Verified webhook signing/tamper/replay regressions at 26df1fa |
 | B15 | Structural simplification and complexity | Active: pool failure lifecycle consolidation (B15E) |
 | B16 | Hot-path and sustained performance | Prior green 26df1fa baseline; allocation reduction B16C pending hosted comparison |
-| B17 | Docs and migration | Active: Runwire 4 and spool trust-boundary documentation |
+| B17 | Docs and migration | Upgrade guide and historical release-note corrections added; final documentation verification pending |
 | B18 | All hosted CI, consumer qualification, release | Pending |
 
 ## Engineering evidence (EXEC-01/02/03)
@@ -342,3 +342,6 @@ At df164a8, inventory remains 305 production source files (same as 2.3.1); size 
 
 ### B16C / PERF, MEM-01
 PoolResult count-only queries previously materialized filtered result arrays. Count successful results directly and derive failed count from total minus successful; preserve public keyed successful()/failed() arrays and first-error semantics. No retained indexes, cached state or new types. Added empty, singleton success/failure and mixed sparse-key count parity test. B15E/B16C sustained gate must remain green versus 2.3.1; do not attribute previous +1.08/+1.09/+1.29% throughput measurements to this change. Hosted verification pending.
+
+### B17C / COMPAT, CONFIG, OPS
+Add unversioned upgrade guide from 2.3.1 (release number undecided), list extension/runtime requirements, Runwire 4 optional binding, strict HTTP peer verification and conservative address policy, IMAP capability refresh/UID-scoped fallback, spool trust and native gRPC fixture qualification, and additive explicit-null defaults with reflection-visible differences. Preserve historical release evidence, distinguish checkpoint measurements from current optimization, and require exact published consumer evidence under B18. Link guide in toctree and release checklist. Hosted docs and release acceptance pending; no release tag/version selected.

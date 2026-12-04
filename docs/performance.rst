@@ -152,6 +152,17 @@ level for the directly comparable 2.3.1 unbound-to-candidate unbound path.
 Runwire-bound throughput is characterized separately; do not treat those
 measurements as a before/after Runwire threshold.
 
+Verified remediation checkpoint
+-------------------------------
+
+Hosted run `47262959400 <https://github.com/infocyph/TalkingBytes/actions/runs/47262959400>`_
+verified revision ``26df1fa`` before the subsequent structural optimization.
+Compared with 2.3.1, candidate unbound successful RPM was +1.08%, +1.09%
+and +1.29% at concurrency 5, 20 and 50 respectively. Runwire-bound RPM was
+-0.47%, -0.60% and -1.93% relative to the candidate unbound mode. All three
+unbound comparisons passed the existing 2% gate. These are checkpoint results,
+not measurements of later changes or a universal deployment capacity claim.
+
 Production RPM is host-owned
 ----------------------------
 
