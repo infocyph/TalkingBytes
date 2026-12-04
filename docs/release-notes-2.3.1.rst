@@ -9,7 +9,7 @@ the 2.3 public protocol interfaces, keeps Runwire an optional integration,
 and updates the supported binding to published Runwire 3.0. No
 new event-loop ownership, implicit runtime or required production Runwire
 dependency is introduced. The release is the baseline for the subsequent remediation; see
-:doc:`upgrade-from-2.3.1` for the next candidate's changes.
+:doc:`upgrade-from-2.3.1` for the 2.4.0 migration.
 
 Correctness and security
 ------------------------

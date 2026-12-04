@@ -8,6 +8,7 @@ From ``composer.json``:
 
 - ``ext-curl``
 - ``ext-fileinfo``
+- ``ext-filter``
 - ``ext-openssl``
 
 Suggested extensions/packages
@@ -15,6 +16,7 @@ Suggested extensions/packages
 
 - ``ext-grpc`` for native gRPC transport
 - ``grpc/grpc`` for generated PHP gRPC clients
+- ``infocyph/runwire`` for optional host-runtime binding (supported 4.0.1+ 4.x)
 - ``ext-mbstring`` for robust charset conversion
 - ``ext-posix`` for best-effort Unix sendmail process-group cleanup
 - ``ext-iconv`` as charset fallback when mbstring is unavailable

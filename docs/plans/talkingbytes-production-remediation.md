@@ -1,6 +1,6 @@
 # TalkingBytes production remediation
 
-Baseline: main be6ca68deb31f730054122a421fe0a400a99a227, latest release 2.3.1. Release target undecided.
+Baseline: main be6ca68deb31f730054122a421fe0a400a99a227, latest release 2.3.1. Release target 2.4.0.
 Sources: [feedback](https://github.com/infocyph/infbyte-app-experiment/blob/main/feedbacks/talkingbytes.md), [engineering rules](https://github.com/infocyph/PHPForge/blob/main/resources/engineering-principles.md), [CI baseline](https://github.com/infocyph/TalkingBytes/actions/runs/46229615984).
 
 Baseline 458 tracked files, 305 source; CI 12 pass/11 fail/1 skip; PHPStan 438 and Psalm 1489 on each PHP 8.4–8.6. Rector redundant statusGroup lower bound; grpc/grpc 1.82.0 security advisory PKSA-pwrg-9hf1-r8jr; MSG-001 post-auth IMAP capability refresh gap. Exact playground inventory and reproduction pending.
@@ -28,7 +28,7 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 | B15 | Structural simplification and complexity | P1/P2 implementation and P3 compatible cleanup complete; final-head qualification pending |
 | B16 | Hot-path and sustained performance | B15E/B16C verified against 2.3.1 at d5a1dd3; final-head gate pending |
 | B17 | Docs and migration | Upgrade guide and historical release-note corrections added; final documentation verification pending |
-| B18 | All hosted CI, consumer qualification, release | Pending |
+| B18 | All hosted CI, consumer qualification, release | Upstream green 3609331; final docs/cleanup, warm cache and post-publication consumer evidence pending |
 
 ## Engineering evidence (EXEC-01/02/03)
 
@@ -395,3 +395,6 @@ Run 47274896275 at 9e369a8: all 22 non-native executed jobs passed, packaged job
 
 ### B18D / shared audit policy and container checkout ownership
 Run 47277306463 at e6f37a0 completed with 22 successful non-native jobs, two native failures and two non-applicable skips. Packaged job 144854110995 successfully installed signed Remi PHP CLI 8.5.13 and php-pecl-grpc 1.86.0 RPM (rpm ownership check and php --ri grpc passed); versioned job 144854111139 completed the requested 1.86.0 installation and staging on Ubuntu 26.04. Both installed grpc/grpc 1.86.0, google/protobuf 5.36.2, and grpcio 1.86.0 and reported no security advisories. Both failed before wire tests because raw composer audit defaults to failing on abandoned doctrine/annotations 2.0.2, already present in the shared PHPForge dev toolchain. Align the composite native action with the existing mandatory PHPForge composer ic:release:audit policy (ComposerAuditor reports abandonment, fails on advisories or unsuccessful audit); no advisory suppression, audit bypass or dependency override. Register only GITHUB_WORKSPACE as safe.directory in packaged container to eliminate Composer's root-version ownership warning; no wildcard trust. Packaged availability confirmed, native wire tests and successful cache save/restore still pending. All prior implementation, performance, documentation and standard analyzer/QA gates remain green for e6f37a0. Exact STRUCT-13 executable-line ratios remain unmeasured and published-package consumer certification awaits an authorized release. No production changes.
+
+### B18E / 2.4.0 release preparation
+Hosted run 47279351572 at 360933190500f9225a57096ab721dd61888db3a2: 24 successful, zero failed, two non-applicable skips; 542 tests / 3140 assertions, all supported analyzer/QA/benchmark lanes, zero advisories, both native lanes 3 tests / 55 assertions each and clean exit, packaged Remi PHP 8.5/ext-grpc 1.86.0 verified, versioned 1.86.0 compiled and cache saved. Sustained unbound +0.20%, -1.16%, +24.49% at c5/20/50; Runwire separately -0.87%, +0.35%, -21.47% versus unbound; substantial c50 variance, no generalized speedup claimed. 158/158 threads resolved. Select 2.4.0 minor with documented optional Runwire 4 binding compatibility change, stricter security policy and reflection-visible defaults. No blanket backwards-compatibility guarantee or exhaustive public API diff asserted. STRUCT-13 triggers are non-blocking; precise executable-line/trivial-method/pass-through metrics remain unmeasured; prior full inventory and targeted review with all P1/P2 implemented and P3 justified are retained. Final docs/cleanup head and warm cache require verification. Preserve tracker via immutable history before removal; B18 published-package consumer remains post-release. No merge or tag.

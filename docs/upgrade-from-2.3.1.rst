@@ -1,8 +1,8 @@
 Upgrading from TalkingBytes 2.3.1
 =================================
 
-This guide describes the next remediation candidate, not a published release
-or a selected version number. Review the final release notes before deploying.
+This guide describes the changes from 2.3.1 to 2.4.0. Review
+:doc:`release-notes-2.4` before deploying.
 
 Runtime and optional integrations
 ---------------------------------
@@ -12,9 +12,11 @@ The required extensions are curl, fileinfo, filter and openssl. Runwire is
 optional; applications using its binding must upgrade to the supported 4.0.1+
 4.x line. Unbound applications need not install Runwire. Keep borrowed scopes
 open throughout operations; see :doc:`runwire-integration`.
-Native gRPC remains optional; the verified native fixture used ext-grpc and
-grpc/grpc 1.86.0 with google/protobuf 5.36.2. These are tested versions, not
-new mandatory dependencies for ordinary installs.
+Native gRPC remains optional. Both packaged and versioned native CI lanes
+passed with ext-grpc and grpc/grpc 1.86.0 and google/protobuf 5.36.2. These
+are tested versions, not new mandatory dependencies for ordinary installs.
+Use a provider-enabled compatible extension rather than compiling at runtime;
+see :doc:`grpc/native`.
 
 Security and protocol behavior
 ------------------------------

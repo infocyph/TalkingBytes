@@ -72,9 +72,10 @@ Documentation readiness
 Versioning
 ----------
 
-- update changelog or release notes and :doc:`upgrade-from-2.3.1`
-- qualify the published package in the integrating application against its
-  frozen workload matrix and record the exact installed versions
+- update :doc:`release-notes-2.4` and :doc:`upgrade-from-2.3.1`
+- after publication, qualify the exact released package in the integrating
+  application against its frozen workload matrix before production rollout;
+  record exact installed versions and outcomes
 - review the public API snapshot before accepting any breaking change
 - compare native component benchmarks with the accepted baseline
 - compare unbound, Runwire-bound, and bound-resolved construction benchmarks
