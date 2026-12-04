@@ -6,7 +6,6 @@ namespace Infocyph\TalkingBytes\Email\Mailbox;
 
 use Infocyph\TalkingBytes\Core\Event\BestEffortEventDispatcher;
 use Infocyph\TalkingBytes\Core\Event\EventDispatcher;
-use Infocyph\TalkingBytes\Core\Event\NullEventDispatcher;
 use Infocyph\TalkingBytes\Core\Support\CancellationSignal;
 use Infocyph\TalkingBytes\Core\Support\Clock;
 use Infocyph\TalkingBytes\Core\Support\OperationDeadline;
@@ -50,7 +49,7 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         private readonly ?OperationDeadline $operationDeadline = null,
         private readonly ?StreamWaiter $streamWaiter = null,
     ) {
-        $this->events = new BestEffortEventDispatcher($events ?? new NullEventDispatcher());
+        $this->events = BestEffortEventDispatcher::wrap($events);
         $this->clock = $clock ?? Clock::system();
         $this->sleeper = $sleeper ?? Sleeper::system();
     }

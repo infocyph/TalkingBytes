@@ -7,7 +7,6 @@ namespace Infocyph\TalkingBytes\Email\Receiver;
 use FilesystemIterator;
 use Infocyph\TalkingBytes\Core\Event\BestEffortEventDispatcher;
 use Infocyph\TalkingBytes\Core\Event\EventDispatcher;
-use Infocyph\TalkingBytes\Core\Event\NullEventDispatcher;
 use Infocyph\TalkingBytes\Core\Support\CancellationSignal;
 use Infocyph\TalkingBytes\Core\Support\Clock;
 use Infocyph\TalkingBytes\Core\Support\OperationDeadline;
@@ -43,7 +42,7 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
         private ?OperationDeadline $operationDeadline = null,
     ) {
         $this->parser = $parser ?? new RawEmailParser();
-        $this->events = new BestEffortEventDispatcher($events ?? new NullEventDispatcher());
+        $this->events = BestEffortEventDispatcher::wrap($events);
         $this->clock = $clock ?? Clock::system();
         $directories = array_filter([
             $this->config->directory,
