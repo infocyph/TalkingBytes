@@ -21,6 +21,9 @@ Pre-release gates
   and IDLE session reuse
 - verify native gRPC interoperability, trusted/untrusted TLS, hostname
   rejection, status mapping, deadlines, cancellation, and clean process exit
+  in both the distribution-binary and versioned-extension lanes; record
+  their actual installed versions separately and do not substitute a source
+  build for a failed binary-package lane
 - verify the Runwire-absent production install and Runwire-present direct/transitive
   integration gates are green
 - verify the reusable PHPForge workflow follows the intended ``@main`` policy and

@@ -350,6 +350,13 @@ jobs:
   native-grpc-integration:
     if: github.event_name != 'push' || !startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        installation: [packaged, versioned]
+    name: native-grpc-integration (${{ matrix.installation }})
+    env:
+      GRPC_INSTALLATION: ${{ matrix.installation }}
 
     steps:
       - name: Checkout
@@ -362,7 +369,21 @@ jobs:
           extensions: "curl, fileinfo, filter, openssl"
           coverage: none
 
-      - name: Inspect native extension and cache compatibility
+      - name: Install hosting-style binary package (no source fallback)
+        if: matrix.installation == 'packaged'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          apt-cache policy php8.5-grpc
+          sudo apt-get install -y --no-install-recommends php8.5-grpc
+          dpkg-query -W php8.5-grpc
+          dpkg-query -L php8.5-grpc | grep -Fx "$(php-config --extension-dir)/grpc.so"
+          php --ri grpc
+          php -r 'exit(extension_loaded("grpc") ? 0 : 1);'
+
+      - name: Determine versioned extension cache compatibility
+        if: matrix.installation == 'versioned'
         id: grpc-platform
         shell: bash
         run: |
@@ -372,15 +393,9 @@ jobs:
           extension_api="$(basename "$(php-config --extension-dir)")"
           libc="$(getconf GNU_LIBC_VERSION | tr ' ' '-')"
           echo "key=grpc-native-v1-${ID}-${VERSION_ID}-${RUNNER_ARCH}-${abi}-${extension_api}-${libc}-1.86.0-clang" >> "$GITHUB_OUTPUT"
-          if php -r 'exit(extension_loaded("grpc") && version_compare((string) phpversion("grpc"), "1.86.0", ">=") ? 0 : 1);'; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-            echo "Using existing compatible ext-grpc."
-          else
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-          fi
 
-      - name: Restore compiled native gRPC extension
-        if: steps.grpc-platform.outputs.ready != 'true'
+      - name: Restore verified versioned gRPC binary
+        if: matrix.installation == 'versioned'
         id: grpc-cache
         uses: actions/cache/restore@v6
         with:
@@ -388,7 +403,7 @@ jobs:
           key: ${{ steps.grpc-platform.outputs.key }}
 
       - name: Enable cached native gRPC extension
-        if: steps.grpc-cache.outputs.cache-hit == 'true'
+        if: matrix.installation == 'versioned' && steps.grpc-cache.outputs.cache-hit == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -401,42 +416,8 @@ jobs:
           php -r 'if (!extension_loaded("grpc") || phpversion("grpc") !== "1.86.0") { fwrite(STDERR, "Invalid cached gRPC extension; invalidate the cache key.\n"); exit(1); }'
           php --ri grpc
 
-      - name: Check for a compatible packaged extension
-        if: steps.grpc-platform.outputs.ready != 'true' && steps.grpc-cache.outputs.cache-hit != 'true'
-        id: grpc-package
-        shell: bash
-        run: |
-          set -euo pipefail
-          candidate="$(apt-cache policy php8.5-grpc | awk '/Candidate:/ {print $2; exit}')"
-          candidate="${candidate#*:}"
-          if [[ -n "$candidate" && "$candidate" != "(none)" ]] && dpkg --compare-versions "$candidate" ge 1.86.0; then
-            echo "available=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "available=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Install packaged native gRPC extension
-        if: steps.grpc-package.outputs.available == 'true'
-        uses: shivammathur/setup-php@v2
-        env:
-          GRPC_CONFIGURE_PREFIX_OPTS: CC=clang CXX=clang++
-        with:
-          php-version: "8.5"
-          extensions: "grpc"
-          coverage: none
-
-      - name: Check whether native compilation is required
-        id: grpc-build
-        shell: bash
-        run: |
-          if php -r 'exit(extension_loaded("grpc") && version_compare((string) phpversion("grpc"), "1.86.0", ">=") ? 0 : 1);'; then
-            echo "required=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "required=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Build native gRPC extension on cache miss
-        if: steps.grpc-build.outputs.required == 'true'
+      - name: Install versioned gRPC extension on cache miss
+        if: matrix.installation == 'versioned' && steps.grpc-cache.outputs.cache-hit != 'true'
         uses: shivammathur/setup-php@v2
         env:
           GRPC_CONFIGURE_PREFIX_OPTS: CC=clang CXX=clang++
@@ -445,12 +426,12 @@ jobs:
           extensions: "grpc-1.86.0"
           coverage: none
 
-      - name: Stage compiled native extension for caching
-        if: steps.grpc-build.outputs.required == 'true'
+      - name: Stage verified-version binary for caching
+        if: matrix.installation == 'versioned' && steps.grpc-cache.outputs.cache-hit != 'true'
         shell: bash
         run: |
           set -euo pipefail
-          php -r 'if (!extension_loaded("grpc") || phpversion("grpc") !== "1.86.0") { fwrite(STDERR, "Native build did not install gRPC 1.86.0.\n"); exit(1); }'
+          php -r 'if (!extension_loaded("grpc") || phpversion("grpc") !== "1.86.0") { fwrite(STDERR, "Versioned installation did not provide gRPC 1.86.0.\n"); exit(1); }'
           mkdir -p "$RUNNER_TEMP/grpc-native-cache"
           cp "$(php-config --extension-dir)/grpc.so" "$RUNNER_TEMP/grpc-native-cache/grpc.so"
 
@@ -473,12 +454,15 @@ jobs:
             --with-all-dependencies
           python -m pip install --disable-pip-version-check grpcio==1.86.0
 
+      - name: Audit native integration dependencies
+        run: composer audit --no-interaction
+
       - name: Verify native prerequisites
         run: |
           php -r '
           require "vendor/autoload.php";
-          if (!extension_loaded("grpc") || version_compare((string) phpversion("grpc"), "1.86.0", "<")) {
-              fwrite(STDERR, "Expected ext-grpc >= 1.86.0; got " . (phpversion("grpc") ?: "not loaded") . "\n");
+          if (!extension_loaded("grpc") || (getenv("GRPC_INSTALLATION") === "versioned" && phpversion("grpc") !== "1.86.0")) {
+              fwrite(STDERR, "Unexpected native extension version for " . getenv("GRPC_INSTALLATION") . ": " . (phpversion("grpc") ?: "not loaded") . "\n");
               exit(1);
           }
           fwrite(STDOUT, "ext-grpc " . phpversion("grpc") . "\n");
@@ -513,7 +497,7 @@ jobs:
         run: vendor/bin/pest --configuration=vendor/infocyph/phpforge/resources/pest.xml --bootstrap=vendor/autoload.php --fail-on-skipped tests/GrpcNativeIntegrationTest.php
 
       - name: Save verified compiled native gRPC extension
-        if: steps.grpc-build.outputs.required == 'true' && steps.grpc-cache.outputs.cache-hit != 'true'
+        if: matrix.installation == 'versioned' && steps.grpc-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: ${{ runner.temp }}/grpc-native-cache/grpc.so
