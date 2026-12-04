@@ -11,6 +11,8 @@ use Infocyph\TalkingBytes\Email\Exception\MailboxProtocolException;
 use Infocyph\TalkingBytes\Email\Mailbox\ImapResponse;
 use Infocyph\TalkingBytes\Email\Mailbox\ImapSocketTransport;
 
+require_once __DIR__ . '/Fixtures/mailbox-socket.php';
+
 /**
  * @return resource
  *
@@ -18,14 +20,7 @@ use Infocyph\TalkingBytes\Email\Mailbox\ImapSocketTransport;
  */
 function setImapTransportConnection(ImapSocketTransport $transport, string $buffer): mixed
 {
-    $stream = fopen('php://temp', 'r+');
-    if (! is_resource($stream)) {
-        throw new RuntimeException('Unable to allocate temp stream.');
-    }
-
-    fwrite($stream, $buffer);
-    rewind($stream);
-    stream_set_timeout($stream, 1);
+    $stream = talkingBytesMailboxFixtureSocket($buffer);
 
     $property = new ReflectionProperty($transport, 'connection');
     $property->setValue($transport, $stream);

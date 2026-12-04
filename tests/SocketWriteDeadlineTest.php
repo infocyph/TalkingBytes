@@ -139,3 +139,17 @@ it('shares mailbox command deadlines without renewing the operation bound', func
         fclose($pair[1]);
     }
 });
+
+it('fails closed when a stream cannot enforce a mailbox command timeout', function (): void {
+    $stream = fopen('php://temp', 'r+');
+    if (!is_resource($stream)) {
+        throw new RuntimeException('Unable to allocate mailbox timeout control stream.');
+    }
+
+    try {
+        expect(fn() => SocketMailboxRuntime::applyCommandTimeout($stream, OperationDeadline::after(1.0), 'imap', 'read'))
+            ->toThrow(MailboxConnectionException::class, 'Unable to bound IMAP socket read by the command deadline.');
+    } finally {
+        fclose($stream);
+    }
+});
