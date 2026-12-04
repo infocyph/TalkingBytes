@@ -21,7 +21,7 @@ runs:
 
     - name: Audit native integration dependencies
       shell: bash
-      run: composer audit --no-interaction
+      run: composer ic:release:audit
 
     - name: Verify native prerequisites
       shell: bash

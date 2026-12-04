@@ -379,6 +379,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           installer="$(mktemp)"
           trap 'rm -f "$installer"' EXIT
           curl -fsSL https://getcomposer.org/installer -o "$installer"
