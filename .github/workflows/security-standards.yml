@@ -355,14 +355,104 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup PHP with native gRPC extension
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          extensions: "curl, fileinfo, filter, openssl"
+          coverage: none
+
+      - name: Inspect native extension and cache compatibility
+        id: grpc-platform
+        shell: bash
+        run: |
+          set -euo pipefail
+          source /etc/os-release
+          abi="$(php -r 'echo PHP_VERSION_ID, "-", PHP_ZTS, "-", PHP_DEBUG;')"
+          extension_api="$(basename "$(php-config --extension-dir)")"
+          libc="$(getconf GNU_LIBC_VERSION | tr ' ' '-')"
+          echo "key=grpc-native-v1-${ID}-${VERSION_ID}-${RUNNER_ARCH}-${abi}-${extension_api}-${libc}-1.86.0-clang" >> "$GITHUB_OUTPUT"
+          if php -r 'exit(extension_loaded("grpc") && version_compare((string) phpversion("grpc"), "1.86.0", ">=") ? 0 : 1);'; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "Using existing compatible ext-grpc."
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Restore compiled native gRPC extension
+        if: steps.grpc-platform.outputs.ready != 'true'
+        id: grpc-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ runner.temp }}/grpc-native-cache/grpc.so
+          key: ${{ steps.grpc-platform.outputs.key }}
+
+      - name: Enable cached native gRPC extension
+        if: steps.grpc-cache.outputs.cache-hit == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo install -m 0644 "$RUNNER_TEMP/grpc-native-cache/grpc.so" "$(php-config --extension-dir)/grpc.so"
+          if ! php -r 'exit(extension_loaded("grpc") ? 0 : 1);'; then
+            scan_dir="$(php -r 'echo PHP_CONFIG_FILE_SCAN_DIR;')"
+            test -d "$scan_dir"
+            printf '%s\n' 'extension=grpc.so' | sudo tee "$scan_dir/30-grpc.ini" >/dev/null
+          fi
+          php -r 'if (!extension_loaded("grpc") || phpversion("grpc") !== "1.86.0") { fwrite(STDERR, "Invalid cached gRPC extension; invalidate the cache key.\n"); exit(1); }'
+          php --ri grpc
+
+      - name: Check for a compatible packaged extension
+        if: steps.grpc-platform.outputs.ready != 'true' && steps.grpc-cache.outputs.cache-hit != 'true'
+        id: grpc-package
+        shell: bash
+        run: |
+          set -euo pipefail
+          candidate="$(apt-cache policy php8.5-grpc | awk '/Candidate:/ {print $2; exit}')"
+          candidate="${candidate#*:}"
+          if [[ -n "$candidate" && "$candidate" != "(none)" ]] && dpkg --compare-versions "$candidate" ge 1.86.0; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install packaged native gRPC extension
+        if: steps.grpc-package.outputs.available == 'true'
         uses: shivammathur/setup-php@v2
         env:
           GRPC_CONFIGURE_PREFIX_OPTS: CC=clang CXX=clang++
         with:
           php-version: "8.5"
-          extensions: "curl, fileinfo, filter, openssl, grpc-1.86.0"
+          extensions: "grpc"
           coverage: none
+
+      - name: Check whether native compilation is required
+        id: grpc-build
+        shell: bash
+        run: |
+          if php -r 'exit(extension_loaded("grpc") && version_compare((string) phpversion("grpc"), "1.86.0", ">=") ? 0 : 1);'; then
+            echo "required=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "required=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build native gRPC extension on cache miss
+        if: steps.grpc-build.outputs.required == 'true'
+        uses: shivammathur/setup-php@v2
+        env:
+          GRPC_CONFIGURE_PREFIX_OPTS: CC=clang CXX=clang++
+        with:
+          php-version: "8.5"
+          extensions: "grpc-1.86.0"
+          coverage: none
+
+      - name: Stage compiled native extension for caching
+        if: steps.grpc-build.outputs.required == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          php -r 'if (!extension_loaded("grpc") || phpversion("grpc") !== "1.86.0") { fwrite(STDERR, "Native build did not install gRPC 1.86.0.\n"); exit(1); }'
+          mkdir -p "$RUNNER_TEMP/grpc-native-cache"
+          cp "$(php-config --extension-dir)/grpc.so" "$RUNNER_TEMP/grpc-native-cache/grpc.so"
 
       - name: Setup Python peer runtime
         uses: actions/setup-python@v7
@@ -421,3 +511,10 @@ jobs:
           RUN_GRPC_NATIVE_INTEGRATION: "1"
           GRPC_PYTHON_BINARY: python
         run: vendor/bin/pest --configuration=vendor/infocyph/phpforge/resources/pest.xml --bootstrap=vendor/autoload.php --fail-on-skipped tests/GrpcNativeIntegrationTest.php
+
+      - name: Save verified compiled native gRPC extension
+        if: steps.grpc-build.outputs.required == 'true' && steps.grpc-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}/grpc-native-cache/grpc.so
+          key: ${{ steps.grpc-platform.outputs.key }}
