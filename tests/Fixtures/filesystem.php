@@ -42,3 +42,19 @@ function talkingBytesFixturePath(string $path, string $fixture): string
 
     return $target;
 }
+
+/** @return array<array-key, mixed>|null */
+function talkingBytesFixtureJsonArray(mixed $value): ?array
+{
+    return is_array($value) ? $value : null;
+}
+
+function talkingBytesFixturePort(mixed $value): ?int
+{
+    return is_int($value) && $value > 0 && $value <= 65535 ? $value : null;
+}
+
+function talkingBytesFixtureString(mixed $value): ?string
+{
+    return is_string($value) ? $value : null;
+}

@@ -299,15 +299,13 @@ function mailpitRequest(string $baseUrl, string $method, string $path, bool $exp
         ));
     }
 
-    $payload = [];
-    foreach ($decoded as $key => $value) {
+    foreach (array_keys($decoded) as $key) {
         if (!is_string($key)) {
             throw new RuntimeException('Mailpit API returned a non-object JSON response.');
         }
-        $payload[$key] = $value;
     }
 
-    return $payload;
+    return $decoded;
 }
 
 /** @throws \RuntimeException */

@@ -156,9 +156,9 @@ final class ConcurrentHttpTestServer
         $deadline = microtime(true) + 2.0;
 
         while (microtime(true) < $deadline) {
-            $decoded = is_file($readyPath) ? json_decode((string) file_get_contents($readyPath), true) : null;
-            $port = is_array($decoded) ? ($decoded['port'] ?? null) : null;
-            if (is_int($port) && $port > 0) {
+            $decoded = is_file($readyPath) ? talkingBytesFixtureJsonArray(json_decode((string) file_get_contents($readyPath), true)) : null;
+            $port = talkingBytesFixturePort($decoded['port'] ?? null);
+            if ($port !== null) {
                 return $port;
             }
 

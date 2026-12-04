@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/filesystem.php';
+
 /**
  * @param resource $process
  * @param array<int, resource|null> $pipes
@@ -48,9 +50,9 @@ function talkingBytesAssertMailServerRunning(mixed $process, array $pipes, strin
     $stderr = is_resource($errorPipe) ? (string) stream_get_contents($errorPipe) : '';
     $reportPath = dirname($readyPath).'/report.json';
     if (is_file($reportPath)) {
-        $report = json_decode((string) file_get_contents($reportPath), true);
-        $mismatches = is_array($report) ? ($report['mismatches'] ?? null) : null;
-        $mismatch = is_array($mismatches) ? ($mismatches[0] ?? null) : null;
+        $report = talkingBytesFixtureJsonArray(json_decode((string) file_get_contents($reportPath), true));
+        $mismatches = talkingBytesFixtureJsonArray($report['mismatches'] ?? null);
+        $mismatch = talkingBytesFixtureString($mismatches[0] ?? null);
         if (is_string($mismatch) && str_contains($mismatch, 'bind failed')) {
             throw new RuntimeException('TCP socket bind is unavailable in this environment: ' . $mismatch);
         }
@@ -67,12 +69,10 @@ function talkingBytesReadMailReadyPort(string $readyPath): ?int
     }
 
     try {
-        $ready = json_decode($raw, true, flags: JSON_THROW_ON_ERROR);
+        $ready = talkingBytesFixtureJsonArray(json_decode($raw, true, flags: JSON_THROW_ON_ERROR));
     } catch (JsonException) {
         return null;
     }
 
-    $port = is_array($ready) ? ($ready['port'] ?? null) : null;
-
-    return is_int($port) && $port > 0 && $port <= 65535 ? $port : null;
+    return talkingBytesFixturePort($ready['port'] ?? null);
 }

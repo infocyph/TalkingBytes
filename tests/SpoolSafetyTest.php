@@ -189,13 +189,13 @@ it('claims a spool file for only one process and preserves a crashed worker clai
 
             $second = $spawn('consume', $b);
             expect(proc_close($second))->toBe(0);
-            $decoded = json_decode((string) file_get_contents($b), true, 512, JSON_THROW_ON_ERROR);
+            $decoded = talkingBytesFixtureJsonArray(json_decode((string) file_get_contents($b), true, 512, JSON_THROW_ON_ERROR));
             Assert::assertIsArray($decoded);
             expect($decoded['subject'])->toBeNull();
             expect(proc_close($first))->toBe(0);
 
             if ($mode === 'hold') {
-                $decoded = json_decode((string) file_get_contents($a), true, 512, JSON_THROW_ON_ERROR);
+                $decoded = talkingBytesFixtureJsonArray(json_decode((string) file_get_contents($a), true, 512, JSON_THROW_ON_ERROR));
                 Assert::assertIsArray($decoded);
                 expect($decoded['subject'])->toBe('hold');
                 expect(talkingBytesFixtureGlob($processing.'/*.eml'))->toHaveCount(0);

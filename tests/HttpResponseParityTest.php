@@ -39,6 +39,7 @@ final class HttpResponseParityServer
             throw new RuntimeException('Unable to start HTTP response fixture.');
         }
 
+        $pipes = array_values($pipes);
         if (is_resource($pipes[0] ?? null)) {
             fclose($pipes[0]);
             $pipes[0] = null;
@@ -56,9 +57,9 @@ final class HttpResponseParityServer
         $readyPayload = self::readReadyPayload($process, $readyPipe);
         fclose($readyPipe);
 
-        $decoded = is_string($readyPayload) ? json_decode($readyPayload, true) : null;
-        $port = is_array($decoded) ? ($decoded['port'] ?? null) : null;
-        if (!is_int($port) || $port < 1) {
+        $decoded = is_string($readyPayload) ? talkingBytesFixtureJsonArray(json_decode($readyPayload, true)) : null;
+        $port = talkingBytesFixturePort($decoded['port'] ?? null);
+        if ($port === null) {
             self::failStartup($process, $pipes);
         }
 

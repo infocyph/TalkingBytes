@@ -324,3 +324,6 @@ Complete the reported downstream benchmark and fixture exception contracts (12 s
 
 ### B05AT / B07G / B13E
 Run 47257252858 at ef90376: PHPStan zero, Psalm two (FakeMailbox::new), all six QA, three benchmark, Dovecot, Mailpit, Runwire present/absent, docs and clean install passed; native gRPC and sustained checks pending at snapshot. Delegate fake parser default to owning mailbox, document actual throws. Review threads 7363, 7168, 7279, 7471–7474, 6461–6462: narrow effective cURL URL at native boundary, reuse typed OpenSSL output validation, reflect optional native credentials methods with object assertion, normalize fixed process pipe keys, exercise direct native UNIMPLEMENTED positive control. Existing wire assertions retained. Hosted revalidation pending.
+
+### B07H / B08D — review boundary cleanup
+Review alerts 6408–6410, 6414–6415, 6449, 5513, 6465–6468, 6476 and 7176: centralize fixture JSON array/port/string admission at typed boundaries; validate full TCP port range, preserve malformed readiness rejection, normalize fixed process descriptors, and validate Mailpit response keys without copying mixed values. Preserve spool assertions and failure paths. No analysis exclusions or suppressions. Hosted verification pending; review resolution requires current evidence.
