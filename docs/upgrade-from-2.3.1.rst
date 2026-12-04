@@ -36,6 +36,10 @@ the native command or UID-scoped expunge fallback; absence of both capabilities
 fails closed rather than performing a broad expunge. Requalify provider-specific
 mailbox behavior and TLS trust settings. See :doc:`email/imap-mailbox`.
 
+MIME identity transfer encodings retain their original body bytes, including
+bare CR and LF. Header and multipart delimiter parsing no longer rewrites
+attachment contents while accepting supported line-ending formats.
+
 Spool paths must be local and trusted. Keep directories inaccessible to
 untrusted writers, configure distinct source/processing/success/failure
 locations, and plan explicit recovery of crashed claims. No exactly-once

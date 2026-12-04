@@ -249,9 +249,8 @@ final readonly class RawEmailParser implements EmailParser
      */
     private function splitRawMessage(string $raw): array
     {
-        $normalized = $this->normalizeLineEndings($raw);
-        $parts = preg_split("/\r\n\r\n/", $normalized, 2) ?: [];
+        $parts = preg_split('/\A(?>\r\n|\r|\n)|(?>\r\n|\r|\n){2}/', $raw, 2) ?: [];
 
-        return [$parts[0] ?? '', $parts[1] ?? ''];
+        return [$this->normalizeLineEndings($parts[0] ?? ''), $parts[1] ?? ''];
     }
 }

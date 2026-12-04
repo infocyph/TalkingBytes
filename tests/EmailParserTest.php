@@ -107,6 +107,43 @@ it('preserves duplicate Authentication-Results headers', function (): void {
     expect($parsed->headers['authentication-results'] ?? [])->toHaveCount(2);
 });
 
+it('preserves binary MIME attachment bytes through every message boundary', function (string $layout, string $eol): void {
+    $bytes = "prefix\0\xff\rbare-cr\nbare-lf\r\n--outer-suffix\r\npaired\t suffix\r\n";
+    $part = implode($eol, [
+        'Content-Type: application/octet-stream',
+        'Content-Disposition: attachment; filename=blob.bin',
+        'Content-Transfer-Encoding: binary',
+        '', '',
+    ]) . $bytes;
+    $raw = match ($layout) {
+        'single' => $part,
+        'multipart' => 'Content-Type: multipart/mixed; boundary=outer' . $eol . $eol
+            . '--outer' . $eol . $part . $eol . '--outer--' . $eol,
+        'nested' => 'Content-Type: multipart/mixed; boundary=outer' . $eol . $eol
+            . '--outer' . $eol . 'Content-Type: multipart/mixed; boundary=inner' . $eol . $eol
+            . '--inner' . $eol . $part . $eol . '--inner--' . $eol . $eol . '--outer--' . $eol,
+        default => throw new InvalidArgumentException('Unknown MIME test layout.'),
+    };
+
+    $parsed = (new RawEmailParser())->parse($raw);
+    expect($parsed->attachments)->toHaveCount(1)
+        ->and($parsed->attachments[0]->contents())->toBe($bytes);
+})->with(['single', 'multipart', 'nested'])->with([
+    'CRLF framing' => ["\r\n"],
+    'LF framing' => ["\n"],
+    'CR framing' => ["\r"],
+]);
+
+it('parses headerless MIME parts and padded delimiters without consuming their body bytes', function (): void {
+    $raw = "Content-Type: multipart/mixed; boundary=frame\r\n\r\n"
+        . "preamble\r\n--frame \t\r\n\r\nplain\rbody\nbytes\r\n"
+        . "--frame-- \t\r\nepilogue";
+    $parsed = (new RawEmailParser())->parse($raw);
+
+    expect($parsed->textBody)->toBe("plain\rbody\nbytes")
+        ->and($parsed->parts)->toHaveCount(2);
+});
+
 it('parses nested multipart email and extracts attachments', function (): void {
     $boundaryMixed = 'mixed-123';
     $boundaryAlt = 'alt-123';

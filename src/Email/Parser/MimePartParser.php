@@ -50,13 +50,12 @@ final readonly class MimePartParser
 
     /**
      * @param list<string> $parts
-     * @param list<string> $buffer
      *
      * @throws EmailParseException
      */
-    private function appendMultipartPart(array &$parts, array &$buffer, int $maxParts): void
+    private function appendMultipartPart(array &$parts, string $part, int $maxParts): void
     {
-        if ($buffer === []) {
+        if ($part === '') {
             return;
         }
         if (count($parts) >= $maxParts) {
@@ -66,8 +65,7 @@ final readonly class MimePartParser
             ));
         }
 
-        $parts[] = implode("\r\n", $buffer);
-        $buffer = [];
+        $parts[] = $part;
     }
 
     private function contentId(HeaderBag $headers): ?string
@@ -279,6 +277,19 @@ final readonly class MimePartParser
         return $this->parsePart($headers, $rawBody, $partNumber, $depth, $partCount, $decodedBytes);
     }
 
+    private function partBeforeBoundary(string $body, int $start, int $end): string
+    {
+        // The line ending immediately before a boundary belongs to MIME framing.
+        $length = $end - $start;
+        if ($length >= 2 && substr($body, $end - 2, 2) === "\r\n") {
+            $length -= 2;
+        } elseif ($length >= 1 && ($body[$end - 1] === "\r" || $body[$end - 1] === "\n")) {
+            $length--;
+        }
+
+        return substr($body, $start, $length);
+    }
+
     /**
      * @return list<string>
      */
@@ -318,34 +329,34 @@ final readonly class MimePartParser
      */
     private function splitMultipartBody(string $body, string $boundary, int $maxParts): array
     {
-        $normalized = str_replace("\n", "\r\n", str_replace(["\r\n", "\r"], "\n", $body));
+        $pattern = '~(?:\A|(?<=[\r\n]))(--[^\r\n]*)(?:\r\n|\r|\n|\z)~';
         $startDelimiter = '--' . $boundary;
         $endDelimiter = $startDelimiter . '--';
-        $lines = preg_split('/\r\n/', $normalized) ?: [];
         $parts = [];
-        $buffer = [];
-        $inPart = false;
+        $offset = 0;
+        $partStart = null;
 
-        foreach ($lines as $line) {
-            if ($line !== $startDelimiter && $line !== $endDelimiter) {
-                if ($inPart) {
-                    $buffer[] = $line;
-                }
-
+        while (preg_match($pattern, $body, $matches, PREG_OFFSET_CAPTURE, $offset) === 1) {
+            $offset = $matches[0][1] + strlen($matches[0][0]);
+            $delimiter = rtrim($matches[1][0], " \t");
+            if ($delimiter !== $startDelimiter && $delimiter !== $endDelimiter) {
                 continue;
             }
 
-            if ($inPart) {
-                $this->appendMultipartPart($parts, $buffer, $maxParts);
+            if ($partStart !== null) {
+                $part = $this->partBeforeBoundary($body, $partStart, $matches[0][1]);
+                $this->appendMultipartPart($parts, $part, $maxParts);
             }
-            if ($line === $endDelimiter) {
-                break;
+            if ($delimiter === $endDelimiter) {
+                return $parts;
             }
 
-            $inPart = true;
+            $partStart = $offset;
         }
 
-        $this->appendMultipartPart($parts, $buffer, $maxParts);
+        if ($partStart !== null) {
+            $this->appendMultipartPart($parts, substr($body, $partStart), $maxParts);
+        }
 
         return $parts;
     }
@@ -355,9 +366,9 @@ final readonly class MimePartParser
      */
     private function splitRawMessage(string $raw): array
     {
-        $normalized = str_replace("\n", "\r\n", str_replace(["\r\n", "\r"], "\n", $raw));
-        $parts = preg_split("/\r\n\r\n/", $normalized, 2) ?: [];
+        $parts = preg_split('/\A(?>\r\n|\r|\n)|(?>\r\n|\r|\n){2}/', $raw, 2) ?: [];
+        $headers = str_replace("\n", "\r\n", str_replace(["\r\n", "\r"], "\n", $parts[0] ?? ''));
 
-        return [$parts[0] ?? '', $parts[1] ?? ''];
+        return [$headers, $parts[1] ?? ''];
     }
 }

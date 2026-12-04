@@ -33,6 +33,8 @@ Protocol and security changes
 - Empty final HTTP header blocks replace informational headers, including
   cookies. MIME header decoding remains available when iconv is absent.
 - Outbound mailbox local parts reject malformed UTF-8 before transport.
+- MIME message and multipart splitting preserve identity-encoded attachment
+  bytes, including bare CR, bare LF and binary data.
 - IMAP refreshes authenticated capabilities and uses native MOVE or UID-scoped
   fallback; it refuses unsafe broad expunge. Shared IMAP/POP3 deadline handling
   fails closed when a socket timeout cannot be enforced.
