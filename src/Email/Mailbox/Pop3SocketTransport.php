@@ -234,6 +234,8 @@ final class Pop3SocketTransport implements Pop3Transport
      * @throws \Infocyph\TalkingBytes\Email\Exception\MailboxConnectionException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     #[\Override]
     public function search(MailboxSearch $search): array

@@ -12,10 +12,10 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 | Batch | Scope | Status |
 | --- | --- | --- |
 | B01 | Latest dependencies, runtime/tool versions, secure gRPC | Implemented; hosted verification pending |
-| B02 | Rector and QA | All six QA lanes passed at 28c8287 |
+| B02 | Rector and QA | All six QA lanes passed at 6b79999 |
 | B03 | MSG-001 IMAP authenticated capabilities, safe MOVE | Independent Dovecot MOVE, UID reconciliation, TLS and IDLE passed at 19b2022 |
-| B04 | PHPStan | Zero on PHP 8.5 at aeb38e4; final-head verification pending |
-| B05 | Psalm throws and overrides | 38 throws findings at aeb38e4: 20 transitive actual propagation sites targeted by B05AO, 18 default-only diagnostics remain separate |
+| B04 | PHPStan | Zero on PHP 8.5 at 6b79999; final-head verification pending |
+| B05 | Psalm throws and overrides | 21 at 6b79999; B05AP targets 3 actual propagation sites; 18 default-only diagnostics remain |
 | B06 | Psalm types and control flow | No reported non-throws diagnostics at 877ff44; final-head verification pending |
 | B07 | Psalm taint and security boundaries | Zero reported taint at 877ff44; independent security qualification pending |
 | B08 | MSG-TB-002 mailbox and SMTP wire tests | Independent IMAP/POP3, TLS/STARTTLS/STLS/IDLE and Mailpit passed at 19b2022 |
@@ -23,10 +23,10 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 | B10 | MSG-TB-003 HTTP peer binding and redirects | Active: strict pre-payload connected-peer binding implemented; hosted qualification pending |
 | B11 | Retry, resilience, deadlines, cancellation | Scripted regression and Runwire lanes passed; final-head qualification pending |
 | B12 | Runwire 4 integration present/absent | Both hosted lanes passed at 19b2022 |
-| B13 | MSG-TB-004 native gRPC and inbound dispatch | Active: native extension build and shutdown |
+| B13 | MSG-TB-004 native gRPC and inbound dispatch | Native integration including TLS positive/negative and status passed at 6b79999; final consumer qualification pending |
 | B14 | Webhook signing and replay | Existing tamper/replay regression suite passed in Pest; final-head qualification pending |
 | B15 | Structural simplification and complexity | Pending |
-| B16 | Hot-path and sustained performance | 2.3.1 sustained gate passed at 1da651b with revised harness; final-head verification pending |
+| B16 | Hot-path and sustained performance | 2.3.1 sustained gate passed at 6b79999; final-head verification pending |
 | B17 | Docs and migration | Active: Runwire 4 and spool trust-boundary documentation |
 | B18 | All hosted CI, consumer qualification, release | Pending |
 
@@ -303,3 +303,6 @@ Extend the native gRPC hosted lane with an ephemeral fixture CA and localhost-on
 
 ### B05AO
 Hosted run 47167037744 at aeb38e4: PHPStan zero on PHP 8.5, all six QA lanes passed; Psalm 38, comprising 18 unchanged default-only diagnostics and 20 newly exposed transitive propagation sites. Record actual Throwable propagation through UID fetch/unselected-folder commands, POP3 multiline commands and status polling, and sustained HTTP request-pool execution. Twenty methods in three files; no runtime behavior or gate changes. Default-object cases remain separate. FLOW-02/TYPE/COMPAT; hosted verification pending.
+
+### B05AP
+Run 47167953233 at 6b79999: PHPStan zero on PHP 8.5; Psalm 21 (18 default-only, three transitive propagation sites), six QA and three benchmarks, native gRPC with TLS trust/hostname and UNIMPLEMENTED, Dovecot, Mailpit, Runwire present/absent, coldness, docs and sustained HTTP passed. Document actual propagation from POP3 list into search and the benchmark window into the pool trial; existing callers already declare Throwable in the benchmark. No changes to runtime behavior or quality gates. Hosted verification pending.

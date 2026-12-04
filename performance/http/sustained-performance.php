@@ -172,6 +172,8 @@ final readonly class SustainedHttpPerformance
      * @throws \RuntimeException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Throwable
      */
     private function executePoolTrial(RequestPool $pool, int $port, int $concurrency): array
     {
