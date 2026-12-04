@@ -15,7 +15,6 @@ use Infocyph\TalkingBytes\Core\Support\Clock;
 use Infocyph\TalkingBytes\Core\Support\OperationDeadline;
 use Infocyph\TalkingBytes\Email\Config\SpoolConfig;
 use Infocyph\TalkingBytes\Email\Parser\EmailParser;
-use Infocyph\TalkingBytes\Email\Parser\RawEmailParser;
 use Infocyph\TalkingBytes\Email\Receiver\SpoolEmailReceiver;
 use Infocyph\TalkingBytes\Integration\Runwire\RunwireBinding;
 
@@ -36,7 +35,11 @@ final readonly class EmailReceiverFactory
         $this->clock = $clock ?? Clock::system();
     }
 
-    /** @throws \InvalidArgumentException */
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
+     */
     public function usingSpool(
         SpoolConfig $config,
         ?EmailParser $parser = null,
@@ -46,7 +49,7 @@ final readonly class EmailReceiverFactory
     ): SpoolEmailReceiver {
         return new SpoolEmailReceiver(
             $config,
-            $parser ?? new RawEmailParser(),
+            $parser,
             $deleteAfterRead,
             $moveAfterRead,
             $failedDirectory,

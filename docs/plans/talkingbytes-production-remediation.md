@@ -15,7 +15,7 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 | B02 | Rector and QA | All six QA lanes passed at 6b79999 |
 | B03 | MSG-001 IMAP authenticated capabilities, safe MOVE | Independent Dovecot MOVE, UID reconciliation, TLS and IDLE passed at 19b2022 |
 | B04 | PHPStan | Zero on PHP 8.5 at 6b79999; final-head verification pending |
-| B05 | Psalm throws and overrides | 18 default-initializer diagnostics at e7e9682; actual propagation queue zero; analyzer conflict unresolved |
+| B05 | Psalm throws and overrides | All original 18 initializer findings cleared at e026327; downstream findings under remediation |
 | B06 | Psalm types and control flow | No reported non-throws diagnostics at 877ff44; final-head verification pending |
 | B07 | Psalm taint and security boundaries | Zero reported taint at 877ff44; independent security qualification pending |
 | B08 | MSG-TB-002 mailbox and SMTP wire tests | Independent IMAP/POP3, TLS/STARTTLS/STLS/IDLE and Mailpit passed at 19b2022 |
@@ -315,3 +315,6 @@ Run 47255455819 at e7e9682: PHPStan zero and Psalm 18 on PHP 8.5; all remaining 
 
 ### B05AQ
 Run 47255843083 at 0bdaada: PHPStan zero, Psalm 18; previous default-initializer contract conflict persists; sustained HTTP and all six QA lanes passed. Put optional default dependency construction under its actual owning constructor/method: sendmail config created only by its transport, MIME parser default limits created only if the default parser is selected, and response metadata and HTTP collectors remain fresh, non-null typed owned objects. Public optional parameters accept null as an additive explicit-default request; existing positional/named calls and property types are preserved, but reflection-visible defaults and null acceptance change. No suppression, detector edits or weakened validation. Document actual constructor calls with ordinary @throws and test omitted, explicit and null dependency paths. Hosted analysis and transitive caller verification pending; do not claim zero before CI.
+
+### B05AR / B02Y
+Run 47256674426 at e026327: PHPStan zero; original 18 initializer findings cleared, 25 downstream Psalm exceptions exposed; Pint flagged three property-order issues; Rector passed. Extend parser ownership to mailbox/spool wrappers, centralize spool default in the receiver, and require resolved options at the private HttpClient constructor (immutable copies do not create defaults). Correct property ordering and propagate factory/fake exception contracts. Remaining benchmark/test diagnostics are a separate batch. Hosted verification pending. Explicit null default for parser wrappers is additive; existing valid calls retained.

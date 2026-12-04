@@ -16,11 +16,25 @@ use Infocyph\TalkingBytes\Email\Parser\RawEmailParser;
 
 final readonly class Mailbox
 {
+    private EmailParser $parser;
+
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
+     */
     public function __construct(
         private MailboxTransport $transport,
-        private EmailParser $parser = new RawEmailParser(),
-    ) {}
+        ?EmailParser $parser = null,
+    ) {
+        $this->parser = $parser ?? new RawEmailParser();
+    }
 
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
+     */
     public static function usingImap(
         ImapConfig $config,
         ?EventDispatcher $events = null,

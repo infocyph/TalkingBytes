@@ -14,11 +14,11 @@ use Infocyph\TalkingBytes\Email\ValueObject\ReceivedAttachment;
 
 final readonly class RawEmailParser implements EmailParser
 {
-    private MimeParser $mimeParser;
-
     private HeaderParser $headerParser;
 
     private EmailLimits $limits;
+
+    private MimeParser $mimeParser;
 
     /**
      * @throws \InvalidArgumentException

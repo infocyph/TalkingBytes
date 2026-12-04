@@ -43,37 +43,32 @@ final readonly class HttpClient
 {
     private HttpPipeline $pipeline;
 
-    private CurlOptions $defaultOptions;
-
     /**
      * @param list<HttpMiddleware> $middlewares
      * @param array<string, string|list<string>> $defaultHeaders
      * @param list<AuthenticatorInterface> $authenticators
-     *
-     * @throws \InvalidArgumentException
      */
     private function __construct(
         private HttpTransport $transport,
-        private array $middlewares = [],
-        ?CurlOptions $defaultOptions = null,
+        private array $middlewares,
+        private CurlOptions $defaultOptions,
         private array $defaultHeaders = [],
         private array $authenticators = [],
         private ?CookieJar $cookieJar = null,
     ) {
-        $this->defaultOptions = $defaultOptions ?? new CurlOptions();
         $this->pipeline = new HttpPipeline($transport, $middlewares);
     }
 
     /** @throws \InvalidArgumentException */
     public static function curl(?EventDispatcher $events = null, ?Clock $clock = null): self
     {
-        return new self(new CurlTransport($events, $clock));
+        return new self(new CurlTransport($events, $clock), [], new CurlOptions());
     }
 
     /** @throws \InvalidArgumentException */
     public static function fake(?FakeHttpTransport $transport = null): self
     {
-        return new self($transport ?? new FakeHttpTransport());
+        return new self($transport ?? new FakeHttpTransport(), [], new CurlOptions());
     }
 
     /** @throws \InvalidArgumentException */
@@ -85,6 +80,7 @@ final readonly class HttpClient
     ): self {
         return new self(
             transport: $transport ?? new CurlTransport($events, $clock),
+            middlewares: [],
             defaultOptions: new CurlOptions(
                 timeoutSeconds: $config->timeoutSeconds,
                 connectTimeoutSeconds: $config->connectTimeoutSeconds,
@@ -145,7 +141,7 @@ final readonly class HttpClient
     /** @throws \InvalidArgumentException */
     public static function using(HttpTransport $transport): self
     {
-        return new self($transport);
+        return new self($transport, [], new CurlOptions());
     }
 
     /** @throws RuntimeException */

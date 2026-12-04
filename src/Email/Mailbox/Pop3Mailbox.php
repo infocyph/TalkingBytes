@@ -17,11 +17,25 @@ use Infocyph\TalkingBytes\Email\ValueObject\ParsedEmail;
 
 final readonly class Pop3Mailbox
 {
+    private EmailParser $parser;
+
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
+     */
     public function __construct(
         private Pop3Transport $transport,
-        private EmailParser $parser = new RawEmailParser(),
-    ) {}
+        ?EmailParser $parser = null,
+    ) {
+        $this->parser = $parser ?? new RawEmailParser();
+    }
 
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
+     */
     public static function usingConfig(
         Pop3Config $config,
         ?EventDispatcher $events = null,

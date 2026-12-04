@@ -24,10 +24,16 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
 
     private EventDispatcher $events;
 
-    /** @throws \InvalidArgumentException */
+    private EmailParser $parser;
+
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
+     */
     public function __construct(
         private SpoolConfig $config,
-        private EmailParser $parser = new RawEmailParser(),
+        ?EmailParser $parser = null,
         private bool $deleteAfterRead = false,
         private ?string $moveAfterRead = null,
         private ?string $failedDirectory = null,
@@ -36,6 +42,7 @@ final readonly class SpoolEmailReceiver implements EmailReceiver
         private ?CancellationSignal $cancellation = null,
         private ?OperationDeadline $operationDeadline = null,
     ) {
+        $this->parser = $parser ?? new RawEmailParser();
         $this->events = new BestEffortEventDispatcher($events ?? new NullEventDispatcher());
         $this->clock = $clock ?? Clock::system();
         $directories = array_filter([

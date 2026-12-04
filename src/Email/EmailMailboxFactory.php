@@ -43,6 +43,11 @@ final readonly class EmailMailboxFactory
         $this->sleeper = $sleeper ?? Sleeper::system();
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
+     */
     public function usingImap(ImapConfig $config): Mailbox
     {
         return Mailbox::usingImap(
@@ -56,6 +61,11 @@ final readonly class EmailMailboxFactory
         );
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
+     */
     public function usingPop3(Pop3Config $config): Pop3Mailbox
     {
         return Pop3Mailbox::usingConfig(

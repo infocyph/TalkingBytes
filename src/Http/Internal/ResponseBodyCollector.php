@@ -9,6 +9,8 @@ use InvalidArgumentException;
 
 final class ResponseBodyCollector
 {
+    private readonly ResponseHeaderCollector $headers;
+
     private string $body = '';
 
     private ?string $error = null;
@@ -23,8 +25,6 @@ final class ResponseBodyCollector
     private ?string $targetPath;
 
     private ?string $tempPath;
-
-    private readonly ResponseHeaderCollector $headers;
 
     /** @throws \InvalidArgumentException */
     public function __construct(
