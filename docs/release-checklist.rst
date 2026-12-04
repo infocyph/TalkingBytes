@@ -16,7 +16,11 @@ Pre-release gates
 - verify ``.readthedocs.yaml``, ``docs/requirements.txt`` and the docs CI Python
   version describe the same supported documentation toolchain
 - verify the supported PHP and dependency-version matrix is green in CI
-- verify the Mailpit integration job is green
+- verify the Mailpit and Dovecot integration jobs are green, including
+  authenticated capabilities, exact UID/message identity, TLS/STARTTLS/STLS,
+  and IDLE session reuse
+- verify native gRPC interoperability, trusted/untrusted TLS, hostname
+  rejection, status mapping, deadlines, cancellation, and clean process exit
 - verify the Runwire-absent production install and Runwire-present direct/transitive
   integration gates are green
 - verify the reusable PHPForge workflow follows the intended ``@main`` policy and
@@ -69,17 +73,18 @@ Versioning
 - review the public API snapshot before accepting any breaking change
 - compare native component benchmarks with the accepted baseline
 - compare unbound, Runwire-bound, and bound-resolved construction benchmarks
-- run the same-runner sustained HTTP fan-out gate against tag ``2.2`` and require
+- run the same-runner sustained HTTP fan-out gate against the accepted baseline tag ``2.3.1`` and require
   the directly comparable current-candidate unbound RPM regression to remain within 2%; record
   p50/p95/p99 batch latency, errors/timeouts, CPU, memory, resource count/delta,
   exact baseline/candidate revisions, and retain the JSON artifact
 - characterize Runwire-bound sustained throughput separately from the baseline → candidate
-  unbound regression gate; do not imply a 2% Runwire comparison where no 2.2
-  Runwire baseline exists
+  unbound regression gate; do not imply a 2% Runwire-to-Runwire comparison
+  unless a comparable baseline is measured
 - record PHP version, extension set, OPcache state, operating system, hardware,
   peak memory where meaningful, and benchmark class/methods used
 - verify no-clobber spool publication/restoration and symlink/file-identity admission
-  against hostile replacement and multi-process consumer races
+  against file replacement and multi-process consumer races within the documented
+  trusted-directory contract; do not claim arbitrary hostile-directory safety
 - verify closed borrowed Runwire coroutine scopes fail at cooperative boundaries
   without retrying work or taking host lifecycle ownership
 - verify malformed HTTP host security metadata is rejected instead of silently

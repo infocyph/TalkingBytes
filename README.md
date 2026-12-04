@@ -29,6 +29,7 @@ Requirements:
 - PHP `^8.4`
 - `ext-curl`
 - `ext-fileinfo`
+- `ext-filter`
 - `ext-openssl`
 
 ## Quick Start

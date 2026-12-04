@@ -116,8 +116,9 @@ and ownership evidence, not a substitute for sustained throughput evidence.
 Sustained HTTP release gate
 ---------------------------
 
-The 2.3 release workflow runs a same-runner sustained local HTTP fan-out
-comparison. It checks out tag ``2.2`` and the candidate head separately and
+The release workflow runs a same-runner sustained local HTTP fan-out
+comparison. The current remediation baseline is tag ``2.3.1``; the workflow
+checks out that release and the candidate head separately and
 drives the same delayed local HTTP fixture at concurrency ``5``, ``20``, and
 ``50``. Each level uses a one-second warm-up followed by three measured
 five-second steady-state trials. The gate records successful RPM, p50/p95/p99
@@ -145,11 +146,11 @@ Implementation-acceptance run ``37043405571`` compared 2.2 revision
   memory was ``8 MiB``; Runwire-bound max CPU was ``40.93%`` and peak memory
   was ``10 MiB``
 
-The 2% release regression threshold is enforced independently at every
-concurrency level for the directly comparable 2.2 unbound → 2.3 unbound path.
-All three levels passed. Runwire-bound throughput is characterized separately
-because 2.2 has no equivalent Runwire mode; those measurements are not
-misrepresented as a before/after Runwire threshold.
+All three levels passed in that historical 2.2-to-2.3 comparison. The current
+2% release regression threshold is enforced independently at every concurrency
+level for the directly comparable 2.3.1 unbound-to-candidate unbound path.
+Runwire-bound throughput is characterized separately; do not treat those
+measurements as a before/after Runwire threshold.
 
 Production RPM is host-owned
 ----------------------------

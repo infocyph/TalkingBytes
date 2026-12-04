@@ -64,11 +64,13 @@ Native interoperability lane
 ----------------------------
 
 The repository includes an opt-in localhost interoperability test for the
-actual upstream PHP call objects. CI pins ``grpc/grpc`` to 1.82.0,
-``google/protobuf`` to 4.33.6 and the Python peer to 1.82.0. The runner uses
-its current native ``ext-grpc`` build and records the loaded extension version
-in the job output.
+actual upstream PHP call objects. CI resolves ``grpc/grpc:^1.86.0`` and
+``google/protobuf:^5.36.2`` and uses Python ``grpcio==1.86.0``. The hosted
+native lane builds ``ext-grpc`` 1.86.0 with Clang and fails if the loaded
+extension is older than 1.86.0. Exact installed versions are recorded in CI.
 The lane exercises unary, server-streaming, client-streaming and bidirectional
-call shapes plus native deadline and cancellation cleanup. It is intentionally
-separate from the minimal optional-capability job so gRPC remains a cold
-optional dependency for ordinary installs.
+call shapes, native deadline/cancellation cleanup, trusted TLS, untrusted CA
+and hostname rejection, and the native UNIMPLEMENTED status. It uses an
+independent localhost peer with an ephemeral CA; it does not disable TLS
+verification. It is separate from the minimal optional-capability job so
+gRPC remains a cold optional dependency for ordinary installs.
