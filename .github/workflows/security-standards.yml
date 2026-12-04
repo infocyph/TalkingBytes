@@ -347,16 +347,57 @@ jobs:
 
 
 
+  native-grpc-packaged:
+    if: github.event_name != 'push' || !startsWith(github.ref, 'refs/tags/')
+    name: native-grpc-integration (packaged)
+    runs-on: ubuntu-latest
+    container: almalinux:9
+    env:
+      GRPC_INSTALLATION: packaged
+      COMPOSER_ALLOW_SUPERUSER: "1"
+
+    steps:
+      - name: Install signed hosting-style PHP and gRPC RPM packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          dnf install -y epel-release
+          dnf install -y https://rpms.remirepo.net/enterprise/remi-release-9.rpm
+          dnf module enable -y php:remi-8.5
+          dnf install -y git unzip tar gzip openssl python3.12 python3.12-pip \
+            php-cli php-common php-mbstring php-xml php-intl php-process php-pdo \
+            php-pecl-zip php-pecl-grpc
+          rpm -q php-cli php-pecl-grpc
+          rpm -ql php-pecl-grpc | grep -Fx "$(php -r 'echo ini_get("extension_dir");')/grpc.so"
+          php -r 'exit(PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION === 5 && extension_loaded("grpc") ? 0 : 1);'
+          php --ri grpc
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install verified Composer and Python peer environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          installer="$(mktemp)"
+          trap 'rm -f "$installer"' EXIT
+          curl -fsSL https://getcomposer.org/installer -o "$installer"
+          expected="$(curl -fsSL https://composer.github.io/installer.sig)"
+          actual="$(php -r 'echo hash_file("sha384", $argv[1]);' "$installer")"
+          test "$expected" = "$actual"
+          php "$installer" --install-dir=/usr/local/bin --filename=composer
+          python3.12 -m venv "$RUNNER_TEMP/grpc-python"
+          echo "$RUNNER_TEMP/grpc-python/bin" >> "$GITHUB_PATH"
+          composer --version
+
+      - uses: ./.github/actions/native-grpc-acceptance
+
   native-grpc-integration:
     if: github.event_name != 'push' || !startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        installation: [packaged, versioned]
-    name: native-grpc-integration (${{ matrix.installation }})
+    name: native-grpc-integration (versioned)
     env:
-      GRPC_INSTALLATION: ${{ matrix.installation }}
+      GRPC_INSTALLATION: versioned
 
     steps:
       - name: Checkout
@@ -369,21 +410,7 @@ jobs:
           extensions: "curl, fileinfo, filter, openssl"
           coverage: none
 
-      - name: Install hosting-style binary package (no source fallback)
-        if: matrix.installation == 'packaged'
-        shell: bash
-        run: |
-          set -euo pipefail
-          sudo apt-get update -qq
-          apt-cache policy php8.5-grpc
-          sudo apt-get install -y --no-install-recommends php8.5-grpc
-          dpkg-query -W php8.5-grpc
-          dpkg-query -L php8.5-grpc | grep -Fx "$(php-config --extension-dir)/grpc.so"
-          php --ri grpc
-          php -r 'exit(extension_loaded("grpc") ? 0 : 1);'
-
       - name: Determine versioned extension cache compatibility
-        if: matrix.installation == 'versioned'
         id: grpc-platform
         shell: bash
         run: |
@@ -395,7 +422,6 @@ jobs:
           echo "key=grpc-native-v1-${ID}-${VERSION_ID}-${RUNNER_ARCH}-${abi}-${extension_api}-${libc}-1.86.0-clang" >> "$GITHUB_OUTPUT"
 
       - name: Restore verified versioned gRPC binary
-        if: matrix.installation == 'versioned'
         id: grpc-cache
         uses: actions/cache/restore@v6
         with:
@@ -403,7 +429,7 @@ jobs:
           key: ${{ steps.grpc-platform.outputs.key }}
 
       - name: Enable cached native gRPC extension
-        if: matrix.installation == 'versioned' && steps.grpc-cache.outputs.cache-hit == 'true'
+        if: steps.grpc-cache.outputs.cache-hit == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -417,7 +443,7 @@ jobs:
           php --ri grpc
 
       - name: Install versioned gRPC extension on cache miss
-        if: matrix.installation == 'versioned' && steps.grpc-cache.outputs.cache-hit != 'true'
+        if: steps.grpc-cache.outputs.cache-hit != 'true'
         uses: shivammathur/setup-php@v2
         env:
           GRPC_CONFIGURE_PREFIX_OPTS: CC=clang CXX=clang++
@@ -427,7 +453,7 @@ jobs:
           coverage: none
 
       - name: Stage verified-version binary for caching
-        if: matrix.installation == 'versioned' && steps.grpc-cache.outputs.cache-hit != 'true'
+        if: steps.grpc-cache.outputs.cache-hit != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -440,64 +466,10 @@ jobs:
         with:
           python-version: "3.14"
 
-      - name: Install project dependencies
-        run: composer install --no-interaction --prefer-dist --no-progress
-
-      - name: Install current native gRPC integration dependencies
-        run: |
-          composer require --dev \
-            grpc/grpc:^1.86.0 \
-            google/protobuf:^5.36.2 \
-            --no-interaction \
-            --prefer-dist \
-            --no-progress \
-            --with-all-dependencies
-          python -m pip install --disable-pip-version-check grpcio==1.86.0
-
-      - name: Audit native integration dependencies
-        run: composer audit --no-interaction
-
-      - name: Verify native prerequisites
-        run: |
-          php -r '
-          require "vendor/autoload.php";
-          if (!extension_loaded("grpc") || (getenv("GRPC_INSTALLATION") === "versioned" && phpversion("grpc") !== "1.86.0")) {
-              fwrite(STDERR, "Unexpected native extension version for " . getenv("GRPC_INSTALLATION") . ": " . (phpversion("grpc") ?: "not loaded") . "\n");
-              exit(1);
-          }
-          fwrite(STDOUT, "ext-grpc " . phpversion("grpc") . "\n");
-          if (!class_exists("Grpc\\BaseStub") || !class_exists("Google\\Protobuf\\GPBEmpty")) {
-              fwrite(STDERR, "grpc/grpc or google/protobuf is unavailable\n");
-              exit(1);
-          }
-          '
-
-      - name: Create ephemeral native gRPC TLS fixture
-        run: |
-          set -euo pipefail
-          umask 077
-          mkdir -p build/grpc-native-tls
-          cd build/grpc-native-tls
-          openssl req -x509 -newkey rsa:2048 -nodes -days 1 \
-            -subj '/CN=TalkingBytes Integration CA' \
-            -addext 'basicConstraints=critical,CA:TRUE' \
-            -addext 'keyUsage=critical,keyCertSign,cRLSign' \
-            -keyout ca.key -out ca.pem
-          openssl req -new -newkey rsa:2048 -nodes \
-            -subj '/CN=localhost' -keyout server.key -out server.csr
-          printf '%s\n' 'subjectAltName=DNS:localhost' 'extendedKeyUsage=serverAuth' > server.ext
-          openssl x509 -req -in server.csr -CA ca.pem -CAkey ca.key \
-            -CAcreateserial -days 1 -extfile server.ext -out server.pem
-          openssl verify -CAfile ca.pem server.pem
-
-      - name: Run native gRPC interoperability tests
-        env:
-          RUN_GRPC_NATIVE_INTEGRATION: "1"
-          GRPC_PYTHON_BINARY: python
-        run: vendor/bin/pest --configuration=vendor/infocyph/phpforge/resources/pest.xml --bootstrap=vendor/autoload.php --fail-on-skipped tests/GrpcNativeIntegrationTest.php
+      - uses: ./.github/actions/native-grpc-acceptance
 
       - name: Save verified compiled native gRPC extension
-        if: matrix.installation == 'versioned' && steps.grpc-cache.outputs.cache-hit != 'true'
+        if: steps.grpc-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: ${{ runner.temp }}/grpc-native-cache/grpc.so

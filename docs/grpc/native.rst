@@ -66,8 +66,9 @@ Native interoperability lane
 The repository includes an opt-in localhost interoperability test for the
 actual upstream PHP call objects. CI resolves ``grpc/grpc:^1.86.0`` and
 ``google/protobuf:^5.36.2`` and uses Python ``grpcio==1.86.0``. Two hosted
-installation modes exercise the same native tests: the PHP 8.5 distribution
-binary package (no source-build fallback), and an exact 1.86.0 extension
+installation modes exercise the same native tests: PHP 8.5 and the gRPC
+binary RPM from Remi's repository in an AlmaLinux 9 container (no source-build
+fallback), and an exact 1.86.0 extension
 installed with Clang when needed or restored from a compatible verified
 binary cache. The distribution version may lag the versioned lane; the
 actual extension and package versions are recorded, and compatibility is
