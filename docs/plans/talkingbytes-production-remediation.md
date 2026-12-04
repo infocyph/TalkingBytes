@@ -25,7 +25,7 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 | B12 | Runwire 4 integration present/absent | Verified Runwire present/absent and optional coldness at 26df1fa |
 | B13 | MSG-TB-004 native gRPC and inbound dispatch | Verified at 26df1fa: all native call shapes, TLS trust/hostname, UNIMPLEMENTED, deadlines/cancellation and clean shutdown; 3 tests / 55 assertions |
 | B14 | Webhook signing and replay | Verified webhook signing/tamper/replay regressions at 26df1fa |
-| B15 | Structural simplification and complexity | Pending |
+| B15 | Structural simplification and complexity | Active: pool failure lifecycle consolidation (B15E) |
 | B16 | Hot-path and sustained performance | 2.3.1 sustained gate passed at 6b79999; final-head verification pending |
 | B17 | Docs and migration | Active: Runwire 4 and spool trust-boundary documentation |
 | B18 | All hosted CI, consumer qualification, release | Pending |
@@ -336,3 +336,6 @@ Run 47258169336 at bbd24e8 completed with 22 success, one failure (native gRPC),
 
 ### B01–B14 upstream closure
 Run [47262959400](https://github.com/infocyph/TalkingBytes/actions/runs/47262959400) at 26df1fadd07f699238665712a67cb728d0110b34 completed successfully: 23 passed, zero failed, two non-applicable jobs skipped. All three PHP 8.4–8.6 analysis lanes passed, six QA lanes and three benchmark lanes passed. Release acceptance job 144806675965 passed 536 tests / 3094 assertions and analyzers. Native job 144806675867 passed 3 tests / 55 assertions and exited cleanly: ext-grpc 1.86.0, grpc/grpc 1.86.0, google/protobuf 5.36.2, Python grpcio 1.86.0. Dovecot, Mailpit, Runwire present/absent, clean install, optional coldness and documentation passed. Sustained job 144806675840 passed the 2% gate, candidate unbound +1.08%, +1.09%, +1.29% at c5/20/50; Runwire characterized separately. All 157 review threads resolved in GitHub snapshot. B01–B14 upstream implementation and qualification closed; published-package consumer qualification remains B18. B15–B18 are not closed by this checkpoint. This evidence-only tracker update does not alter executable sources or gates; a new head's CI must be distinguished from this verified run.
+
+### B15E / STRUCT-01/02, OPS
+At df164a8, inventory remains 305 production source files (same as 2.3.1); size review identified CurlMultiTransport as a cohesive resource-owning scheduler with three duplicated cancellation/deadline/scheduler-failure settlement loops. Consolidate into one private settlement method with typed result factory callable used only on failure/cancellation/deadline paths; preserve active/unstarted metadata, request event ordering, original keys, cleanup and already completed results. Remove stray duplicate docblock. No public API or production type/file additions; net two private methods removed. Existing active/pre-admission cancellation, deadline, refill, stop-on-failure and process regressions retained. Hosted complexity/analysis/QA and sustained qualification pending. Do not treat raw file count as a defect or claim unmeasured speedup.
