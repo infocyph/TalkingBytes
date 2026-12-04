@@ -302,3 +302,17 @@ it('validates grpc stream request method and deadline', function (): void {
     $request = new GrpcStreamRequest('Orders/Stream', [['id' => 1]], deadlineSeconds: 1.5);
     expect($request->deadlineMicros())->toBe(1_500_000);
 });
+
+it('preserves distinct default metadata and explicitly supplied grpc metadata', function (): void {
+    $headers = new \Infocyph\TalkingBytes\Grpc\GrpcMetadata(['x-header' => ['value']]);
+    $default = \Infocyph\TalkingBytes\Grpc\Receiver\GrpcInboundResponse::ok();
+    $explicit = \Infocyph\TalkingBytes\Grpc\Receiver\GrpcInboundResponse::ok(headers: $headers);
+    $native = new \Infocyph\TalkingBytes\Grpc\Native\NativeGrpcResult(0, headers: $headers);
+    $sender = new \Infocyph\TalkingBytes\Grpc\Sender\GrpcResponse(\Infocyph\TalkingBytes\Grpc\GrpcStatus::Ok, null, headers: $headers);
+    expect($default->headers->headers)->toBe([])
+        ->and($default->trailers->headers)->toBe([])
+        ->and($default->headers)->not->toBe($default->trailers)
+        ->and($explicit->headers)->toBe($headers)
+        ->and($native->headers)->toBe($headers)
+        ->and($sender->headers)->toBe($headers);
+});

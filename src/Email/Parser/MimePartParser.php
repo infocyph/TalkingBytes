@@ -11,12 +11,24 @@ use Infocyph\TalkingBytes\Email\ValueObject\ParsedEmailPart;
 
 final readonly class MimePartParser
 {
+    private HeaderParser $headerParser;
+
+    private EmailLimits $limits;
+
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws EmailParseException
+     */
     public function __construct(
-        private HeaderParser $headerParser = new HeaderParser(),
+        ?HeaderParser $headerParser = null,
         private TransferDecoder $transferDecoder = new TransferDecoder(),
         private CharsetDecoder $charsetDecoder = new CharsetDecoder(),
-        private EmailLimits $limits = new EmailLimits(),
-    ) {}
+        ?EmailLimits $limits = null,
+    ) {
+        $this->headerParser = $headerParser ?? new HeaderParser();
+        $this->limits = $limits ?? new EmailLimits();
+    }
 
     /** @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException */
     public function parse(string $rawPart, ?string $partNumber = null): ParsedEmailPart

@@ -24,10 +24,14 @@ final class ResponseBodyCollector
 
     private ?string $tempPath;
 
+    private readonly ResponseHeaderCollector $headers;
+
+    /** @throws \InvalidArgumentException */
     public function __construct(
         private readonly HttpRequest $request,
-        private readonly ResponseHeaderCollector $headers = new ResponseHeaderCollector(),
+        ?ResponseHeaderCollector $headers = null,
     ) {
+        $this->headers = $headers ?? new ResponseHeaderCollector();
         $this->stream = null;
         $this->targetPath = null;
         $this->tempPath = null;

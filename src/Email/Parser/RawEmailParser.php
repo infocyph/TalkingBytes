@@ -16,13 +16,24 @@ final readonly class RawEmailParser implements EmailParser
 {
     private MimeParser $mimeParser;
 
+    private HeaderParser $headerParser;
+
+    private EmailLimits $limits;
+
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @throws EmailParseException
+     */
     public function __construct(
-        private HeaderParser $headerParser = new HeaderParser(),
+        ?HeaderParser $headerParser = null,
         private AddressParser $addressParser = new AddressParser(),
         ?MimeParser $mimeParser = null,
         private AttachmentExtractor $attachmentExtractor = new AttachmentExtractor(),
-        private EmailLimits $limits = new EmailLimits(),
+        ?EmailLimits $limits = null,
     ) {
+        $this->headerParser = $headerParser ?? new HeaderParser();
+        $this->limits = $limits ?? new EmailLimits();
         $this->mimeParser = $mimeParser ?? new MimeParser(limits: $this->limits);
     }
 

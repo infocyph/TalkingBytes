@@ -907,3 +907,20 @@ it('keeps spool peek non-destructive across oversized unreadable and parser fail
         }
     }
 });
+
+it('preserves parser defaults and explicit parser policy at construction', function (): void {
+    $raw = "Subject: defaults\r\n\r\nBody";
+    $implicit = new RawEmailParser();
+    $explicit = new RawEmailParser(
+        headerParser: new HeaderParser(),
+        limits: new \Infocyph\TalkingBytes\Email\Config\EmailLimits(),
+    );
+    $defaulted = new RawEmailParser(headerParser: null, limits: null);
+
+    expect($implicit->parse($raw)->subject)->toBe('defaults')
+        ->and($explicit->parse($raw)->subject)->toBe('defaults')
+        ->and($defaulted->parse($raw)->subject)->toBe('defaults');
+
+    $restricted = new RawEmailParser(limits: new \Infocyph\TalkingBytes\Email\Config\EmailLimits(maxMessageBytes: 1));
+    expect(fn() => $restricted->parse($raw))->toThrow(EmailParseException::class);
+});

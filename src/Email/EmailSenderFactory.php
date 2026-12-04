@@ -140,8 +140,9 @@ final readonly class EmailSenderFactory
         );
     }
 
+    /** @throws \InvalidArgumentException */
     public function usingSendmail(
-        SendmailConfig $config = new SendmailConfig(),
+        ?SendmailConfig $config = null,
         ?CancellationSignal $cancellation = null,
     ): Emailer {
         $cancellation = $this->combinedCancellation($cancellation);

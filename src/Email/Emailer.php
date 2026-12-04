@@ -92,8 +92,9 @@ final readonly class Emailer
         return new self(new NullEmailTransport(), $events, $clock, $sleeper);
     }
 
+    /** @throws \InvalidArgumentException */
     public static function usingSendmail(
-        SendmailConfig $config = new SendmailConfig(),
+        ?SendmailConfig $config = null,
         ?EventDispatcher $events = null,
         ?Clock $clock = null,
         ?CancellationSignal $cancellation = null,

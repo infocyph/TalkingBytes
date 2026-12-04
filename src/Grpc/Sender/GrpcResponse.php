@@ -9,16 +9,25 @@ use Infocyph\TalkingBytes\Grpc\GrpcStatus;
 
 final readonly class GrpcResponse
 {
+    public GrpcMetadata $headers;
+
+    public GrpcMetadata $trailers;
+
     /**
      * @param array<string, mixed> $metadata
+     *
+     * @throws \InvalidArgumentException
      */
     public function __construct(
         public GrpcStatus $status,
         public mixed $message,
-        public GrpcMetadata $headers = new GrpcMetadata(),
-        public GrpcMetadata $trailers = new GrpcMetadata(),
+        ?GrpcMetadata $headers = null,
+        ?GrpcMetadata $trailers = null,
         public array $metadata = [],
-    ) {}
+    ) {
+        $this->headers = $headers ?? new GrpcMetadata();
+        $this->trailers = $trailers ?? new GrpcMetadata();
+    }
 
     public function isOk(): bool
     {

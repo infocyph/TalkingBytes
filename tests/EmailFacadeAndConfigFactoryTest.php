@@ -84,3 +84,12 @@ it('exposes unified email facade factories', function (): void {
     expect($pop3->transport())->toBeInstanceOf(Pop3SocketTransport::class);
     expect((new ReflectionClass(Mailbox::class))->hasMethod('usingPop3'))->toBeFalse();
 });
+
+it('constructs sendmail transports with omitted and explicit default configuration', function (): void {
+    expect(Email::sender()->usingSendmail()->transport())
+        ->toBeInstanceOf(\Infocyph\TalkingBytes\Email\Transport\SendmailTransport::class)
+        ->and(Email::sender()->usingSendmail(null)->transport())
+        ->toBeInstanceOf(\Infocyph\TalkingBytes\Email\Transport\SendmailTransport::class)
+        ->and(Email::sender()->usingSendmail(new SendmailConfig())->transport())
+        ->toBeInstanceOf(\Infocyph\TalkingBytes\Email\Transport\SendmailTransport::class);
+});

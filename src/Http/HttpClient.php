@@ -43,27 +43,34 @@ final readonly class HttpClient
 {
     private HttpPipeline $pipeline;
 
+    private CurlOptions $defaultOptions;
+
     /**
      * @param list<HttpMiddleware> $middlewares
      * @param array<string, string|list<string>> $defaultHeaders
      * @param list<AuthenticatorInterface> $authenticators
+     *
+     * @throws \InvalidArgumentException
      */
     private function __construct(
         private HttpTransport $transport,
         private array $middlewares = [],
-        private CurlOptions $defaultOptions = new CurlOptions(),
+        ?CurlOptions $defaultOptions = null,
         private array $defaultHeaders = [],
         private array $authenticators = [],
         private ?CookieJar $cookieJar = null,
     ) {
+        $this->defaultOptions = $defaultOptions ?? new CurlOptions();
         $this->pipeline = new HttpPipeline($transport, $middlewares);
     }
 
+    /** @throws \InvalidArgumentException */
     public static function curl(?EventDispatcher $events = null, ?Clock $clock = null): self
     {
         return new self(new CurlTransport($events, $clock));
     }
 
+    /** @throws \InvalidArgumentException */
     public static function fake(?FakeHttpTransport $transport = null): self
     {
         return new self($transport ?? new FakeHttpTransport());
@@ -135,6 +142,7 @@ final readonly class HttpClient
         return MultipartBody::new();
     }
 
+    /** @throws \InvalidArgumentException */
     public static function using(HttpTransport $transport): self
     {
         return new self($transport);
