@@ -62,7 +62,7 @@ final readonly class CurlMultiTransport
             'transport' => 'curl-multi',
         ]);
 
-        $limit = new ConcurrencyLimit($maxConcurrency);
+        ConcurrencyLimit::assertValid($maxConcurrency);
         $startedAt = $this->clock->monotonic();
         $keys = array_keys($requests);
 
@@ -102,7 +102,7 @@ final readonly class CurlMultiTransport
                     $requests,
                     $keys,
                     $nextIndex,
-                    $limit->value,
+                    $maxConcurrency,
                     $results,
                     $contexts,
                     $stopOnFailure,

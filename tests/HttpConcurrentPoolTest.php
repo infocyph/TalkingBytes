@@ -11,6 +11,7 @@ use Infocyph\Runwire\RuntimeCapabilities;
 use Infocyph\Runwire\RuntimeContext;
 use Infocyph\TalkingBytes\Core\Result\CommunicationResult;
 use Infocyph\TalkingBytes\Core\Support\CancellationSignal;
+use Infocyph\TalkingBytes\Http\Concurrent\ConcurrencyLimit;
 use Infocyph\TalkingBytes\Http\Concurrent\CurlMultiTransport;
 use Infocyph\TalkingBytes\Http\Concurrent\PoolResult;
 use Infocyph\TalkingBytes\Http\HttpClient;
@@ -419,4 +420,16 @@ it('stops a concurrent pool at the bound Runwire request deadline', function ():
         $request->complete();
         $server->stop();
     }
+});
+
+it('enforces the same concurrency invariant for scalar pool admission and public limit values', function (): void {
+    foreach ([0, -1] as $invalid) {
+        expect(fn() => new ConcurrencyLimit($invalid))
+            ->toThrow(InvalidArgumentException::class, 'Concurrency limit must be at least 1.');
+        expect(fn() => (new CurlMultiTransport())->sendMany([], $invalid))
+            ->toThrow(InvalidArgumentException::class, 'Concurrency limit must be at least 1.');
+    }
+
+    expect((new ConcurrencyLimit(1))->value)->toBe(1);
+    expect((new CurlMultiTransport())->sendMany([], 1)->all())->toBe([]);
 });
