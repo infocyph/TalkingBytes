@@ -6,6 +6,7 @@ Required extensions
 
 From ``composer.json``:
 
+- ``ext-ctype``
 - ``ext-curl``
 - ``ext-fileinfo``
 - ``ext-filter``
@@ -41,6 +42,9 @@ Optional capabilities are selected lazily.
 - generated/native gRPC adapters are not probed by unrelated HTTP, webhook, or
   email graphs.
 - IMAP helper fallbacks are evaluated only by mailbox code that needs them.
+- MIME headers remain parseable without iconv. Encoded words use the available
+  charset converter; when neither iconv nor mbstring can convert a charset,
+  the decoded source bytes are preserved.
 - POSIX sendmail process-group hardening is opportunistic; the portable direct
   child termination path remains available when POSIX functions are absent.
 

@@ -8,7 +8,7 @@ Runtime and optional integrations
 ---------------------------------
 
 PHP 8.4 remains the minimum; the hosted matrix covers 8.4, 8.5 and 8.6.
-The required extensions are curl, fileinfo, filter and openssl. Runwire is
+The required extensions are ctype, curl, fileinfo, filter and openssl. Runwire is
 optional; applications using its binding must upgrade to the supported 4.0.1+
 4.x line. Unbound applications need not install Runwire. Keep borrowed scopes
 open throughout operations; see :doc:`runwire-integration`.

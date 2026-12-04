@@ -150,6 +150,34 @@ function talkingBytesParityBody(mixed $response): string
     return $response->body;
 }
 
+it('discards early hints headers and cookies when the final response has no fields', function (): void {
+    $server = HttpResponseParityServer::start();
+
+    try {
+        $base = sprintf('http://127.0.0.1:%d', $server->port);
+        $client = HttpClient::using(new CurlTransport())->withCookieJar(new CookieJar());
+        $single = $client->get($base . '/early-hints-empty-final');
+        $multi = (new CurlMultiTransport())->sendMany([
+            'request' => HttpRequest::get($base . '/early-hints-empty-final'),
+        ])->get('request');
+
+        foreach ([$single, $multi] as $result) {
+            expect($result?->successful)->toBeTrue()
+                ->and($result?->statusCode)->toBe(204);
+            Assert::assertNotNull($result);
+            $response = $result->response;
+            Assert::assertInstanceOf(HttpResponse::class, $response);
+            expect($response->headers)->toBe([]);
+        }
+
+        $echo = $client->get($base . '/cookie-echo');
+        expect($echo->successful)->toBeTrue()
+            ->and(talkingBytesParityBody($echo->response))->toBe('');
+    } finally {
+        $server->stop();
+    }
+});
+
 it('accepts valid bodyless responses and follows empty redirects', function (): void {
     $server = HttpResponseParityServer::start();
 

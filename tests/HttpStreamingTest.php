@@ -348,3 +348,21 @@ it('counts response header budgets across interim and final header blocks', func
     expect($collector->collect("X-Final: 1\r\n"))->toBe(0)
         ->and($collector->error())->toContain('max allowed fields (1)');
 });
+
+it('replaces informational headers with an empty final response block', function (): void {
+    $collector = new ResponseHeaderCollector();
+    foreach ([
+        "HTTP/1.1 103 Early Hints\r\n",
+        "Link: </early.css>; rel=preload\r\n",
+        "Set-Cookie: interim=untrusted\r\n",
+        "\r\n",
+        "HTTP/1.1 204 No Content\r\n",
+        "\r\n",
+    ] as $line) {
+        expect($collector->collect($line))->toBe(strlen($line));
+    }
+
+    expect($collector->statusCode())->toBe(204)
+        ->and($collector->headers())->toBe([])
+        ->and($collector->error())->toBeNull();
+});

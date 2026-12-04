@@ -16,6 +16,59 @@ use PHPUnit\Framework\Assert;
 
 require_once __DIR__ . '/Fixtures/filesystem.php';
 
+it('parses MIME headers when optional charset functions are unavailable', function (string $disabled): void {
+    $script = <<<'PHP'
+require $argv[1] . '/vendor/composer/ClassLoader.php';
+$loader = new Composer\Autoload\ClassLoader();
+$loader->addPsr4('Infocyph\\TalkingBytes\\', $argv[1] . '/src');
+$loader->register();
+$parser = new Infocyph\TalkingBytes\Email\Parser\HeaderParser();
+$headers = $parser->parse(implode("\r\n", [
+    'Subject: plain ASCII',
+    'X-Base64: =?UTF-8?B?VGVzdCDDpA==?=',
+    'X-Quoted: =?UTF-8?Q?hello_=C3=A4?=',
+    'X-Adjacent: =?UTF-8?B?VGVzdA==?= =?UTF-8?B?IMOk?=',
+    'X-Legacy: =?ISO-8859-1?Q?caf=E9?=',
+]));
+echo json_encode([
+    $headers->first('Subject'),
+    $headers->first('X-Base64'),
+    $headers->first('X-Quoted'),
+    $headers->first('X-Adjacent'),
+    bin2hex((string) $headers->first('X-Legacy')),
+], JSON_THROW_ON_ERROR);
+PHP;
+    $process = proc_open(
+        [PHP_BINARY, '-d', 'disable_functions=' . $disabled, '-r', $script, dirname(__DIR__)],
+        [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+        $pipes,
+    );
+    Assert::assertIsResource($process);
+
+    try {
+        fclose($pipes[0]);
+        $output = stream_get_contents($pipes[1]);
+        $error = stream_get_contents($pipes[2]);
+    } finally {
+        foreach ([$pipes[1], $pipes[2]] as $pipe) {
+            if (is_resource($pipe)) {
+                fclose($pipe);
+            }
+        }
+        $exitCode = proc_close($process);
+    }
+
+    expect($error)->toBe('')
+        ->and($exitCode)->toBe(0)
+        ->and(json_decode((string) $output, true, flags: JSON_THROW_ON_ERROR))->toBe([
+            'plain ASCII', 'Test ä', 'hello ä', 'Test ä',
+            str_contains($disabled, 'mb_convert_encoding') ? '636166e9' : '636166c3a9',
+        ]);
+})->with([
+    'iconv absent' => ['iconv_mime_decode,iconv'],
+    'iconv and mbstring absent' => ['iconv_mime_decode,iconv,mb_convert_encoding'],
+]);
+
 it('parses folded and duplicate headers', function (): void {
     $raw = implode("\r\n", [
         'From: "Sender Name" <sender@example.com>',

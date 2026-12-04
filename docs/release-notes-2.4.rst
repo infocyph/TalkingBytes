@@ -14,7 +14,7 @@ Runtime and integration changes
 
 - PHP 8.4 remains the minimum; hosted QA and static analysis cover PHP 8.4,
   8.5 and 8.6 with supported dependency resolution modes.
-- The required extensions are curl, fileinfo, filter and openssl.
+- The required extensions are ctype, curl, fileinfo, filter and openssl.
 - Optional Runwire bindings target the supported 4.0.1+ 4.x line. Applications
   using earlier Runwire integration versions must migrate; unbound use does
   not require Runwire.
@@ -30,6 +30,9 @@ Protocol and security changes
   and conservatively rejects known translation/transition address ranges.
   Redirect validation, credential provenance and bounded transfers remain
   explicit security boundaries.
+- Empty final HTTP header blocks replace informational headers, including
+  cookies. MIME header decoding remains available when iconv is absent.
+- Outbound mailbox local parts reject malformed UTF-8 before transport.
 - IMAP refreshes authenticated capabilities and uses native MOVE or UID-scoped
   fallback; it refuses unsafe broad expunge. Shared IMAP/POP3 deadline handling
   fails closed when a socket timeout cannot be enforced.

@@ -11,6 +11,7 @@ use Infocyph\TalkingBytes\Email\Exception\InvalidHeaderValueException;
 use Infocyph\TalkingBytes\Email\System\EmailHeaderBuilder;
 use Infocyph\TalkingBytes\Email\System\MimeMessageBuilder;
 use Infocyph\TalkingBytes\Email\System\RawEmailBuilder;
+use Infocyph\TalkingBytes\Email\ValueObject\EmailAddress;
 use PHPUnit\Framework\Assert;
 
 it('builds headers without exposing bcc and generates message id when missing', function (): void {
@@ -38,6 +39,15 @@ it('validates header injection attempts', function (): void {
     expect(fn () => EmailMessage::new()->subject("Hello\x00World"))
         ->toThrow(InvalidHeaderValueException::class);
 });
+
+it('rejects malformed UTF-8 in outbound mailbox local parts', function (string $localPart): void {
+    expect(fn() => new EmailAddress($localPart . '@example.com'))
+        ->toThrow(InvalidArgumentException::class, 'Invalid email address:');
+})->with([
+    'invalid byte' => ["\xff"],
+    'truncated sequence' => ["user\xc3"],
+    'overlong sequence' => ["\xc0\xafuser"],
+]);
 
 it('throws on missing attachment file', function (): void {
     expect(fn () => EmailMessage::new()->attach('/tmp/does-not-exist-file.txt'))

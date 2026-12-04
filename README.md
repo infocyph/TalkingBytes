@@ -27,6 +27,7 @@ composer require infocyph/talkingbytes
 Requirements:
 
 - PHP `^8.4`
+- `ext-ctype`
 - `ext-curl`
 - `ext-fileinfo`
 - `ext-filter`

@@ -85,6 +85,16 @@ while ($handled < 32 && microtime(true) < $deadline) {
     $body = '';
     $headers = [];
     $declaredLength = null;
+    if ($path === '/early-hints-empty-final') {
+        fwrite($client, "HTTP/1.1 103 Early Hints\r\n"
+            . "Link: </early.css>; rel=preload\r\n"
+            . "Set-Cookie: interim=untrusted; Path=/\r\n\r\n"
+            . "HTTP/1.1 204 No Content\r\n\r\n");
+        fclose($client);
+        $handled++;
+
+        continue;
+    }
     if ($path === '/204') {
         $status = 204;
     } elseif ($path === '/304') {

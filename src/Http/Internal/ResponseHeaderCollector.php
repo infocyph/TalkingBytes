@@ -116,9 +116,7 @@ final class ResponseHeaderCollector
 
     private function finishHeaderBlock(): void
     {
-        if ($this->activeHeaders !== []) {
-            $this->headers = $this->activeHeaders;
-        }
+        $this->headers = $this->activeHeaders;
     }
 
     private function withinByteBudget(int $length): bool

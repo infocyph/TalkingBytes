@@ -28,7 +28,7 @@ jobs:
     with:
       integration_services: '[]'
       service_topologies: '{}'
-      php_extensions: "curl, fileinfo, filter, openssl"
+      php_extensions: "ctype, curl, fileinfo, filter, openssl"
     permissions:
       security-events: write
       actions: read
@@ -54,7 +54,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: "8.5"
-          extensions: "curl, fileinfo, filter, openssl"
+          extensions: "ctype, curl, fileinfo, filter, openssl"
           coverage: none
 
       - name: Install candidate dependencies
@@ -142,7 +142,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: "8.5"
-          extensions: "curl, fileinfo, filter, openssl, :grpc, :imap, :posix"
+          extensions: "ctype, curl, fileinfo, filter, openssl, :grpc, :imap, :posix"
           coverage: none
 
       - name: Verify unloadable optional extensions are absent
@@ -177,7 +177,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: "8.5"
-          extensions: "curl, fileinfo, filter, openssl"
+          extensions: "ctype, curl, fileinfo, filter, openssl"
           coverage: none
 
       - name: Install production dependencies without Runwire
@@ -213,7 +213,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: "8.5"
-          extensions: "curl, fileinfo, filter, openssl"
+          extensions: "ctype, curl, fileinfo, filter, openssl"
           coverage: none
 
       - name: Install development dependencies with Runwire
@@ -246,7 +246,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: "8.5"
-          extensions: "curl, fileinfo, filter, openssl"
+          extensions: "ctype, curl, fileinfo, filter, openssl"
           coverage: none
 
       - name: Install development dependencies
@@ -274,7 +274,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: "8.5"
-          extensions: "curl, fileinfo, filter, openssl"
+          extensions: "ctype, curl, fileinfo, filter, openssl"
           coverage: none
 
       - name: Install dependencies
@@ -310,7 +310,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: "8.5"
-          extensions: curl, fileinfo, filter, openssl
+          extensions: ctype, curl, fileinfo, filter, openssl
           coverage: none
 
       - name: Install dependencies
@@ -408,7 +408,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: "8.5"
-          extensions: "curl, fileinfo, filter, openssl"
+          extensions: "ctype, curl, fileinfo, filter, openssl"
           coverage: none
 
       - name: Determine versioned extension cache compatibility

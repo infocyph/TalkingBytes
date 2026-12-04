@@ -70,7 +70,7 @@ final readonly class EmailAddress
             return;
         }
 
-        if (preg_match('/[\x00-\x1F\x7F\s<>]/u', $localPart) === 1) {
+        if (preg_match('/[\x00-\x1F\x7F\s<>]/u', $localPart) !== 0) {
             throw new InvalidArgumentException(sprintf('Invalid email address: %s', $originalEmail));
         }
     }

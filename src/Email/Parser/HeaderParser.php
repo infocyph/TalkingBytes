@@ -14,12 +14,19 @@ final readonly class HeaderParser
 
     public const string MODE_TOLERANT = 'tolerant';
 
+    private CharsetDecoder $charsetDecoder;
+
+    private bool $iconvMimeAvailable;
+
     /** @throws EmailParseException */
     public function __construct(private string $mode = self::MODE_TOLERANT)
     {
         if (!in_array($this->mode, [self::MODE_STRICT, self::MODE_TOLERANT], true)) {
             throw new EmailParseException(sprintf('Invalid header parser mode: %s', $this->mode));
         }
+
+        $this->charsetDecoder = new CharsetDecoder();
+        $this->iconvMimeAvailable = function_exists('iconv_mime_decode');
     }
 
     /** @throws EmailParseException */
@@ -99,24 +106,19 @@ final readonly class HeaderParser
         return $normalized;
     }
 
-    private static function convertToUtf8(string $charset, string $value): string|false
-    {
-        set_error_handler(
-            static fn() => true,
-        );
-
-        try {
-            return iconv($charset, 'UTF-8//IGNORE', $value);
-        } finally {
-            restore_error_handler();
-        }
-    }
-
     private function decodeEncodedWordsFallback(string $value): string
     {
+        // RFC 2047 ignores whitespace between adjacent encoded words.
+        $value = (string) preg_replace(
+            '/(=\?[^?]+\?[bqBQ]\?[^?]+\?=)[ \t]+(?==\?[^?]+\?[bqBQ]\?[^?]+\?=)/',
+            '$1',
+            $value,
+        );
+        $charsetDecoder = $this->charsetDecoder;
+
         return (string) preg_replace_callback(
             '/=\?([^?]+)\?([bqBQ])\?([^?]+)\?=/',
-            static function (array $matches): string {
+            static function (array $matches) use ($charsetDecoder): string {
                 $charset = strtoupper($matches[1]);
                 $encoding = strtoupper($matches[2]);
                 $payload = $matches[3];
@@ -133,9 +135,7 @@ final readonly class HeaderParser
                     return $decoded;
                 }
 
-                $converted = self::convertToUtf8($charset, $decoded);
-
-                return is_string($converted) && $converted !== '' ? $converted : $decoded;
+                return $charsetDecoder->toUtf8($decoded, $charset);
             },
             $value,
         );
@@ -143,6 +143,10 @@ final readonly class HeaderParser
 
     private function decodeHeaderValue(string $value): string
     {
+        if (!$this->iconvMimeAvailable) {
+            return $this->decodeEncodedWordsFallback($value);
+        }
+
         $decoded = iconv_mime_decode($value, ICONV_MIME_DECODE_CONTINUE_ON_ERROR, 'UTF-8');
 
         if ($decoded !== false) {
