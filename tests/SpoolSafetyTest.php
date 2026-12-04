@@ -47,7 +47,11 @@ it('does not overwrite a freshly arrived spool file while restoring a claimed me
     $parser = new class($root, $replacement) implements EmailParser {
         public function __construct(private string $root, private string $replacement) {}
 
-        /** @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException */
+        /**
+         * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
+         *
+         * @throws \InvalidArgumentException
+         */
         #[\Override]
         public function parse(string $rawEmail, array $metadata = []): ParsedEmail
         {

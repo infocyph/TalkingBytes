@@ -149,6 +149,7 @@ final class HttpBench
         new HeaderBag(['Accept' => 'application/json', 'X-Trace' => ['one', 'two']]);
     }
 
+    /** @throws \InvalidArgumentException */
     #[Iterations(5)]
     #[Revs(1000)]
     public function benchImmutableClientConstruction(): void

@@ -160,6 +160,7 @@ it('maps native grpc invoker contract and propagates deadline and metadata', fun
 
 it('supports native grpc streaming for server/client/bidi calls', function (): void {
     $invoker = new class implements NativeGrpcInvoker, NativeGrpcStreamingInvoker {
+        /** @throws \InvalidArgumentException */
         #[\Override]
         public function bidiStream(
             string $method,
@@ -202,6 +203,7 @@ it('supports native grpc streaming for server/client/bidi calls', function (): v
             ]);
         }
 
+        /** @throws \InvalidArgumentException */
         #[\Override]
         public function invoke(
             string $method,

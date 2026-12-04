@@ -50,7 +50,11 @@ $parser = new class($mode, $marker) implements EmailParser
         private string $marker,
     ) {}
 
-    /** @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException */
+    /**
+     * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
+     *
+     * @throws \InvalidArgumentException
+     */
     #[\Override]
     public function parse(string $rawEmail, array $metadata = []): ParsedEmail
     {

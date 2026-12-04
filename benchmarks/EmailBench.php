@@ -33,6 +33,8 @@ final class EmailBench
      * @throws \Infocyph\TalkingBytes\Email\Exception\AttachmentException
      *
      * @throws \InvalidArgumentException
+     *
+     * @throws \Infocyph\TalkingBytes\Email\Exception\EmailParseException
      */
     public function __construct()
     {

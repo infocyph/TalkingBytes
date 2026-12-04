@@ -318,3 +318,6 @@ Run 47255843083 at 0bdaada: PHPStan zero, Psalm 18; previous default-initializer
 
 ### B05AR / B02Y
 Run 47256674426 at e026327: PHPStan zero; original 18 initializer findings cleared, 25 downstream Psalm exceptions exposed; Pint flagged three property-order issues; Rector passed. Extend parser ownership to mailbox/spool wrappers, centralize spool default in the receiver, and require resolved options at the private HttpClient constructor (immutable copies do not create defaults). Correct property ordering and propagate factory/fake exception contracts. Remaining benchmark/test diagnostics are a separate batch. Hosted verification pending. Explicit null default for parser wrappers is additive; existing valid calls retained.
+
+### B05AS
+Complete the reported downstream benchmark and fixture exception contracts (12 sites) from run 47256674426. No changes to test assertions, runtime behavior, detector configuration or skips. Hosted verification pending.

@@ -55,6 +55,7 @@ it('returns unimplemented for unknown inbound grpc methods', function (): void {
 it('supports class-based inbound grpc handlers', function (): void {
     $handler = new class implements GrpcInboundHandlerInterface
     {
+        /** @throws \InvalidArgumentException */
         #[\Override]
         public function handle(GrpcInboundRequest $request): GrpcInboundResponse
         {
