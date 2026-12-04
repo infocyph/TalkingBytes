@@ -458,7 +458,7 @@ final readonly class CurlMultiTransport
             publishBufferedDownload: false,
         );
 
-        $effectiveUrl = $info !== false ? $info['url'] : '';
+        $effectiveUrl = $info !== false && is_string($info['url'] ?? null) ? $info['url'] : '';
         if ($effectiveUrl !== '') {
             try {
                 RequestSecurityGuard::assertHostAllowed($context['request'], $effectiveUrl);

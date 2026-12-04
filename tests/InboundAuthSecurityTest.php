@@ -57,7 +57,7 @@ function inboundAuthBuildKeyPair(): array
 
     $privateKey = talkingBytesOpenSslOutput($privateKey);
 
-    return [$privateKey, $details['key']];
+    return [$privateKey, talkingBytesOpenSslOutput($details['key'])];
 }
 
 function inboundAuthPublicKeyRecordFromPem(string $publicKeyPem): string

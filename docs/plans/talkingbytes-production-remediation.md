@@ -15,7 +15,7 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 | B02 | Rector and QA | All six QA lanes passed at 6b79999 |
 | B03 | MSG-001 IMAP authenticated capabilities, safe MOVE | Independent Dovecot MOVE, UID reconciliation, TLS and IDLE passed at 19b2022 |
 | B04 | PHPStan | Zero on PHP 8.5 at 6b79999; final-head verification pending |
-| B05 | Psalm throws and overrides | All original 18 initializer findings cleared at e026327; downstream findings under remediation |
+| B05 | Psalm throws and overrides | Two FakeMailbox downstream throws findings at ef90376; final remediation and review qualification active |
 | B06 | Psalm types and control flow | No reported non-throws diagnostics at 877ff44; final-head verification pending |
 | B07 | Psalm taint and security boundaries | Zero reported taint at 877ff44; independent security qualification pending |
 | B08 | MSG-TB-002 mailbox and SMTP wire tests | Independent IMAP/POP3, TLS/STARTTLS/STLS/IDLE and Mailpit passed at 19b2022 |
@@ -321,3 +321,6 @@ Run 47256674426 at e026327: PHPStan zero; original 18 initializer findings clear
 
 ### B05AS
 Complete the reported downstream benchmark and fixture exception contracts (12 sites) from run 47256674426. No changes to test assertions, runtime behavior, detector configuration or skips. Hosted verification pending.
+
+### B05AT / B07G / B13E
+Run 47257252858 at ef90376: PHPStan zero, Psalm two (FakeMailbox::new), all six QA, three benchmark, Dovecot, Mailpit, Runwire present/absent, docs and clean install passed; native gRPC and sustained checks pending at snapshot. Delegate fake parser default to owning mailbox, document actual throws. Review threads 7363, 7168, 7279, 7471–7474, 6461–6462: narrow effective cURL URL at native boundary, reuse typed OpenSSL output validation, reflect optional native credentials methods with object assertion, normalize fixed process pipe keys, exercise direct native UNIMPLEMENTED positive control. Existing wire assertions retained. Hosted revalidation pending.

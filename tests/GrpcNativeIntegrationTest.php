@@ -43,9 +43,13 @@ final class TalkingBytesNativeIntegrationStub
             throw new RuntimeException('Native gRPC dependencies are unavailable.');
         }
 
+        $credential = $tls
+            ? (new ReflectionMethod($credentials, 'createSsl'))->invoke(null, $rootCertificate)
+            : (new ReflectionMethod($credentials, 'createInsecure'))->invoke(null);
+        Assert::assertIsObject($credential);
         $this->stub = (new ReflectionClass(talkingBytesNativeDependency('Grpc\\BaseStub')))->newInstance(
             $target,
-            ['credentials' => $tls ? $credentials::createSsl($rootCertificate) : $credentials::createInsecure()],
+            ['credentials' => $credential],
         );
     }
 
@@ -235,6 +239,7 @@ final class TalkingBytesNativeGrpcServer
             throw new RuntimeException('Unable to start native gRPC integration server.');
         }
 
+        $pipes = array_values($pipes);
         if (is_resource($pipes[0] ?? null)) {
             fclose($pipes[0]);
             $pipes[0] = null;
@@ -469,6 +474,13 @@ it('qualifies native grpc TLS trust hostname and unimplemented status', function
         $wrongHost = $server->client(rootCertificate: $root)->send($request);
         expect($wrongHost->successful)->toBeFalse()
             ->and($wrongHost->statusCode)->toBe(14);
+
+        $directCall = $server->stub($root, 'localhost')->Unimplemented(talkingBytesNativeEmptyMessage(), options: ['timeout' => 2_000_000]);
+        $directResult = (new ReflectionMethod($directCall, 'wait'))->invoke($directCall);
+        Assert::assertIsArray($directResult);
+        $directStatus = $directResult[1] ?? null;
+        Assert::assertIsObject($directStatus);
+        expect($directStatus->code ?? null)->toBe(12);
 
         $unimplemented = $server->client(rootCertificate: $root, host: 'localhost')->send(
             new GrpcRequest('Integration/Unimplemented', talkingBytesNativeEmptyMessage(), deadlineSeconds: 2.0),
