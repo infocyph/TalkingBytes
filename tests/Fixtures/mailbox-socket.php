@@ -15,17 +15,18 @@ function talkingBytesMailboxFixtureSocket(string $buffer): mixed
     }
 
     [$stream, $peer] = $pair;
+    $initialized = false;
     try {
         if (fwrite($peer, $buffer) !== strlen($buffer) || !stream_set_timeout($stream, 1)) {
             throw new RuntimeException('Unable to initialize mailbox fixture socket.');
         }
-    } catch (Throwable $exception) {
-        fclose($stream);
+        $initialized = true;
 
-        throw $exception;
+        return $stream;
     } finally {
         fclose($peer);
+        if (!$initialized) {
+            fclose($stream);
+        }
     }
-
-    return $stream;
 }

@@ -380,3 +380,6 @@ Reuse the existing idempotent dispatcher wrapper in Emailer, EmailSenderFactory,
 
 ### B15K / QA fixture remediation
 Run 47271306348 at fdd9c0a: all three analysis lanes, three benchmarks, independent Dovecot/Mailpit, Runwire present/absent, optional coldness, clean install and docs passed; all six QA lanes failed the same seven literal/multiline tests (534 passed). Their injected php://temp handles cannot apply socket timeouts. Replace the artificial input streams with small real socket pairs, close the writer to reproduce EOF, preserve literal/dot-stuffing/truncation and injected-clock assertions. Add explicit non-timeout-capable stream rejection control. Do not weaken B15H fail-closed socket read/write timeout behavior. Final hosted verification pending.
+
+### B15L / fixture cleanup ownership
+Run 47271769089 at 75f2595: previously failing literal and multiline assertions passed in completed QA lanes; PHP 8.4 analysis exposed one Psalm MissingThrowsDocblock at fixture catch/rethrow of Throwable. Use a success-state flag and finally to close the peer always and close the reader only if initialization failed. Preserve the actual RuntimeException contract without arbitrary broad exception annotation, maintain EOF behavior and all fail-closed controls. Hosted revalidation pending.
