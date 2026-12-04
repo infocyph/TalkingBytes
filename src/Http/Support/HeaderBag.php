@@ -115,19 +115,8 @@ final readonly class HeaderBag
      */
     public function with(string $name, string|array $value): self
     {
-        $normalizedName = $this->normalize($name);
-        self::assertValidHeaderName($normalizedName);
-
-        if (is_array($value)) {
-            foreach ($value as $singleValue) {
-                self::assertValidHeaderValue($singleValue);
-            }
-        } else {
-            self::assertValidHeaderValue($value);
-        }
-
         $headers = $this->headers;
-        $headers[$normalizedName] = $value;
+        $headers[$this->normalize($name)] = $value;
 
         return new self($headers);
     }
