@@ -46,7 +46,11 @@ final class TalkingBytesNativeIntegrationStub
         $credential = $tls
             ? (new ReflectionMethod($credentials, 'createSsl'))->invoke(null, $rootCertificate)
             : (new ReflectionMethod($credentials, 'createInsecure'))->invoke(null);
-        Assert::assertIsObject($credential);
+        if ($tls) {
+            Assert::assertIsObject($credential);
+        } else {
+            Assert::assertNull($credential);
+        }
         $this->stub = (new ReflectionClass(talkingBytesNativeDependency('Grpc\\BaseStub')))->newInstance(
             $target,
             ['credentials' => $credential],
@@ -475,12 +479,14 @@ it('qualifies native grpc TLS trust hostname and unimplemented status', function
         expect($wrongHost->successful)->toBeFalse()
             ->and($wrongHost->statusCode)->toBe(14);
 
-        $directCall = $server->stub($root, 'localhost')->Unimplemented(talkingBytesNativeEmptyMessage(), options: ['timeout' => 2_000_000]);
+        $directStub = $server->stub($root, 'localhost');
+        $directCall = $directStub->Unimplemented(talkingBytesNativeEmptyMessage(), options: ['timeout' => 2_000_000]);
         $directResult = (new ReflectionMethod($directCall, 'wait'))->invoke($directCall);
         Assert::assertIsArray($directResult);
         $directStatus = $directResult[1] ?? null;
         Assert::assertIsObject($directStatus);
         expect($directStatus->code ?? null)->toBe(12);
+        unset($directCall, $directStub);
 
         $unimplemented = $server->client(rootCertificate: $root, host: 'localhost')->send(
             new GrpcRequest('Integration/Unimplemented', talkingBytesNativeEmptyMessage(), deadlineSeconds: 2.0),

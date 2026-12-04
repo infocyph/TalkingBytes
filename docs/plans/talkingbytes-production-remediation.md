@@ -11,20 +11,20 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 
 | Batch | Scope | Status |
 | --- | --- | --- |
-| B01 | Latest dependencies, runtime/tool versions, secure gRPC | Implemented; hosted verification pending |
-| B02 | Rector and QA | All six QA lanes passed at 6b79999 |
-| B03 | MSG-001 IMAP authenticated capabilities, safe MOVE | Independent Dovecot MOVE, UID reconciliation, TLS and IDLE passed at 19b2022 |
-| B04 | PHPStan | Zero on PHP 8.5 at 6b79999; final-head verification pending |
-| B05 | Psalm throws and overrides | Psalm zero at b5163b4 on PHP 8.5; final-head revalidation pending |
-| B06 | Psalm types and control flow | No reported non-throws diagnostics at 877ff44; final-head verification pending |
-| B07 | Psalm taint and security boundaries | Zero reported taint at 877ff44; independent security qualification pending |
-| B08 | MSG-TB-002 mailbox and SMTP wire tests | Independent IMAP/POP3, TLS/STARTTLS/STLS/IDLE and Mailpit passed at 19b2022 |
-| B09 | MIME, DKIM, spool | Active: local spool admission and exclusive staging |
-| B10 | MSG-TB-003 HTTP peer binding and redirects | Active: strict pre-payload connected-peer binding implemented; hosted qualification pending |
-| B11 | Retry, resilience, deadlines, cancellation | Scripted regression and Runwire lanes passed; final-head qualification pending |
-| B12 | Runwire 4 integration present/absent | Both hosted lanes passed at 19b2022 |
-| B13 | MSG-TB-004 native gRPC and inbound dispatch | Native integration including TLS positive/negative and status passed at 6b79999; final consumer qualification pending |
-| B14 | Webhook signing and replay | Existing tamper/replay regression suite passed in Pest; final-head qualification pending |
+| B01 | Latest dependencies, runtime/tool versions, secure gRPC | Verified audit and dependency matrix at bbd24e8; native extension 1.86.0 installed successfully |
+| B02 | Rector and QA | Verified all six QA lanes at bbd24e8 |
+| B03 | MSG-001 IMAP authenticated capabilities, safe MOVE | Verified independent Dovecot MOVE/UID reconciliation, TLS/IDLE at bbd24e8 |
+| B04 | PHPStan | Verified zero PHPStan on PHP 8.4–8.6 at bbd24e8 |
+| B05 | Psalm throws and overrides | Verified zero Psalm on PHP 8.4–8.6 at bbd24e8 |
+| B06 | Psalm types and control flow | Verified zero Psalm on PHP 8.4–8.6 at bbd24e8 |
+| B07 | Psalm taint and security boundaries | Verified upstream zero taint and security regression suite at bbd24e8; published consumer evidence B18 |
+| B08 | MSG-TB-002 mailbox and SMTP wire tests | Verified independent Dovecot and Mailpit at bbd24e8 |
+| B09 | MIME, DKIM, spool | Verified MIME/DKIM/spool regression and independent spool process suite at bbd24e8 |
+| B10 | MSG-TB-003 HTTP peer binding and redirects | Verified upstream strict peer binding, redirect and proxy regressions at bbd24e8; consumer evidence B18 |
+| B11 | Retry, resilience, deadlines, cancellation | Verified retry/resilience/deadline/cancellation regressions at bbd24e8 |
+| B12 | Runwire 4 integration present/absent | Verified Runwire present/absent and optional coldness at bbd24e8 |
+| B13 | MSG-TB-004 native gRPC and inbound dispatch | TLS controls passed at bbd24e8; cleartext fixture failed and process exited 139; B13F remediation pending CI |
+| B14 | Webhook signing and replay | Verified webhook signing/tamper/replay regressions at bbd24e8 |
 | B15 | Structural simplification and complexity | Pending |
 | B16 | Hot-path and sustained performance | 2.3.1 sustained gate passed at 6b79999; final-head verification pending |
 | B17 | Docs and migration | Active: Runwire 4 and spool trust-boundary documentation |
@@ -330,3 +330,6 @@ Review alerts 6408–6410, 6414–6415, 6449, 5513, 6465–6468, 6476 and 7176: 
 
 ### B04S / B07I
 Run 47257791431 at b5163b4: Psalm PASS on PHP 8.5; PHPStan three (two redundant cURL shape checks and Mailpit return type). Reuse a typed mixed-input normalization boundary for the native effective URL instead of checking an analyzer-guaranteed shape inline, and construct the Mailpit return map from validated string keys (reject any non-string key). No unchecked casts, suppressions or gate changes. Review alerts 7479, 7480, 7482 and Mailpit return finding targeted. All 22 prior review threads resolved with commit evidence in PR comment 7399875499. Hosted final verification pending.
+
+### B13F / B01–B14 verification checkpoint
+Run 47258169336 at bbd24e8 completed with 22 success, one failure (native gRPC), two skipped. Composer audit, PHPStan and Psalm passed PHP 8.4–8.6; six QA, three benchmarks, clean install, Dovecot, Mailpit, Runwire present/absent, optional coldness, docs and release acceptance (536 tests, 3094 assertions) passed. Native job 144790803099 built ext-grpc 1.86.0 and passed TLS trust/hostname/status assertions, but both cleartext tests failed because native createInsecure() returns null rather than an object. Assert null specifically for cleartext and object for TLS; retain the explicit native UNIMPLEMENTED control and hold the stub through wait(), release call before stub. Exit 139 also occurred after tests, so native shutdown must be verified independently; do not claim the crash resolved until the hosted lane exits zero. All 157 PR review threads resolved in GitHub snapshot. No skips/suppressions or production changes. B01–B12/B14 upstream evidence recorded against exact prior head; final-head native revalidation and published-package consumer qualification (B18) remain open.
