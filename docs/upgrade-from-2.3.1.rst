@@ -40,7 +40,7 @@ locations, and plan explicit recovery of crashed claims. No exactly-once
 delivery guarantee is introduced. See :doc:`email/spool-receiver`.
 
 Default dependencies and public contracts
-----------------------------------------
+-----------------------------------------
 
 Optional parser, sendmail configuration and gRPC response metadata parameters
 now resolve omitted defaults at their owning construction boundary. Existing

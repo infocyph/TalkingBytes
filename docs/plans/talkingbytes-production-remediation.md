@@ -26,7 +26,7 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 | B13 | MSG-TB-004 native gRPC and inbound dispatch | Verified at 26df1fa: all native call shapes, TLS trust/hostname, UNIMPLEMENTED, deadlines/cancellation and clean shutdown; 3 tests / 55 assertions |
 | B14 | Webhook signing and replay | Verified webhook signing/tamper/replay regressions at 26df1fa |
 | B15 | Structural simplification and complexity | Active: pool failure lifecycle consolidation (B15E) |
-| B16 | Hot-path and sustained performance | Prior green 26df1fa baseline; allocation reduction B16C pending hosted comparison |
+| B16 | Hot-path and sustained performance | B15E/B16C verified against 2.3.1 at d5a1dd3; final-head gate pending |
 | B17 | Docs and migration | Upgrade guide and historical release-note corrections added; final documentation verification pending |
 | B18 | All hosted CI, consumer qualification, release | Pending |
 
@@ -345,3 +345,6 @@ PoolResult count-only queries previously materialized filtered result arrays. Co
 
 ### B17C / COMPAT, CONFIG, OPS
 Add unversioned upgrade guide from 2.3.1 (release number undecided), list extension/runtime requirements, Runwire 4 optional binding, strict HTTP peer verification and conservative address policy, IMAP capability refresh/UID-scoped fallback, spool trust and native gRPC fixture qualification, and additive explicit-null defaults with reflection-visible differences. Preserve historical release evidence, distinguish checkpoint measurements from current optimization, and require exact published consumer evidence under B18. Link guide in toctree and release checklist. Hosted docs and release acceptance pending; no release tag/version selected.
+
+### B17D / B15E–B16C verification
+Run 47267987628 at d5a1dd3: three analysis and six QA lanes, three benchmarks, Dovecot, Mailpit, Runwire present/absent, clean install, optional coldness and sustained HTTP passed. Sustained job 144823459487: candidate unbound +0.43%, +0.11%, -0.73% against 2.3.1 at c5/20/50; Runwire -0.78%, -0.02%, -2.80% vs candidate unbound. All unbound comparisons within unchanged 2% limit. Docs job 144823459541 failed solely on short heading underline at upgrade guide line 43. Correct heading length; no warning suppression. Native gRPC and release acceptance still active at snapshot. Final-head revalidation pending.
