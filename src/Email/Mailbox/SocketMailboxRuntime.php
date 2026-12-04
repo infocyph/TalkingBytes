@@ -15,6 +15,45 @@ use Throwable;
 final class SocketMailboxRuntime
 {
     /**
+     * @param resource $connection
+     *
+     * @throws MailboxConnectionException
+     *
+     * @throws \InvalidArgumentException
+     */
+    public static function applyCommandTimeout(
+        mixed $connection,
+        OperationDeadline $deadline,
+        string $protocol,
+        string $direction,
+    ): void {
+        $remainingMicros = $deadline->remainingMicroseconds();
+        if ($remainingMicros === 0) {
+            throw self::commandDeadlineExceeded($protocol);
+        }
+
+        if (!stream_set_timeout(
+            $connection,
+            intdiv($remainingMicros, 1_000_000),
+            $remainingMicros % 1_000_000,
+        )) {
+            throw new MailboxConnectionException(sprintf(
+                'Unable to bound %s socket %s by the command deadline.',
+                strtoupper($protocol),
+                $direction,
+            ));
+        }
+    }
+
+    /** @throws \InvalidArgumentException */
+    public static function commandDeadline(int $timeoutSeconds, Clock $clock, ?OperationDeadline $operationDeadline): OperationDeadline
+    {
+        $deadline = OperationDeadline::after((float) $timeoutSeconds, $clock);
+
+        return $operationDeadline?->earliest($deadline) ?? $deadline;
+    }
+
+    /**
      * @return resource
      *
      * @throws MailboxConnectionException
@@ -297,35 +336,6 @@ final class SocketMailboxRuntime
         }
     }
 
-    /**
-     * @param resource $connection
-     *
-     * @throws MailboxConnectionException
-     *
-     * @throws \InvalidArgumentException
-     */
-    private static function applyBlockingTimeout(
-        mixed $connection,
-        OperationDeadline $deadline,
-        string $protocol,
-    ): void {
-        $remainingMicros = $deadline->remainingMicroseconds();
-        if ($remainingMicros === 0) {
-            throw self::commandDeadlineExceeded($protocol);
-        }
-
-        if (!stream_set_timeout(
-            $connection,
-            intdiv($remainingMicros, 1_000_000),
-            $remainingMicros % 1_000_000,
-        )) {
-            throw new MailboxConnectionException(sprintf(
-                'Unable to bound %s socket write by the command deadline.',
-                strtoupper($protocol),
-            ));
-        }
-    }
-
     /** @throws MailboxConnectionException */
     private static function assertWriteAllowed(
         string $protocol,
@@ -387,7 +397,7 @@ final class SocketMailboxRuntime
         }
 
         if ($deadline !== null) {
-            self::applyBlockingTimeout($connection, $deadline, $protocol);
+            self::applyCommandTimeout($connection, $deadline, $protocol, 'write');
         }
     }
 

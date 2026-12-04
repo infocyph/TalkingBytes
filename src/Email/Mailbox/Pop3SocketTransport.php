@@ -93,7 +93,7 @@ final class Pop3SocketTransport implements Pop3Transport
             'POP3',
             $this->config->security === Pop3Security::Ssl,
             $this->streamWaiter,
-            $this->commandDeadline(),
+            SocketMailboxRuntime::commandDeadline($this->config->timeoutSeconds, $this->clock, $this->operationDeadline),
         );
 
         try {
@@ -345,27 +345,6 @@ final class Pop3SocketTransport implements Pop3Transport
         }
     }
 
-    /**
-     * @param resource $connection
-     *
-     * @throws MailboxConnectionException
-     *
-     * @throws \InvalidArgumentException
-     */
-    private function applyReadDeadline(mixed $connection, OperationDeadline $deadline): void
-    {
-        $remainingMicros = $deadline->remainingMicroseconds();
-        if ($remainingMicros === 0) {
-            throw new MailboxConnectionException('POP3 command deadline exceeded.');
-        }
-
-        stream_set_timeout(
-            $connection,
-            intdiv($remainingMicros, 1_000_000),
-            $remainingMicros % 1_000_000,
-        );
-    }
-
     /** @throws MailboxConnectionException */
     private function assertExecutionAllowed(): void
     {
@@ -387,14 +366,6 @@ final class Pop3SocketTransport implements Pop3Transport
         }
 
         $this->capabilities = [];
-    }
-
-    /** @throws \InvalidArgumentException */
-    private function commandDeadline(): OperationDeadline
-    {
-        $deadline = OperationDeadline::after((float) $this->config->timeoutSeconds, $this->clock);
-
-        return $this->operationDeadline?->earliest($deadline) ?? $deadline;
     }
 
     /** @phpstan-impure */
@@ -477,7 +448,7 @@ final class Pop3SocketTransport implements Pop3Transport
             $this->requireConnection(),
             'pop3',
             $this->streamWaiter,
-            $this->commandDeadline(),
+            SocketMailboxRuntime::commandDeadline($this->config->timeoutSeconds, $this->clock, $this->operationDeadline),
         );
 
         $this->refreshCapabilities();
@@ -492,7 +463,7 @@ final class Pop3SocketTransport implements Pop3Transport
      */
     private function readLine(): string
     {
-        return $this->readLineUntil($this->commandDeadline());
+        return $this->readLineUntil(SocketMailboxRuntime::commandDeadline($this->config->timeoutSeconds, $this->clock, $this->operationDeadline));
     }
 
     /**
@@ -506,7 +477,7 @@ final class Pop3SocketTransport implements Pop3Transport
     {
         $this->assertExecutionAllowed();
         $connection = $this->requireConnection();
-        $this->applyReadDeadline($connection, $deadline);
+        SocketMailboxRuntime::applyCommandTimeout($connection, $deadline, 'pop3', 'read');
         $line = SocketMailboxRuntime::readLine(
             $connection,
             'pop3',
@@ -535,7 +506,7 @@ final class Pop3SocketTransport implements Pop3Transport
      */
     private function readMultilineResponse(?OperationDeadline $deadline = null): array
     {
-        $deadline ??= $this->commandDeadline();
+        $deadline ??= SocketMailboxRuntime::commandDeadline($this->config->timeoutSeconds, $this->clock, $this->operationDeadline);
         $lines = [];
         $bytes = 0;
 
@@ -575,7 +546,7 @@ final class Pop3SocketTransport implements Pop3Transport
      */
     private function refreshCapabilities(): void
     {
-        $deadline = $this->commandDeadline();
+        $deadline = SocketMailboxRuntime::commandDeadline($this->config->timeoutSeconds, $this->clock, $this->operationDeadline);
 
         try {
             $this->write("CAPA\r\n");
@@ -645,7 +616,7 @@ final class Pop3SocketTransport implements Pop3Transport
      */
     private function runMultilineCommand(string $command, string $stage): array
     {
-        $deadline = $this->commandDeadline();
+        $deadline = SocketMailboxRuntime::commandDeadline($this->config->timeoutSeconds, $this->clock, $this->operationDeadline);
 
         try {
             $status = $this->runSingleCommand($command, $deadline);
@@ -696,7 +667,7 @@ final class Pop3SocketTransport implements Pop3Transport
     private function write(string $value): void
     {
         $this->assertExecutionAllowed();
-        $deadline = $this->commandDeadline();
+        $deadline = SocketMailboxRuntime::commandDeadline($this->config->timeoutSeconds, $this->clock, $this->operationDeadline);
         SocketMailboxRuntime::write(
             $this->requireConnection(),
             $value,

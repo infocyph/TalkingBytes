@@ -130,7 +130,7 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
             'IMAP',
             $this->config->security === ImapSecurity::Ssl,
             $this->streamWaiter,
-            $this->commandDeadline(),
+            SocketMailboxRuntime::commandDeadline($this->config->timeoutSeconds, $this->clock, $this->operationDeadline),
         );
         $this->selectedFolder = null;
 
@@ -637,25 +637,6 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         $this->watchWithIdle($onEvent, $timeoutSeconds, $stop);
     }
 
-    /**
-     * @param resource $connection
-     *
-     * @throws MailboxConnectionException
-     *
-     * @throws \InvalidArgumentException
-     */
-    private function applyReadDeadline(mixed $connection, OperationDeadline $deadline): void
-    {
-        $remainingMicros = $deadline->remainingMicroseconds();
-        if ($remainingMicros === 0) {
-            throw new MailboxConnectionException('IMAP command deadline exceeded.');
-        }
-
-        $seconds = intdiv($remainingMicros, 1_000_000);
-        $microseconds = $remainingMicros % 1_000_000;
-        stream_set_timeout($connection, $seconds, $microseconds);
-    }
-
     /** @throws MailboxConnectionException */
     private function assertExecutionAllowed(): void
     {
@@ -688,14 +669,6 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
 
         $this->capabilities = [];
         $this->selectedFolder = null;
-    }
-
-    /** @throws \InvalidArgumentException */
-    private function commandDeadline(): OperationDeadline
-    {
-        $deadline = OperationDeadline::after((float) $this->config->timeoutSeconds, $this->clock);
-
-        return $this->operationDeadline?->earliest($deadline) ?? $deadline;
     }
 
     /** @phpstan-impure */
@@ -778,7 +751,7 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
             $this->requireConnection(),
             'imap',
             $this->streamWaiter,
-            $this->commandDeadline(),
+            SocketMailboxRuntime::commandDeadline($this->config->timeoutSeconds, $this->clock, $this->operationDeadline),
         );
 
         $this->refreshCapabilities();
@@ -834,7 +807,7 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
         while (strlen($buffer) < $bytes) {
             $this->assertExecutionAllowed();
             if ($deadline !== null) {
-                $this->applyReadDeadline($connection, $deadline);
+                SocketMailboxRuntime::applyCommandTimeout($connection, $deadline, 'imap', 'read');
             }
 
             $this->waitForLiteralRead($connection, $deadline);
@@ -881,7 +854,7 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      */
     private function readLine(): string
     {
-        return $this->readLineUntil($this->commandDeadline());
+        return $this->readLineUntil(SocketMailboxRuntime::commandDeadline($this->config->timeoutSeconds, $this->clock, $this->operationDeadline));
     }
 
     /**
@@ -895,7 +868,7 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
     {
         $this->assertExecutionAllowed();
         $connection = $this->requireConnection();
-        $this->applyReadDeadline($connection, $deadline);
+        SocketMailboxRuntime::applyCommandTimeout($connection, $deadline, 'imap', 'read');
         $line = SocketMailboxRuntime::readLine(
             $connection,
             'imap',
@@ -957,7 +930,7 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
      */
     private function readTaggedResponse(string $tag): ImapResponse
     {
-        $deadline = $this->commandDeadline();
+        $deadline = SocketMailboxRuntime::commandDeadline($this->config->timeoutSeconds, $this->clock, $this->operationDeadline);
 
         try {
             return ImapResponseStreamReader::read(
@@ -1244,7 +1217,7 @@ final class ImapSocketTransport implements BodyStructureMailboxTransport, Envelo
     private function write(string $value): void
     {
         $this->assertExecutionAllowed();
-        $deadline = $this->commandDeadline();
+        $deadline = SocketMailboxRuntime::commandDeadline($this->config->timeoutSeconds, $this->clock, $this->operationDeadline);
         SocketMailboxRuntime::write(
             $this->requireConnection(),
             $value,
