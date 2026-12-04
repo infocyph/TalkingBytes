@@ -15,7 +15,7 @@ One logical batch per commit; 50–100 analyzer findings per sub-batch, shared r
 | B02 | Rector and QA | All six QA lanes passed at 6b79999 |
 | B03 | MSG-001 IMAP authenticated capabilities, safe MOVE | Independent Dovecot MOVE, UID reconciliation, TLS and IDLE passed at 19b2022 |
 | B04 | PHPStan | Zero on PHP 8.5 at 6b79999; final-head verification pending |
-| B05 | Psalm throws and overrides | Two FakeMailbox downstream throws findings at ef90376; final remediation and review qualification active |
+| B05 | Psalm throws and overrides | Psalm zero at b5163b4 on PHP 8.5; final-head revalidation pending |
 | B06 | Psalm types and control flow | No reported non-throws diagnostics at 877ff44; final-head verification pending |
 | B07 | Psalm taint and security boundaries | Zero reported taint at 877ff44; independent security qualification pending |
 | B08 | MSG-TB-002 mailbox and SMTP wire tests | Independent IMAP/POP3, TLS/STARTTLS/STLS/IDLE and Mailpit passed at 19b2022 |
@@ -327,3 +327,6 @@ Run 47257252858 at ef90376: PHPStan zero, Psalm two (FakeMailbox::new), all six 
 
 ### B07H / B08D — review boundary cleanup
 Review alerts 6408–6410, 6414–6415, 6449, 5513, 6465–6468, 6476 and 7176: centralize fixture JSON array/port/string admission at typed boundaries; validate full TCP port range, preserve malformed readiness rejection, normalize fixed process descriptors, and validate Mailpit response keys without copying mixed values. Preserve spool assertions and failure paths. No analysis exclusions or suppressions. Hosted verification pending; review resolution requires current evidence.
+
+### B04S / B07I
+Run 47257791431 at b5163b4: Psalm PASS on PHP 8.5; PHPStan three (two redundant cURL shape checks and Mailpit return type). Reuse a typed mixed-input normalization boundary for the native effective URL instead of checking an analyzer-guaranteed shape inline, and construct the Mailpit return map from validated string keys (reject any non-string key). No unchecked casts, suppressions or gate changes. Review alerts 7479, 7480, 7482 and Mailpit return finding targeted. All 22 prior review threads resolved with commit evidence in PR comment 7399875499. Hosted final verification pending.

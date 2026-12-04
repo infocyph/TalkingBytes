@@ -187,6 +187,11 @@ final readonly class CurlMultiTransport
         );
     }
 
+    private static function normalizeEffectiveUrl(mixed $url): string
+    {
+        return is_string($url) ? $url : '';
+    }
+
     private static function normalizeRunningCount(mixed $running): int
     {
         return is_int($running) ? $running : 0;
@@ -458,7 +463,7 @@ final readonly class CurlMultiTransport
             publishBufferedDownload: false,
         );
 
-        $effectiveUrl = $info !== false && is_string($info['url'] ?? null) ? $info['url'] : '';
+        $effectiveUrl = $info !== false ? self::normalizeEffectiveUrl($info['url']) : '';
         if ($effectiveUrl !== '') {
             try {
                 RequestSecurityGuard::assertHostAllowed($context['request'], $effectiveUrl);
